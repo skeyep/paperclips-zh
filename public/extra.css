@@ -23,6 +23,23 @@
 .project-button__description, .project-button__cost { font-size: 13px; line-height: 1.55; font-weight: 400; overflow-wrap: anywhere; }
 .project-button__description { flex-basis: 100%; }
 .project-button__cost:empty { display: none; }
+#releaseWarning {
+  width:min(394px, 100% - 32px); max-width:none; padding:clamp(18px, 4vw, 26px);
+  color:var(--ink); background:var(--paper); border:1px solid var(--ink);
+  box-shadow:0 15px 48px #1113; overscroll-behavior:contain;
+}
+html:has(#releaseWarning[open]) { overflow:hidden; }
+#releaseWarning:not([open]) { display:none; }
+#releaseWarning[open] { animation:arrive 150ms ease-out; }
+#releaseWarning::backdrop { background:rgb(21 22 23 / 46%); }
+#releaseTitle { font-size:19px; padding-bottom:14px; }
+#releaseMessage { margin-block:18px 24px; line-height:1.7; text-wrap:pretty; }
+#unusedTrust { padding-inline:4px; background:var(--signal); overflow-wrap:anywhere; }
+#releaseMessage span { display:block; color:var(--muted); font-size:14px; margin-top:5px; }
+.release-actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.release-actions button { min-height:44px; padding-inline:6px; }
+#allocateFirst { color:white; background:var(--ink); border-color:var(--ink); }
+#allocateFirst:enabled:hover { background:#343638; }
 #compDiv:has(+ #projectsDiv[style*="display: none"]) { margin-bottom: 0; }
 .batch { margin-top: 8px; gap: 5px; flex-wrap: wrap; }
 .batch button { min-height: 33px; font-size: 13px; padding: 4px 9px; }

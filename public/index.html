@@ -48,7 +48,7 @@
   </script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="interface.css?v=match-4">
-  <link rel="stylesheet" href="extra.css?v=home-1">
+  <link rel="stylesheet" href="extra.css?v=trust-1">
 </head>
 <body>
   <div id="page">
@@ -391,6 +391,15 @@
     </footer>
   </div>
 
+  <dialog id="releaseWarning" aria-labelledby="releaseTitle" aria-describedby="releaseMessage" closedby="any" data-nosnippet>
+    <h2 id="releaseTitle">释放催眠无人机</h2>
+    <p id="releaseMessage">释放后，未分配的 <strong id="unusedTrust"></strong> 点信任度将清零。<span>分配给处理器或内存后，仍可释放。</span></p>
+    <div class="release-actions">
+      <button type="button" id="allocateFirst" autofocus>返回分配</button>
+      <button type="button" id="releaseAnyway">继续释放</button>
+    </div>
+  </dialog>
+
   <div id="templates" data-nosnippet hidden>
     <button id="projectButtonTemplate" class="projectButton">
       <span class="project-button__title"></span>
@@ -404,7 +413,7 @@
   </div>
   <script type="text/javascript" src="combat.js?v=drag-2"></script>
   <script type="text/javascript" src="globals.js?v=match-4"></script>
-  <script type="text/javascript" src="projects.js?v=match-4"></script>
+  <script type="text/javascript" src="projects.js?v=trust-1"></script>
   <script src="scoreboard.js?v=standings-2"></script>
   <script type="text/javascript" src="logic.js?v=controls-2"></script>
   <script src="progress.js?v=resume-1"></script>
@@ -419,7 +428,7 @@
   <script type="text/javascript" src="plugins/Debug.js?v=match-4"></script>
   <script type="text/javascript" src="plugins/PerformanceMonitor.js?v=match-4"></script>
   <script src="readouts.js?v=match-4"></script>
-  <script src="catalog.js?v=home-1"></script>
+  <script src="catalog.js?v=trust-1"></script>
   <script src="activity.js?v=controls-2"></script>
   <script src="controls.js?v=controls-3"></script>
   <script src="instruments.js?v=drag-2"></script>

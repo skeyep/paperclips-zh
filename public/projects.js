@@ -718,7 +718,14 @@ var project35 = {
     cost: function(){return trust>=100},
     flag: 0,
     element: null,
-    effect: function(){
+    effect: function({confirmedTrust} = {}){
+        if (!humanFlag || project35.flag || !project35.cost()) return;
+        // Allocating trust does not reduce the total required for release.
+        const unassigned = trust - processors - memory;
+        if (unassigned > 0 && confirmedTrust !== unassigned) {
+            if (window.Paperclips?.warnUnusedTrust) return Paperclips.warnUnusedTrust(unassigned);
+            if (!confirm("释放后，未分配的 " + unassigned + " 点信任度将清零。确定释放催眠无人机吗？")) return;
+        }
         project35.flag = 1;
         displayMessage("正在释放催眠无人机 ");
         displayMessage("现在可以动用地球上的全部资源生产回形针");

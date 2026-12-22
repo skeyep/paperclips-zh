@@ -163,6 +163,28 @@
     });
   }
 
+  const warning = get('releaseWarning');
+  if (warning?.showModal) {
+    let shownTrust;
+    Paperclips.warnUnusedTrust = remaining => {
+      shownTrust = remaining;
+      get('unusedTrust').textContent = remaining;
+      if (!warning.open) warning.showModal();
+    };
+    get('allocateFirst').addEventListener('click', () => {
+      warning.close();
+      document.querySelector('#compDiv > h2 .fold[aria-expanded="false"]')?.click();
+      const hardware = document.querySelector('#compDiv .hardware');
+      hardware.scrollIntoView({block:'center'});
+      get('btnAddProc').focus({preventScroll:true});
+    });
+    get('releaseAnyway').addEventListener('click', () => {
+      warning.close();
+      // The simulation can award more trust while the dialog is open.
+      project35.effect({confirmedTrust:shownTrust});
+    });
+  }
+
   const flow = get('stockFlow');
   const strip = document.querySelector('.allocation');
   let last = '';
@@ -181,6 +203,7 @@
     if (key === last) return;
     last = key;
     const used = processors + memory;
+    if (warning?.open) Paperclips.warnUnusedTrust(Math.max(0,trust - used));
     const total = Math.max(used, humanFlag ? trust : used + swarmGifts, 1);
     strip.style.setProperty('--processors', processors / total * 100 + '%');
     strip.style.setProperty('--memory', memory / total * 100 + '%');
