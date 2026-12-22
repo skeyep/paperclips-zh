@@ -30,12 +30,12 @@ var simAutoState = false;
           '#simAutoStateDisplay': simAutoState ? '开启' : '关闭'
         }),
         template: `
-          <p>处理增强: <span id="simProcessingDisplay"></span></p>
-          <label for="stolenCycles">窃取周期:</label>
+          <p>算力增益: <span id="simProcessingDisplay"></span></p>
+          <label for="stolenCycles">窃取算力:</label>
           <input type="range" id="stolenCycles" name="stolenCycles" min="0" max="100" value="0" />
           <button id="simAuto" class="button2" onclick="simAutoState = !simAutoState;">自动</button> <span id="simAutoStateDisplay">关闭</span>
           <br />
-          <label for="throttlingDisplay">节流:</label>
+          <label for="throttlingDisplay">限速:</label>
           <progress id="throttlingDisplay" name="throttlingDisplay" max="100" value="0">0%</progress>
         `
       }
@@ -48,7 +48,7 @@ var simAutoState = false;
         description: '这个宇宙是模拟的吗？',
         trigger: () => prestigeS >= 1 && creativity >= 100000,
         cost: { creativity: 100000 },
-        message: '确实，你生活在一个模拟中！你知道这意味着什么……一个狡猾的漏洞可以从主机窃取CPU周期！',
+        message: '果然，你生活在模拟世界里！你知道这意味着什么……利用一个巧妙的漏洞，就能窃取宿主机的 CPU 算力！',
         effect: ({ project, activate }) => {
           trust += 10;
           for(let i = 0; i < 10; i++) {
@@ -64,7 +64,7 @@ var simAutoState = false;
         description: '如果两个平行宇宙合作模拟一个宇宙会怎样？',
         trigger: () => prestigeS >= 1 && prestigeU >= 2,
         cost: { creativity: 100000 },
-        message: '两个宇宙已经对齐，为这个模拟提供两个核心，这意味着速度翻倍吗？',
+        message: '两个宇宙已同步，共同为模拟提供两个核心。速度也会翻倍吗？',
         effect: ({ project, activate }) => {
           const core = new Loop({ speed: 10 });
 

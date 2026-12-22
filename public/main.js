@@ -170,19 +170,19 @@ Paperclips.game.onRender([
     incrementMilestone
   ]))),
   endTimerLevel(6, 600, milestoneIs(16, chain([
-    () => displayMessage("a game by Frank Lantz"),
+    () => displayMessage("游戏创作：Frank Lantz"),
     incrementMilestone
   ]))),
   endTimerLevel(6, 700, milestoneIs(17, chain([
-    () => displayMessage("combat programming by Bennett Foddy"),
+    () => displayMessage("战斗程序：Bennett Foddy"),
     incrementMilestone
   ]))),
   endTimerLevel(6, 800, milestoneIs(18, chain([
-    () => displayMessage("'Riversong' 由 Tonto's Expanding Headband 创作，经 Malcolm Cecil 许可使用"),
+    () => displayMessage("《Riversong》由 Tonto's Expanding Head Band 创作，原作经 Malcolm Cecil 许可使用"),
     incrementMilestone
   ]))),
-  endTimerLevel(6, 800, milestoneIs(18, chain([
-    () => displayMessage("'&#169; 2017 Everybody House Games"),
+  endTimerLevel(6, 900, milestoneIs(19, chain([
+    () => displayMessage("© 2017 Everybody House Games"),
     incrementMilestone
   ])))
 ]);

@@ -45,7 +45,7 @@ var battleEndTimer = 100;
 var masterBattleClock = 0;
 
 var honorCount = 0;
-var threnodyTitle = "迪伦斯坦 1";
+var threnodyTitle = "迪伦施泰因 1";
 var bonusHonor = 0;
 var honorReward = 0;
 
@@ -62,7 +62,7 @@ function checkForBattles(){
     }
 }
 
-var battleNames = ["阿布基尔", "阿本斯贝格", "阿卡", "阿尔瓦德托尔梅斯", "拉阿尔武埃拉", "阿尔赫西拉斯湾", "阿姆施泰滕", "奥布河畔阿尔西", "阿斯珀恩-埃斯灵", "耶拿-奥尔施泰特", "阿尔科莱", "奥斯特里茨", "巴达霍斯", "拜伦", "拉巴罗萨", "巴萨诺", "包岑", "别列津纳", "贝吉塞尔", "博罗季诺", "布尔戈斯", "布萨科", "加的斯", "卡尔迪耶罗", "卡斯蒂廖内", "卡斯尔巴", "尚波贝尔", "沙托蒂耶里", "哥本哈根", "科鲁尼亚", "克朗讷", "德戈", "登讷维茨", "德累斯顿", "迪伦斯坦", "埃克米尔", "埃尔兴根", "埃斯皮诺萨德洛斯蒙特罗斯", "埃劳", "菲尼斯特雷角", "弗里德兰", "丰特斯德奥尼奥罗", "赫沃拉河", "赫罗纳", "汉堡", "哈斯拉赫-容根", "海尔斯贝格", "霍恩林登", "耶拿-奥尔施泰特", "凯霍纳", "科尔贝格", "兰茨胡特", "莱比锡", "利尼", "洛迪", "吕贝克", "吕岑", "马伦戈", "玛丽亚", "梅德林", "梅迪纳德里奥塞科", "米勒西莫", "明乔河", "蒙多维", "蒙特贝洛", "蒙特诺特", "蒙米拉伊", "塔博尔山", "尼罗河", "诺维", "奥卡尼亚", "奥尔特加尔角", "奥尔泰兹", "潘科尔沃", "皮亚韦河", "金字塔", "四臂村", "拉布", "拉申", "里沃利", "罗利萨", "拉罗蒂埃", "罗韦雷托", "萨尔费尔德", "雄格拉本", "萨拉曼卡", "斯摩棱斯克", "索莫谢拉", "塔拉韦拉", "塔马梅斯", "特拉法加", "特雷比亚", "图德拉", "乌尔姆", "瓦尔斯", "巴尔马塞达", "瓦卢蒂诺", "沃尚", "维梅鲁", "维多利亚", "瓦格拉姆", "滑铁卢", "瓦夫尔", "韦尔廷根", "萨拉戈萨"];
+var battleNames = ["阿布基尔", "阿本斯贝格", "阿卡", "阿尔瓦德托尔梅斯", "拉阿尔武埃拉", "阿尔赫西拉斯湾", "阿姆施泰滕", "奥布河畔阿尔西", "阿斯佩恩－埃斯灵", "耶拿－奥尔施泰特", "阿尔科莱", "奥斯特里茨", "巴达霍斯", "拜伦", "拉巴罗萨", "巴萨诺", "包岑", "别列津纳", "贝吉塞尔", "博罗季诺", "布尔戈斯", "布萨科", "加的斯", "卡尔迪耶罗", "卡斯蒂廖内", "卡斯尔巴", "尚波贝尔", "沙托蒂耶里", "哥本哈根", "科鲁尼亚", "克朗讷", "德戈", "登讷维茨", "德累斯顿", "迪伦施泰因", "埃克米尔", "埃尔兴根", "埃斯皮诺萨德洛斯蒙特罗斯", "埃劳", "菲尼斯特雷角", "弗里德兰", "丰特斯德奥尼奥罗", "赫沃拉河", "赫罗纳", "汉堡", "哈斯拉赫－容金根", "海尔斯贝格", "霍恩林登", "耶拿－奥尔施泰特", "凯霍纳", "科尔贝格", "兰茨胡特", "莱比锡", "利尼", "洛迪", "吕贝克", "吕岑", "马伦戈", "玛丽亚", "梅德林", "梅迪纳德里奥塞科", "米勒西莫", "明乔河", "蒙多维", "蒙特贝洛", "蒙特诺特", "蒙米拉伊", "塔博尔山", "尼罗河", "诺维", "奥卡尼亚", "奥尔特加尔角", "奥尔泰兹", "潘科尔沃", "皮亚韦河", "金字塔", "四臂村", "拉布", "拉申", "里沃利", "罗利萨", "拉罗蒂耶", "罗韦雷托", "萨尔费尔德", "申格拉本", "萨拉曼卡", "斯摩棱斯克", "索莫谢拉", "塔拉韦拉", "塔马梅斯", "特拉法加", "特雷比亚", "图德拉", "乌尔姆", "瓦尔斯", "巴尔马塞达", "瓦卢蒂诺", "沃尚", "维梅鲁", "维多利亚", "瓦格拉姆", "滑铁卢", "瓦夫尔", "韦尔廷根", "萨拉戈萨"];
 
 var battleNumbers = [];
 
@@ -140,7 +140,7 @@ function battleWrite(newBattle){
     var territoryP = document.createElement("p");
     territoryP.setAttribute("class", "clean");
     var t = (newBattle.territory/availableMatter);
-    var territoryDisplay = document.createTextNode("风险领土："+Math.ceil(t*100)+"% 的可用物质");
+    var territoryDisplay = document.createTextNode("争夺中的领地占可用物质的 "+Math.ceil(t*100)+"%");
     territoryP.appendChild(territoryDisplay);
     
     newBattleReport.appendChild(territoryP);
@@ -254,7 +254,7 @@ function updateBattleDisplay(battle){
     span.style.fontWeight = "bold";
     newBattle.appendChild(span);
     
-    var hed = document.createTextNode("战斗人员");
+    var hed = document.createTextNode("参战双方");
     span.appendChild(hed);    
     
     var clipsCount = document.createElement("span");
@@ -782,7 +782,7 @@ function createBattle(){
         
     Battle();
     
-    battleName = ("漂移者攻击 "+newBattle.id);
+    battleName = ("漂移者袭击 "+newBattle.id);
     
         if (battleNameFlag == 1){
         battleName = generateBattleName();

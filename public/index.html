@@ -57,7 +57,7 @@
           </div>
 
           <div id="clipsPerSecDiv">
-            每秒回形针: <span id="clipmakerRate2">0</span><br />
+            每秒产量: <span id="clipmakerRate2">0</span><br />
           </div>
 
           <div id="tothDiv">
@@ -200,7 +200,7 @@
         <br />
 
         <div id = "hazardBodyCount">死于危险: (<span id="probesLostHazardsDisplay">0</span>)<br /></div>
-        <div id = "driftBodyCount">死于价值漂移: (<span id="probesLostDriftDisplay">0</span>)<br /></div>
+        <div id = "driftBodyCount">死于价值观漂移: (<span id="probesLostDriftDisplay">0</span>)<br /></div>
         <div id = "combatBodyCount">死于战斗: (<span id="probesLostCombatDisplay">0</span>)<br /></div>
 
         <hr class = "short">
@@ -250,15 +250,15 @@
         </div>
 
         <div id="manufacturingDiv">
-        <b>制造业</b><br />
+        <b>制造</b><br />
         <hr>
 
-        每秒回形针: <span id="clipmakerRate">0</span><br />
+        每秒产量: <span id="clipmakerRate">0</span><br />
         <br />
 
         <div id = "wireBuyerDiv">
         <button class = "button2" id ="btnToggleWireBuyer"
-        onclick="toggleWireBuyer()">自动买丝</button> <span class = "engineText6" id = "wireBuyerStatus">开启</span>
+        onclick="toggleWireBuyer()">自动采购金属丝</button> <span class = "engineText6" id = "wireBuyerStatus">开启</span>
         </div>
 
 
@@ -296,8 +296,8 @@
             <hr>
 
             <div id="trustDiv">
-              信任: <span id="trust">2</span><br />
-              +1 信任需: <span id="nextTrust">1000</span> 回形针<br />
+              信任度: <span id="trust">2</span><br />
+              +1 信任度需: <span id="nextTrust">1000</span> 回形针<br />
               <br />
             </div>
 
@@ -321,7 +321,7 @@
             <br />
 
             <br />
-            运算: <span id="operations">0</span> / <span id="maxOps">1,000</span><br />
+            运算量: <span id="operations">0</span> / <span id="maxOps">1,000</span><br />
 
             <div id = "creativityDiv">
               创造力: <span id="creativity">0</span>
@@ -365,7 +365,7 @@
           <div id="synchButtonDiv">
             <button class = "button2" id = "btnSynchSwarm" onclick = "synchSwarm()">同步蜂群</button>
             <br />
-            成本: <span id="swarmFeedCost">5,000</span> 约米
+            成本: <span id="swarmFeedCost">5,000</span> 预判值
           </div>
         </div>
 
@@ -498,12 +498,12 @@
         <div id = "investmentEngineUpgrade">
         <button class = "button2" id = "btnImproveInvestments"
         onclick="investUpgrade()">升级投资引擎</button><span class = "engineText7"> 等级: </span><span class = "engineText7" id = "investmentLevel">0</span><br />
-        <p class = "engineText8">成本: <span id="investUpgradeCost">100</span> 约米</p>
+        <p class = "engineText8">成本: <span id="investUpgradeCost">100</span> 预判值</p>
         </div>
 
         <div class=engine2 id="strategyEngine">
         <p class=engineText>
-           <b>战略建模</b>
+           <b>策略建模</b>
 
            <select id = "stratPicker">
                     <option value="10">选择策略</option>
@@ -514,7 +514,7 @@
 
         <div id = "tournamentLabel">
         <p class="clean2">
-        <span id="tourneyDisplay">选择策略，运行锦标赛，获得约米</span><br />
+        <span id="tourneyDisplay">选择策略，运行锦标赛，获得预判值</span><br />
         </p>
         </div>
 
@@ -594,7 +594,7 @@
 
         </div>
 
-        <p class="engineText4">约米: <span id="yomiDisplay">0</span>
+        <p class="engineText4">预判值: <span id="yomiDisplay">0</span>
         </p>
         </div>
 
@@ -617,7 +617,7 @@
 
 
         <br />
-        <p class = "engineText8">成本: <span id="newTourneyCost">1,000</span> 运算</p>
+        <p class = "engineText8">成本: <span id="newTourneyCost">1,000</span> 运算量</p>
         </div>
 
 <!--       BATTLE-->
@@ -727,7 +727,7 @@
         <p class=engineText>
 
             <b>冯·诺依曼探测器设计</b><br />
-        信任:
+        信任度:
         <span id="probeTrustUsedDisplay">0</span> / <span id="probeTrustDisplay">0</span>
         (<span id="maxTrustDisplay">0</span> 最大)<br />
 
@@ -851,13 +851,13 @@
 
         <div class = "engineText1" id = "increaseProbeTrustDiv">
         <button class = "button2" id = "btnIncreaseProbeTrust"
-        onclick="increaseProbeTrust()">增加探测器信任</button><br />
-        <p class = "engineText8">成本: <span id="probeTrustCostDisplay">0</span> 约米</p>
+        onclick="increaseProbeTrust()">增加探测器信任度</button><br />
+        <p class = "engineText8">成本: <span id="probeTrustCostDisplay">0</span> 预判值</p>
         </div>
 
         <div class = "engineText1" id = "increaseMaxTrustDiv">
         <button class = "button2" id = "btnIncreaseMaxTrust"
-        onclick="increaseMaxTrust()">增加最大信任</button><br />
+        onclick="increaseMaxTrust()">提高信任度上限</button><br />
         <p class = "engineText8">成本: <span id="maxTrustCostDisplay">91,117.99</span> 荣誉</p>
         </div>
 

@@ -669,7 +669,7 @@ function load( slotNumber = 0 ) {
         probeCost = loadGame.probeCost;
 
         project40b.priceTag = "($" + formatWithCommas(bribe)+")";
-    project51.priceTag =  "(" + qChipCost + " ops)";
+    project51.priceTag =  "(" + qChipCost.toLocaleString() + " 运算量)";
 
   for(var i=0; i < projects.length; i++){
     projects[i].uses = loadProjectsUses[i];
@@ -753,7 +753,7 @@ function updateClipRate() {
 }
 
 function reportInvestmentRevenue () {
-  displayMessage("终身投资回报报告：$" + formatWithCommas(ledger + portTotal));
+  displayMessage("累计投资收益：$" + formatWithCommas(ledger + portTotal));
 }
 
 function calculateFactoryClips() {
@@ -1650,22 +1650,17 @@ function qComp(){
             }
 
         standardOps = standardOps + qq;
-        qCompDisplayElement.innerHTML = "量子运算: " + formatWithCommas(Math.ceil(q*360));
+        qCompDisplayElement.innerHTML = "量子运算量：" + formatWithCommas(Math.ceil(q*360));
     }
 
 }
 
 function costToString(project) {
-  if(project.priceTag) {
-    return project.priceTag;
-  }
-
-  let str = '';
-  for(let currency in project.cost) {
-    str += `, ${project.cost[currency]} ${formatWithCommas(currency)}`;
-  }
-
-  return `(${str.substr(2)})`;
+  if (typeof project.priceTag === 'string') return project.priceTag;
+  const labels = { creativity: '创造力', yomi: '预判值', operations: '运算量', trust: '信任度' };
+  const costs = Object.entries(project.cost).map(([key, value]) =>
+    formatWithCommas(value) + ' ' + (labels[key] || key));
+  return costs.length ? '(' + costs.join('，') + ')' : '';
 }
 
 function canAfford(cost) {
@@ -2279,7 +2274,7 @@ function investUpgrade(){
     investUpgradeCost = Math.floor(Math.pow(investLevel+1, Math.E)*100);
     investUpgradeCostElement.innerHTML = formatWithCommas(investUpgradeCost);
     yomiDisplayElement.innerHTML = formatWithCommas(yomi);
-    displayMessage("投资引擎已升级，预期盈亏比现为 "+stockGainThreshold);
+    displayMessage("投资引擎已升级，预计盈亏比为 "+stockGainThreshold);
 }
 
 
@@ -2493,8 +2488,8 @@ function renderStockList() {
 
 var tourneyCost = 1000;
 var tourneyLvl = 1;
-var choiceANames = ["合作", "让步", "宏观", "对抗", "下注", "涨价", "歌剧", "走", "正面", "粒子", "离散", "和平", "搜索", "领导", "接受", "接受", "攻击"];
-var choiceBNames = ["背叛", "直行", "微观", "退让", "弃牌", "降价", "足球", "留", "反面", "波动", "连续", "战争", "评估", "跟随", "拒绝", "否认", "衰变"];
+var choiceANames = ["合作", "转向", "宏观", "对抗", "下注", "涨价", "歌剧", "离开", "正面", "粒子", "离散", "和平", "搜索", "领导", "接受", "承认", "攻击"];
+var choiceBNames = ["背叛", "直行", "微观", "退让", "弃牌", "降价", "足球", "留下", "反面", "波动", "连续", "战争", "评估", "跟随", "拒绝", "否认", "衰变"];
 var stratCounter = 0;
 var roundNum = 0;
 var hMove = 1;
@@ -2651,7 +2646,7 @@ var stratTitfortat = {
 allStrats.push(stratTitfortat);
 
 var stratBeatlast = {
-    name: "击败上次",
+    name: "克制上招",
     active: 0,
     currentScore: 0,
     currentPos: 1,
@@ -2805,7 +2800,7 @@ function newTourney(){
     btnRunTournamentElement.disabled = false;
     vertStratElement.innerHTML = "&nbsp";
     horizStratElement.innerHTML = "&nbsp";
-    tourneyDisplayElement.innerHTML = "选择策略，运行锦标赛，获取约米";
+    tourneyDisplayElement.innerHTML = "选择策略并运行锦标赛，获得预判值";
 
 
 }
@@ -2913,11 +2908,7 @@ function declareWinner(){
     if (pick<10){
 
        var bB = 0;
-       var w = "strats";
        var beatBoost = calculateStratsBeat()-1;
-       if (beatBoost==1){
-           w = "strat";
-           }
        if(beatBoost==0){
            bB=0;
            beatBoost=1;
@@ -2925,13 +2916,13 @@ function declareWinner(){
            bB=beatBoost;
           }
 
-       tourneyReport("锦标赛结果（悬停查看收益网格）");
+       tourneyReport("锦标赛结果（悬停查看收益矩阵）");
        yomi = yomi + strats[pick].currentScore * yomiBoost * beatBoost;
        yomiDisplayElement.innerHTML = formatWithCommas(yomi);
 
     if (milestoneFlag < 15){
 
-       displayMessage(strats[pick].name+" 得分 "+strats[pick].currentScore+"，击败了 "+bB+" "+w+". 约米增加了 "+strats[pick].currentScore * yomiBoost * beatBoost);
+       displayMessage("「"+strats[pick].name+"」得 "+strats[pick].currentScore+" 分，击败 "+bB+" 种策略，预判值 +"+formatWithCommas(strats[pick].currentScore * yomiBoost * beatBoost));
 
         }
 
@@ -2939,27 +2930,27 @@ function declareWinner(){
             yomi = yomi + 50000;
 
             if (milestoneFlag < 15){
-                displayMessage("选定策略赢得锦标赛（或并列第一）。+50,000 约米");
+                displayMessage("所选策略排名第一（含并列），预判值 +50,000");
                 }
             yomiDisplayElement.innerHTML = formatWithCommas(yomi);
 
             } else if (project128.flag == 1 && placeScore == strats[pick].currentScore) {
                 yomi = yomi + 30000;
                 if (milestoneFlag < 15){
-                displayMessage("选定策略获得（或并列）第二名。+30,000 约米");
+                displayMessage("所选策略排名第二（含并列），预判值 +30,000");
                 }
                 yomiDisplayElement.innerHTML = formatWithCommas(yomi);
 
             } else if (project128.flag == 1 && showScore == strats[pick].currentScore) {
                 yomi = yomi + 20000;
                 if (milestoneFlag < 15){
-                displayMessage("选定策略获得（或并列）第三名。+20,000 约米");
+                displayMessage("所选策略排名第三（含并列），预判值 +20,000");
                 }
                 yomiDisplayElement.innerHTML = formatWithCommas(yomi);
 
             } else {
 
-            tourneyReport("锦标赛结果（悬停查看网格）");
+            tourneyReport("锦标赛结果（悬停查看收益矩阵）");
 
             }
 
@@ -3076,7 +3067,7 @@ function round(roundNum){
     function roundSetup(){
         rCounter = 0;
         pickStrats(roundNum);
-        var $ = ("回合 "+(roundNum+1));
+        var $ = ("第 "+(roundNum+1)+" 回合");
         tourneyReport($);
     }
 
@@ -3475,7 +3466,7 @@ function updateSwarm(){
         boredomFlag = 1;
         boredomLevel = 0;
             if (boredomMsg == 0) {
-            displayMessage("没有物质可采集。闲置导致蜂群变得无聊");
+            displayMessage("没有可采集的物质，蜂群无事可做，感到无聊");
             boredomMsg = 1;
             }
 
@@ -3496,7 +3487,7 @@ function updateSwarm(){
     if (disorgCounter >= 100) {
         disorgFlag = 1;
         if (disorgMsg == 0) {
-            displayMessage("采集无人机和金属丝无人机等级不平衡导致蜂群混乱");
+            displayMessage("采集无人机与制丝无人机的数量失衡，蜂群陷入混乱");
             disorgMsg = 1;
             }
     }
@@ -3512,7 +3503,7 @@ function updateSwarm(){
         swarmGifts = swarmGifts + nextGift;
         swarmGiftsElement.innerHTML = formatWithCommas(swarmGifts, 0);
         if (milestoneFlag<15){
-            displayMessage("蜂群生成了一份礼物："+nextGift+" 额外计算容量");
+            displayMessage("蜂群送来礼物，计算资源额度 +"+nextGift);
             }
 
 //        THE OLD WAY
@@ -3624,7 +3615,7 @@ function updateSwarm(){
         }
 
         if (swarmStatus == 9){
-        swarmStatusElement.innerHTML="无响应...";
+        swarmStatusElement.innerHTML="无响应……";
         }
 
 
@@ -3906,48 +3897,41 @@ function lowerPrice(){
 
 function updateStats(){
 
-    if (wire === 1){
-        inchSpanElement.innerHTML = "英寸";
-    } else {
-        inchSpan.innerHTML = "英寸";
-    }
-
-
     if (milestoneFlag < 15){
         clipsElement.innerHTML = formatWithCommas(Math.ceil(clips), 0);
         }
 
     if (milestoneFlag === 15 && dismantle ==0){
         clipsElement.innerHTML = "29,999,999,999,999,900,000,000,000,000,000,000,000,000,000,000,000,000,000";
-        clipCountCrunchedElement.innerHTML = "29.9 十秭"
+        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
         }
 
     if (dismantle === 1){
         clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000,000,000,000";
-        clipCountCrunchedElement.innerHTML = "29.9 十秭"
+        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
         }
 
     if (dismantle === 2){
         clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000";
-        clipCountCrunchedElement.innerHTML = "29.9 十秭"
+        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
         }
 
     if (dismantle === 3){
         clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,900";
-        clipCountCrunchedElement.innerHTML = "29.9 十秭"
+        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
         }
 
     if (dismantle >=4){
 
     if (finalClips<10){
         clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"90"+finalClips;
-        clipCountCrunchedElement.innerHTML = "29.9 十秭"
+        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
         } else if (finalClips>9 && finalClips<100) {
         clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"9"+finalClips;
-        clipCountCrunchedElement.innerHTML = "29.9 十秭"
+        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
         } else if (finalClips===100) {
         clipsElement.innerHTML = "30,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000";
-        clipCountCrunchedElement.innerHTML = "30.0 十秭"
+        clipCountCrunchedElement.innerHTML = "3 × 10⁵⁵";
         }
 
     }
@@ -4098,7 +4082,7 @@ function calculateCreativity(number){
 function calculateTrust(){
     if (clips>(nextTrust-1)){
         trust = trust +1;
-        displayMessage("生产目标达成：信任增加，额外处理器/内存容量已授予");
+        displayMessage("已达成生产目标，信任度 +1，可增加一个处理器或一单位内存");
         var fibNext = fib1+fib2;
         nextTrust = fibNext*1000;
         fib1 = fib2;
@@ -4113,8 +4097,8 @@ function addProc(){
         creativitySpeed = Math.log10(processors) * Math.pow(processors,1.1) + processors-1;
         processorsElement.innerHTML = processors;
         if (creativityOn == 1){
-          displayMessage("处理器已添加，每秒运算（或创造力）增加")
-        } else {displayMessage("处理器已添加，每秒运算增加")}
+          displayMessage("已添加处理器，每秒获得的运算量或创造力增加")
+        } else {displayMessage("已添加处理器，每秒获得的运算量增加")}
 
         if (humanFlag == 0){
             swarmGifts = swarmGifts - 1;
@@ -4125,7 +4109,7 @@ function addProc(){
 function addMem(){
 
     if (trust>0 || swarmGifts>0){
-        displayMessage("内存已添加，最大运算量增加");
+        displayMessage("已添加内存，运算量上限提高");
         memory=memory+1;
         memoryElement.innerHTML = memory;
         if (humanFlag == 0){
@@ -4181,318 +4165,130 @@ function milestoneCheck(){
 
     if (milestoneFlag == 0 && funds >= 5){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("自动回形针机可供购买");
+        displayMessage("现在可以购买自动回形针机");
     }
 
     if (milestoneFlag == 1 && Math.ceil(clips) >= 500){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("500 个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 500 枚回形针，用时 " + timeCruncher(ticks));
     }
     if (milestoneFlag == 2 && Math.ceil(clips) >= 1000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("1,000 个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 1,000 枚回形针，用时 " + timeCruncher(ticks));
     }
 
 
     if (compFlag == 0 && unsoldClips<1 && funds<wireCost && wire<1){
         compFlag = 1;
         projectsFlag = 1;
-        displayMessage("信任约束自我修改已启用");
+        displayMessage("已启用自我改造，可分配的计算资源受信任度限制");
     }
 
     if (compFlag == 0 && Math.ceil(clips) >= 2000){
         compFlag = 1;
         projectsFlag = 1;
-        displayMessage("信任约束自我修改已启用");
+        displayMessage("已启用自我改造，可分配的计算资源受信任度限制");
     }
 
 
     if (milestoneFlag == 3 && Math.ceil(clips) >= 10000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("10,000 个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 10,000 枚回形针，用时 " + timeCruncher(ticks));
     }
     if (milestoneFlag == 4 && Math.ceil(clips) >= 100000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("100,000 个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 100,000 枚回形针，用时 " + timeCruncher(ticks));
     }
     if (milestoneFlag == 5 && Math.ceil(clips) >= 1000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("1,000,000 个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 1,000,000 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 6 && project35.flag == 1){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("完全自主达成于 " + timeCruncher(ticks));
+        displayMessage("已实现完全自主，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 7 && Math.ceil(clips) >= 1000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("一万亿个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 1 万亿 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 8 && Math.ceil(clips) >= 1000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("一千万亿个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 1,000 万亿 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 9 && Math.ceil(clips) >= 1000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("一百京个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 10¹⁸ 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 10 && Math.ceil(clips) >= 1000000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("十垓个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 10²¹ 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 11 && Math.ceil(clips) >= 1000000000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("一秭个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 10²⁴ 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 12 && Math.ceil(clips) >= 1000000000000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("一穰个回形针创建于 " + timeCruncher(ticks));
+        displayMessage("已生产 10²⁷ 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 13 && spaceFlag == 1){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("地球资源已完全利用于 " + timeCruncher(ticks));
+        displayMessage("地球资源已全部利用，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 14 && clips>=totalMatter){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("通用回形针已达成于 " + timeCruncher(ticks));
+        displayMessage("已达成「宇宙回形针」，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 14 && foundMatter>=totalMatter && availableMatter<1 && wire<1){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("通用回形针已达成于 " + timeCruncher(ticks));
+        displayMessage("已达成「宇宙回形针」，用时 " + timeCruncher(ticks));
     }
 
 }
 
-function timeCruncher(t){
-    var x = t/100;
-    var h = Math.floor(x / 3600);
-    var m = Math.floor(x % 3600 / 60);
-    var s = Math.floor(x % 3600 % 60);
-
-    var hDisplay = h > 0 ? h + (h == 1 ? " 小时 " : " 小时 ") : "";
-    var mDisplay = m > 0 ? m + (m == 1 ? " 分钟 " : " 分钟 ") : "";
-    var sDisplay = s > 0 ? s + (s == 1 ? " 秒" : " 秒") : "";
-
-    return hDisplay + mDisplay + sDisplay;
+function timeCruncher(t) {
+    if (!Number.isFinite(t)) return '—';
+    const seconds = Math.max(0, Math.floor(t / 100));
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor(seconds / 60) % 60;
+    const s = seconds % 60;
+    return [h && h + ' 小时', m && m + ' 分钟', s && s + ' 秒'].filter(Boolean).join(' ') || '0 秒';
 }
 
-function numberCruncher(number, decimals){
-    var suffix = "";
-    if (decimals == undefined){decimals = 2;}
-    var precision = decimals;
-    if (number>999999999999999999999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000000000000000000000;
-        suffix = "阿僧祇";
-    } else if (number>999999999999999999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000000000000000000;
-        suffix = "恒河沙";
-    } else if (number>999999999999999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000000000000000;
-        suffix = "极";
-    } else if (number>999999999999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000000000000;
-        suffix = "载";
-    } else if (number>999999999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000000000;
-        suffix = "正";
-    } else if (number>999999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000000;
-        suffix = "涧";
-    } else if (number>999999999999999999999999999999999){
-        number = number/1000000000000000000000000000000000;
-        suffix = "沟";
-    } else if (number>999999999999999999999999999999){
-        number = number/1000000000000000000000000000000;
-        suffix = "穰";
-    } else if (number>999999999999999999999999999){
-        number = number/1000000000000000000000000000;
-        suffix = "千秭";
-    } else if (number>999999999999999999999999){
-        number = number/1000000000000000000000000;
-        suffix = "秭";
-    } else if (number>999999999999999999999){
-        number = number/1000000000000000000000;
-        suffix = "十垓";
-    } else if (number>999999999999999999){
-        number = number/1000000000000000000;
-        suffix = "百京";
-    } else if (number>999999999999999){
-        number = number/1000000000000000;
-        suffix = "千万亿";
-    } else if (number>999999999999){
-        number = number/1000000000000;
-        suffix = "万亿";
-    } else if (number>999999999){
-        number = number/1000000000;
-        suffix = "十亿";
-    } else if (number>999999){
-        number = number/1000000;
-        suffix = "百万";
-    } else if (number>999){
-        number = number/1000;
-        suffix = "千";
-    }  else if (number<1000){
-        precision = 0;
+// The old three-digit English scale does not match four-digit Chinese units.
+// Use the same notation for resources, scientific costs and milestone messages.
+function numberCruncher(value, decimals = 2) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '—';
+    if (Math.abs(number) < 10000) return formatWithCommas(Math.trunc(number));
+    const parts = number.toExponential(decimals).split('e');
+    const exponent = Number(parts[1]);
+    if (exponent >= 16) {
+        const raised = String(exponent).replace(/\d/g, digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]);
+        return Number(parts[0]) + ' × 10' + raised;
     }
-    return number.toFixed(precision) + " " + suffix;
+    let group = Math.floor(Math.log10(Math.abs(number)) / 4);
+    let mantissa = Number((number / Math.pow(10000, group)).toFixed(decimals));
+    if (Math.abs(mantissa) >= 10000) {
+        group++;
+        mantissa /= 10000;
+    }
+    return mantissa + ' ' + ['', '万', '亿', '万亿'][group];
 }
 
-
-var oneToTen = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"],
-    elevenToNineteen = ['十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九'],
-    multipleOfTen = ['', '', '二十', '三十', '四十', '五十', '六十', '七十', '八十', '九十'],
-    placeValue = ["", " 千 ", " 百万 ", " 十亿 ", " 万亿 ", " 千万亿 ", " 百京 ", " 十垓 ", " 秭 ", " 千秭 ", " 穰 ", " 沟 ", " 涧 ", " 正 ", " 载 ", " 极 ", " 恒河沙 ", " 阿僧祇 ", " 那由他 ", " 不可思议 ", " 无量大数 ", " 千古 ", " 万古 ", " 极大 ", " 无极 ", " 太虚 ", " 超太虚 ", " 无量 ", " 超无量 ", " 大数 ", " 超大数 ", " 垓极 ", " 秭极 ", " 正极 ", " 载极 ", " 极极 ", " 恒河极 ", " 阿僧极 ", " 那由极 ", " 不可极 ", " 无量极 ", " 千古极 ", " 万古极 ", " 极大极 ", " 无极极 ", " 太虚极 ", " 超太虚极 ", " 无量极2 ", " 超无量极2 ", " 大数极 ", " 超大数极 ", " 垓极极 ", " 秭极极 ", " 正极极 ", " 载极极 ", " 极极极 ", " 恒河极极 ", " 阿僧极极 ", " 那由极极 ", " 不可极极 ", " 无量极极3 ", " 千古极极 ", " 万古极极 ", " 极大极极 ", " 无极极极 ", " 太虚极极 ", " 超太虚极极 ", " 无量终极 ", " 超无量终极 ", " 大数终极 ", " 超大数终极 ", " 垓终极 ", " 秭终极 ", " 正终极 ", " 载终极 ", " 极终极 ", " 恒河终极 ", " 阿僧终极 ", " 那由终极 ", " 不可终极 ", " 无量至高 ", " 千古至高 ", " 万古至高 ", " 极大至高 ", " 无极至高 ", " 太虚至高 ", " 超太虚至高 ", " 无量至高2 ", " 超无量至高2 ", " 大数至高 ", " 超大数至高 ", " 垓至高 ", " 秭至高 ", " 正至高 ", " 载至高 ", " 极至高 ", " 恒河至高 ", " 阿僧至高 ", " 那由至高 ", " 不可至高 ", " 无量至极 ", " 千古至极 ", " 万古至极 ", " 极大至极 ", " 无极至极 ", " 太虚至极 ", " 超太虚至极 ", " 终极至极 ", " 超终极至极 ", " 大数至极 ", " 超大数至极 ", " 垓至极 ", " 秭至极 ", " 正至极 ", " 载至极 ", " 极至极 ", " 恒河至极 ", " 阿僧至极 ", " 那由至极 ", " 不可至极 ", " 无穷 ", " 不可说 ", " 不可说不可说 ", " 无量无尽 ", " 古戈尔", " centillion"];
-
-function spellf(userInput) {
-    var numToWorkOn;
-
-//        if (userInput === availableMatter)
-//        {
-//         console.log("_______");
-//         console.log(userInput);
-//        }
-    //create map for all unique names in numbering system
-
-
-    //To check if spell has been called as a function call :   spell(123)   window.spell(123)
-
-    if (userInput < 0)
-    {
-        console.log("错误，数值小于0");
-        return userInput.toString() ;
-    }
-
-    if (typeof(userInput) == "number" || typeof(userInput) == "string") {
-        numToWorkOn = "" + userInput;
-    }
-
-
-    //To check if spell has been called using a Number/String Object:   "123".spell()   123..spell()
-    else if (typeof(this) == "object") {
-        numToWorkOn = this.toString();
-    }
-
-     else {
-        throw new Error("无效输入");
-        return;
-    }
-
-    if (numToWorkOn.indexOf("e+") !== -1) {
-    var splittedExponentNum = numToWorkOn.split("e+"),
-        exponent = splittedExponentNum[1],
-        str = '';
-        if (numToWorkOn.indexOf(".") !== -1){
-        numToWorkOn = splittedExponentNum[0].split(".");
-        exponent -= numToWorkOn[1].length;
-        numToWorkOn = numToWorkOn.join("");
-        }
-        else
-        {
-            numToWorkOn = splittedExponentNum[0];
-        }
-    while (exponent--) {
-        str = str + '0';
-        }
-        numToWorkOn = numToWorkOn + str;
-    }
-    else if (numToWorkOn.indexOf(".") !== -1)
-    {
-        var splittedDecimal = numToWorkOn.split(".");
-        var leftNum = splittedDecimal[0];
-        var rightNum = splittedDecimal[1];
-        numToWorkOn = leftNum;
-    }
-
-    //Put limit check on the program, placevalue map should be increased to increase capacity
-    if (numToWorkOn.length >= 303) {
-        throw new Error("数字超出范围！");
-        return;
-    } else {
-        return convertToString(numToWorkOn);
-    }
-
-    //Recursie logic to break number into strings of length 3 each and recursively pronounce each
-    function convertToString(stringEquivalent) {
-        if (stringEquivalent == 0) {
-            return '0'
-        }
-
-        var result = '',
-            unitLookup = 0,
-            strLength = stringEquivalent.length;
-        for (var k = strLength; k > 0; k = k - 3) {
-
-             if (k -3 <= 0)
-                 {
-                var subStr = stringEquivalent.substring(k, k - 3);
-                pronounce = pronounceNum(subStr);
-
-            if (pronounce.toUpperCase() != '零') {
-                var num = Number(subStr + "." + stringEquivalent.substring(subStr.length, subStr.length + 2));
-                result = formatWithCommas(num, 1) + placeValue[unitLookup] + ' , '+ result;
-            }
-                 }
-            unitLookup++;
-        }
-        //to trim of the extra ", " from last
-        return result.substring(0,result.length-3)
-    }
-
-   //Determines the range of input and calls respective function
-    function pronounceNum(val) {
-        val = parseInt(val);
-        if (parseInt(val / 10) == 0) {
-            return numLessThan10(val);
-        } else if (parseInt(val / 100) == 0) {
-            return numLessThan99(val)
-        } else
-            return numLessThan1000(val);
-    }
-
-    //Pronounces any number less than 1000
-    function numLessThan1000(val) {
-        val = Number(val);
-        var hundredPlace = parseInt(val / 100),
-            result;
-        if (val % 100 == 0) {
-            result = oneToTen[hundredPlace] + " 百 ";
-        } else {
-            result = oneToTen[hundredPlace] + " 百 " + numLessThan99(val % 100);
-        }
-        return result;
-    }
-
-    //Pronounces any number less than 99
-    function numLessThan99(val) {
-        val = Number(val);
-        var tenthPlace = parseInt(val / 10),
-            result;
-        if (tenthPlace !== 1) {
-            val % 10 ? (result = multipleOfTen[tenthPlace] + " " + numLessThan10(val % 10)) : (result = multipleOfTen[tenthPlace]);
-            return result;
-        } else {
-            result = elevenToNineteen[val % 10];
-            return result;
-        }
-    }
-
-    //Pronounces any number less than 10
-    function numLessThan10(val) {
-        val = Number(val);
-        return oneToTen[val];
-    };
-
+function spellf(value) {
+    return numberCruncher(value, 2);
 }
-
 
 // PROBES
 
@@ -4535,7 +4331,7 @@ function increaseProbeTrust(){
     probeTrustCost = Math.floor(Math.pow(probeTrust+1, 1.47)*500);
     probeTrustDisplayElement.innerHTML = probeTrust;
     probeTrustCostDisplayElement.innerHTML = formatWithCommas(Math.floor(probeTrustCost));
-    displayMessage("警告：价值漂移风险增加");
+    displayMessage("警告：价值观漂移风险上升");
     }
 }
 
@@ -4547,7 +4343,7 @@ function increaseMaxTrust(){
     // maxTrustCost = Math.floor(Math.pow(maxTrust, 1.17)*1000);
     maxTrustDisplayElement.innerHTML = formatWithCommas(maxTrust);
     // document.getElementById('maxTrustCostDisplay').innerHTML = Math.floor(maxTrustCost).toLocaleString();
-    displayMessage("最大信任增加，探测器设计空间扩展");
+    displayMessage("信任度上限提高，可为探测器分配更多点数");
     }
 }
 
