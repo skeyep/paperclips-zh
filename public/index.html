@@ -240,14 +240,9 @@
               <select id="stratPicker" aria-label="选择策略"><option value="10" disabled selected>选择策略</option><option value="0">随机</option></select>
               <button id="btnRunTournament" onclick="runTourney()">运行</button>
             </div>
-            <div id="tournamentLabel">
-              <span id="tourneyDisplay">选择策略并运行锦标赛，获得预判值</span>
-              <span id="handNumber"></span>
-            </div>
             <div id="tournamentStuff" hidden>
-              <progress id="roundProgress" max="10" value="0" aria-label="锦标赛进度"></progress>
               <div id="tournamentTable">
-                <div class="match"><b>收益矩阵</b><span id="payoffKey">每手得分　行方 ／ 列方</span></div>
+                <div class="match"><b>收益矩阵</b><span id="payoffKey">行方得分 ／ 列方得分</span></div>
                 <table class="table2" aria-label="收益矩阵" aria-describedby="payoffKey">
                   <thead>
                     <tr>
@@ -259,56 +254,32 @@
                   <tbody>
                     <tr>
                       <th scope="row"><b>A</b> <span id="hLabela"></span></th>
-                      <td id="payoffCellAA"><span id="aaPayoffH"></span><i>／</i><span id="aaPayoffV"></span><small hidden></small></td>
-                      <td id="payoffCellAB"><span id="abPayoffH"></span><i>／</i><span id="abPayoffV"></span><small hidden></small></td>
+                      <td id="payoffCellAA"><span id="aaPayoffH"></span><i>／</i><span id="aaPayoffV"></span></td>
+                      <td id="payoffCellAB"><span id="abPayoffH"></span><i>／</i><span id="abPayoffV"></span></td>
                     </tr>
                     <tr>
                       <th scope="row"><b>B</b> <span id="hLabelb"></span></th>
-                      <td id="payoffCellBA"><span id="baPayoffH"></span><i>／</i><span id="baPayoffV"></span><small hidden></small></td>
-                      <td id="payoffCellBB"><span id="bbPayoffH"></span><i>／</i><span id="bbPayoffV"></span><small hidden></small></td>
+                      <td id="payoffCellBA"><span id="baPayoffH"></span><i>／</i><span id="baPayoffV"></span></td>
+                      <td id="payoffCellBB"><span id="bbPayoffH"></span><i>／</i><span id="bbPayoffV"></span></td>
                     </tr>
                   </tbody>
                 </table>
-                <div id="matchHands" hidden>
-                  <div class="sides">
-                    <span>行 <b id="horizStrat"></b> <strong id="rowGain"></strong></span>
-                    <span>列 <b id="vertStrat"></b> <strong id="colGain"></strong></span>
-                  </div>
-                  <div class="hand-strip">
-                    <div class="side-names" aria-hidden="true"><span>行</span><span>列</span></div>
-                    <div id="handHistory" role="group" aria-label="逐手记录"></div>
-                  </div>
-                  <div id="handDetail"></div>
-                </div>
               </div>
               <div id="tournamentResultsTable" style="display:none">
-                <h3 id="tournamentHeading">锦标赛结果</h3>
-                <div class="score-head"><span>策略</span><span id="gainLabel">本手</span><span>出手</span><span>均分</span><span>总分</span></div>
-                <ol class="standings" aria-labelledby="tournamentHeading">
-                  <li id="results0" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results1" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results2" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results3" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results4" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results5" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results6" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                  <li id="results7" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
-                </ol>
-              </div>
-              <div id="matchOverview" hidden>
                 <div class="match">
-                  <b>对阵表</b><span id="matchKey">每场得分　行方 ／ 列方</span>
-                  <div id="scoreSide" role="group" aria-label="对阵表显示哪一方的得分" hidden>
-                    <button type="button" aria-pressed="true">行方得分</button>
-                    <button type="button" aria-pressed="false">列方得分</button>
-                  </div>
+                  <h3 id="tournamentHeading">锦标赛结果</h3>
+                  <span id="tourneyDisplay" role="status" aria-atomic="true"></span>
                 </div>
-                <div id="matchReview" hidden>
-                  <button type="button" id="replayButton">同步回放</button>
-                  <input id="replayHand" type="range" min="1" max="10" value="10" aria-label="同步查看各场的第几手">
-                  <span id="reviewPosition"></span>
-                </div>
-                <table id="matchGrid" aria-label="各场累计得分" aria-describedby="matchKey"></table>
+                <ol class="standings" aria-labelledby="tournamentHeading">
+                  <li id="results0" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results1" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results2" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results3" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results4" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results5" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results6" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                  <li id="results7" hidden><span></span><div class="lanes" aria-hidden="true"></div><b></b></li>
+                </ol>
               </div>
             </div>
           </section>

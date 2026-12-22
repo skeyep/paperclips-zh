@@ -2669,6 +2669,7 @@ function whatBeatsLast(myPos){
 
 
 function pickStrats(roundNum) {
+    let h, v;
     if (roundNum < strats.length) {
         h = 0;
         v = roundNum;
@@ -2687,8 +2688,7 @@ function pickStrats(roundNum) {
     strats[h].currentPos = 1;
     strats[v].currentPos = 2;
 
-    tournamentBoard.start(hStrat, vStrat);
-
+    return [h, v];
 }
 
 function generateGrid(){
@@ -2741,7 +2741,6 @@ function newTourney(){
     currentRound = 0;
     rounds = strats.length * strats.length;
     tournamentBoard.reset();
-    setReadout(tourneyDisplayElement, rounds + " 场　每场 " + tournamentBoard.perMatch + " 手");
     for (i=0; i<strats.length; i++){
         strats[i].currentScore = 0;
     }
@@ -2756,22 +2755,60 @@ function newTourney(){
 
 }
 
+// Preserve the existing order of moves, including the previous-opponent
+// state used by Tit for Tat and Beat Last. Apply all matches' first moves
+// together, then their second moves, etc. No strategy reads a live score.
+const handsPerMatch = 10;
+function planTourney() {
+    const hands = Array.from({length: handsPerMatch}, () => []);
+    const points = [payoffGrid.valueAA, payoffGrid.valueAB, payoffGrid.valueBA, payoffGrid.valueBB];
+    for (let game = 0; game < rounds; game++) {
+        const [row, col] = pickStrats(game);
+        for (const hand of hands) {
+            hMovePrev = hMove;
+            vMovePrev = vMove;
+            hMove = hStrat.pickMove();
+            vMove = vStrat.pickMove();
+            const cell = (hMove - 1) * 2 + vMove - 1;
+            const opposite = (vMove - 1) * 2 + hMove - 1;
+            hand.push({row, col, cell, x: points[cell], y: points[opposite]});
+        }
+    }
+    return hands;
+}
+
 function runTourney(){
+    if (!tourneyInProg || rCounter > 0) return;
     pick = Number(stratPickerElement.value);
     if (pick >= strats.length) return;
     btnRunTournamentElement.disabled = true;
-    if (currentRound < rounds){
-    round(currentRound);
-    } else {
-    tourneyInProg = 0;
-    pickWinner();
-    calculatePlaceScore();
-    calculateShowScore();
-    declareWinner();
+    const entrants = strats.slice();
+    const schedule = planTourney();
+    const interval = Math.min(300, 100 * rounds);
+    tournamentBoard.start(entrants);
+    nextHand();
+
+    function nextHand() {
+        if (!tourneyInProg) return;
+        if (rCounter < handsPerMatch) {
+            const hand = schedule[rCounter++];
+            for (const {row, col, x, y} of hand) {
+                // A self-match awards both sides to the same strategy.
+                entrants[row].currentScore += x;
+                entrants[col].currentScore += y;
+            }
+            tournamentBoard.score(hand, rCounter);
+            setTimeout(nextHand, interval);
+            return;
+        }
+        currentRound = rounds;
+        tourneyInProg = 0;
+        pickWinner();
+        calculatePlaceScore();
+        calculateShowScore();
+        declareWinner();
     }
 }
-
-
 
 function pickWinner(){
 
@@ -2904,7 +2941,7 @@ function declareWinner(){
             }
 
     resultsFlag = 1;
-    tournamentBoard.finish(yomiBoost * beatBoost, yomi - priorYomi);
+    tournamentBoard.finish(yomi - priorYomi);
 
     }
 
@@ -2919,39 +2956,6 @@ function calculateStratsBeat(){
             }
     }
 
-}
-
-// The two sides use transposed entries. When both are the same strategy
-// both additions still apply, including when the strategy plays two moves.
-function calcPayoff(hm, vm){
-    const {valueAA, valueAB, valueBA, valueBB} = payoffGrid;
-    const rowPoints = hm === 1 ? (vm === 1 ? valueAA : valueAB) : (vm === 1 ? valueBA : valueBB);
-    const colPoints = vm === 1 ? (hm === 1 ? valueAA : valueAB) : (hm === 1 ? valueBA : valueBB);
-    hStrat.currentScore += rowPoints;
-    vStrat.currentScore += colPoints;
-    tournamentBoard.record(hm, vm, rowPoints, colPoints);
-}
-
-function round(roundNum){
-    rCounter = 0;
-    pickStrats(roundNum);
-    setReadout(tourneyDisplayElement, "第 " + (roundNum+1) + " / " + rounds + " 场");
-    runHand();
-
-    function runHand() {
-        if (rCounter >= tournamentBoard.perMatch) {
-            currentRound++;
-            runTourney();
-            return;
-        }
-        rCounter++;
-        hMovePrev = hMove;
-        vMovePrev = vMove;
-        hMove = hStrat.pickMove();
-        vMove = vStrat.pickMove();
-        calcPayoff(hMove, vMove);
-        setTimeout(runHand, 100);
-    }
 }
 
 function synchroniseStratPicker(){

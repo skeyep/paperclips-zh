@@ -27,7 +27,7 @@
     ['btnExpandMarketing',['marketingLvl']],['btnAddMem',['memory','maxOps']],
     ['btnAddProc',['processors']],['btnQcompute',['qCompDisplay']],
     ['btnInvest',['investmentBankroll','funds']],['btnWithdraw',['funds','investmentBankroll']],
-    ['btnImproveInvestments',['investmentLevel']],['btnNewTournament',['tourneyDisplay']],
+    ['btnImproveInvestments',['investmentLevel']],['btnNewTournament',['payoffKey']],
     ['btnIncreaseMaxTrust',['maxTrustDisplay']],['btnIncreaseProbeTrust',['probeTrustDisplay']]
   ]);
   const effects = new WeakMap();
