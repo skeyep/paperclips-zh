@@ -23,6 +23,7 @@
       el.height=Math.round(height*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
       view.width=width;view.height=height;
+      if (ctx && !view.active) view.draw(view,0);
       wake(view);
     }).observe(el);
     new IntersectionObserver(([entry])=>{
@@ -72,7 +73,7 @@
   let shownPrice=margin, lastPrice, lastFactor;
   const curve=instrument('price-curve',get('demand').closest('.row'),(view,dt)=>{
     const {ctx:c,width:w,height:h,pointer}=view;
-    const factor=demand*margin*10;
+    const factor=8*marketing*marketingEffectiveness*demandBoost*(1+prestigeU/10);
     if (reduced.matches) shownPrice=margin;
     else shownPrice+=(margin-shownPrice)*(1-Math.exp(-dt*13));
     const left=6, right=w-9, top=8, bottom=h-10;
@@ -80,7 +81,8 @@
     const minimum=max(.01,Math.floor(reference*.38*100)/100);
     const maximum=max(minimum+.02,Math.ceil(reference*2.38*100)/100);
     const px=price=>left+(right-left)*clamp((price-minimum)/(maximum-minimum));
-    const py=price=>bottom-(bottom-top)*minimum/max(minimum,price);
+    const ceiling=max(10,Math.ceil(factor/minimum/10)*10);
+    const py=price=>bottom-(bottom-top)*factor/(ceiling*max(minimum,price));
     const x=px(shownPrice), y=py(shownPrice);
     c.setLineDash([2,5]);
     for (const v of [.25,.5,.75]) line(c,left,bottom-(bottom-top)*v,right,bottom-(bottom-top)*v,light);

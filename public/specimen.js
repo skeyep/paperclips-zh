@@ -36,6 +36,11 @@
   line(1.35, .51, -1.32, .51);
   wire.push([-1.32, .51, 0]);
 
+  let metal=null;
+  try { metal=Paperclips.createMetal?.(wire,canvas); }
+  catch { metal=null; }
+  canvas.addEventListener('fallback',()=>{metal=null;repaint();});
+
   // Orthographic projection of the wire, including its out-of-plane curvature.
   function project(x, y, z, roll) {
     const a = .51, b = -.25;
@@ -200,7 +205,8 @@
     baseScale=min(w/(narrow?5.75:6.35),h/(narrow?4.58:3.54));
     if (!model || compact!==narrow) {
       compact=narrow;
-      model=renderMetal(compact ? -.48 : -.22,compact?132:224);
+      const roll=compact ? -.48 : -.22;
+      model=metal ? {path:wire.map(p=>project(...p,roll))} : renderMetal(roll,compact?132:224);
     }
     lastCount=previousTotal=-1;
     repaint();
@@ -306,6 +312,14 @@
     shadow.addColorStop(1,'rgba(13,18,23,0)');
     ctx.fillStyle=shadow; ctx.fillRect(-1,-1,2,2); ctx.restore();
     ctx.rotate(tilt);
+    const roll=(compact ? -.48 : -.22)+tilt;
+    const rendered=metal && metal({
+      w,h,cx,cy,scale,roll,pitch:still?0:pitch,cursor:still?0:cursor,pulse,time
+    });
+    if (!rendered && !model.sprite) {
+      metal=null;
+      model=renderMetal(compact ? -.48 : -.22,compact?132:224);
+    }
     const path=model.path;
     // A sparse exploded profile, gathered back into the wire after a press.
     const n=min(points.length, (compact?20:42)+Math.floor(amount*5));
@@ -328,10 +342,10 @@
       ctx.fillRect(px,py,size,size);
     }
     ctx.globalAlpha=1;
-    ctx.drawImage(model.sprite,-scale*2.79,-scale*2.12,scale*5.58,scale*4.24);
+    if (!rendered) ctx.drawImage(model.sprite,-scale*2.79,-scale*2.12,scale*5.58,scale*4.24);
 
     // A studio strip light travels continuously along the polished tube.
-    if (!still) {
+    if (!still && !rendered) {
       ctx.scale(scale,scale);
       ctx.translate(0,-.019);
       const lightAt=3.4*sin(time*.47)+cursor*.88-pulse*.64;

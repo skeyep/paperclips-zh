@@ -160,7 +160,7 @@ h1 { font-size: 17px; margin-left: 6px; padding-left: 19px; border-left: 1px sol
 #btnMakePaperclip:active:enabled::after { transform: rotate(90deg); }
 #btnMakePaperclip:disabled { color: white; background: #76787a; }
 #specimen { position: absolute; left: 33%; right: 0; height: 100%; pointer-events: none; }
-#wireArt { position: absolute; inset: 0; width: 100%; height: 100%; }
+#wireArt, #metal { position: absolute; inset: 0; width: 100%; height: 100%; }
 .guide {
   position: absolute; inset: 0 -22% 0 -8%; opacity: .58;
   background: radial-gradient(#95999c .8px,transparent .9px) 0 0 / 16px 16px;
