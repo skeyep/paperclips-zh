@@ -73,7 +73,7 @@
         const across=(py*dx-px*dy)/l/r;
         if (abs(across)*r>r+.5) continue;
         let front=sqrt(max(0,1-across*across));
-        const t=clamp(along+front*r*dz/len3/ll);
+        const t=clamp(along+front*r*dz/len3/l);
         const ux=px-dx*t, uy=py-dy*t;
         const dd=ux*ux+uy*uy;
         if (dd>(r+.5)**2) continue;

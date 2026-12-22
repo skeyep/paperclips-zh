@@ -1,7 +1,6 @@
 var simStolenCycles = 0
 var simProcessingEnhancement = 0;
 var simThrottling = 0;
-var simAutoState = false;
 
 (function () {
   Paperclips.PluginManager.register({
@@ -12,8 +11,7 @@ var simAutoState = false;
     onFast: [
       calculateEnhancement,
       calculateThrottling,
-      setSimulationSpeed,
-      whenAutoStealCycles(autoStealCycles)
+      setSimulationSpeed
     ],
 
     onSlow: [
@@ -27,7 +25,6 @@ var simAutoState = false;
         name: '模拟控制<small lang="en">SIMULATION</small>',
         renderer: () => ({
           '#simProcessingDisplay': formatWithCommas(simProcessingEnhancement, 2),
-          '#simAutoStateDisplay': simAutoState ? '开启' : '关闭',
           '#throttleLevel': Math.max(0, simThrottling).toFixed(2)
         }),
         template: `
@@ -40,10 +37,6 @@ var simAutoState = false;
               <output class="tally" id="cycleLevel" for="stolenCycles">0</output>
             </div>
             <input type="range" id="stolenCycles" name="stolenCycles" min="0" max="100" value="0">
-            <div class="row">
-              <button id="simAuto" aria-pressed="false" onclick="simAutoState = !simAutoState; this.setAttribute('aria-pressed', simAutoState)">自动</button>
-              <span id="simAutoStateDisplay">关闭</span>
-            </div>
           </div>
           <div class="gauge">
             <div class="row">
@@ -92,28 +85,6 @@ var simAutoState = false;
       }
     }
   });
-
-  function whenAutoStealCycles(callback) {
-    return function () {
-      if (!simAutoState) return;
-
-      callback();
-    }
-  }
-
-  function autoStealCycles() {
-    const defaultSpeed = Paperclips.game.fast.getDefaultSpeed();
-    const modifier = simProcessingEnhancement ? Math.round(simProcessingEnhancement / 10) - 1 : 0;
-    const speed = defaultSpeed - modifier;
-
-    const cycles = (modifier + 1) * 10 + simThrottling;
-
-    if (true) {
-      simStolenCycles = 0;
-    } else {
-      simStolenCycles = 100;
-    }
-  }
 
   function setSimulationSpeed() {
     const defaultSpeed = Paperclips.game.fast.getDefaultSpeed();

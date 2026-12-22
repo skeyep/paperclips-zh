@@ -2409,7 +2409,7 @@ function renderStockList() {
     setReadout(stockProfitElements[i-1], Math.ceil(stocks[s].profit));
   }
 
-  let firstBlankSlot = portfolioSize + 1;
+  let firstBlankSlot = portfolioSize;
 
   for (let i = firstBlankSlot; i < 5; i++){
     setReadout(stockSymbolElements[i], "\u00a0");
@@ -3910,8 +3910,9 @@ formatWithCommas = function(num, decimal) {
     var splittedExponentNum = base.split("e+"),
         exponent = splittedExponentNum[1],
         str = '';
+        base = splittedExponentNum[0];
         if (base.indexOf(".") !== -1){
-        base = splittedExponentNum[0].split(".");
+        base = base.split(".");
         exponent -= base[1].length;
         base = base.join("");
         }
@@ -3934,7 +3935,7 @@ formatWithCommas = function(num, decimal) {
     }
     var leftNum = hasDot ? base.substr(0, base.indexOf(".")) : base;
     if (decimal === 0) {
-        if (num <= 999) return leftNum;
+        if (Math.abs(num) <= 999) return leftNum;
         else return leftNum.replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,");
     }
     var dec = hasDot ? base.substr(base.indexOf("."), decimal + 1) : ".";
@@ -3942,7 +3943,7 @@ formatWithCommas = function(num, decimal) {
         {
          dec += "0";
         }
-        if (num <= 999) return leftNum + dec;
+        if (Math.abs(num) <= 999) return leftNum + dec;
         else return leftNum.replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,") + dec;
 }
 

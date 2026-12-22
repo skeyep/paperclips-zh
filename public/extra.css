@@ -7,9 +7,6 @@
 #simControlPanel .gauge:last-child { border-bottom: 0; }
 #simControlPanel progress { margin: 10px 0; }
 #simControlPanel .tally { font: 600 15px var(--mono); }
-#simAuto { margin-right: 12px; min-height: 32px; font-size: 13px; padding: 5px 16px; }
-#simAutoStateDisplay { font-size: 13px; font-weight: 400; }
-#simAuto[aria-pressed="true"] { background: var(--ink); color: white; }
 .hardware { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin: 4px 0; }
 .hardware .row { gap: 6px; }
 .hardware button { min-width: 75px; padding-inline: 9px; }
