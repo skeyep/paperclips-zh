@@ -299,9 +299,37 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 #btnRunTournament:enabled:not(:hover) { background:var(--ink); color:white; }
 #roundProgress { height:4px; }
 #roundProgress::-webkit-progress-value { background:var(--ink); transition:width .1s linear; }
-#matchReview { margin-top:10px; gap:12px; }
-#matchReview label { white-space:nowrap; color:var(--muted); }
-#matchPicker { flex:1; min-width:0; padding:5px 26px 5px 9px; min-height:34px; font-size:13px; }
+#matchReview { gap:10px; margin:0 0 5px; }
+#matchReview button { min-width:76px; font-size:13px; min-height:34px; padding:4px 8px; }
+#replayHand { flex:1; }
+#reviewPosition { font-size:12px; text-align:right; white-space:nowrap; }
+#matchOverview { container-type:inline-size; }
+#matchGrid { table-layout:fixed; }
+#tournamentStuff #matchGrid th { padding:4px 1px; color:#484c50; font-size:12px; font-weight:500; }
+#matchGrid th:first-child { width:58px; }
+#tournamentStuff #matchGrid td { padding:0; border-left:1px solid var(--line); }
+#matchGrid button {
+  display:flex; align-items:center; justify-content:center; width:100%; padding:1px;
+  font:13px/1.25 var(--mono); min-height:32px; border:none; background:white;
+}
+#matchGrid button:disabled { color:#404347; cursor:default; }
+#matchGrid button:disabled:empty::before { content:"—"; color:#81868b; }
+#matchGrid button:empty { background:#f2f3f3; }
+#matchGrid button.current, #matchGrid button:enabled:hover { background:var(--ink); color:white; }
+#matchGrid button:focus-visible { position:relative; z-index:1; outline-offset:0; }
+#matchGrid button.chosen { background:var(--signal); color:var(--ink); box-shadow:inset 0 -2px var(--ink); }
+#matchGrid button span+span::before { content:"/"; opacity:.55; margin:0 2px; }
+#matchGrid.dense button { flex-direction:column; font-size:12px; gap:1px; min-height:37px; }
+#matchGrid.dense button span+span::before { content:none; }
+#matchGrid.dense button span+span { opacity:.82; }
+#matchGrid.dense thead th:not(:first-child) { white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
+#matchGrid.dense thead th span { display:inline-block; max-width:2em; }
+#matchGrid.dense thead th span[lang="en"] { max-width:none; font:11px var(--mono); }
+#matchGrid th.axis { background:#dadcdf; color:var(--ink); font-weight:700; }
+@container (max-width:324px) {
+  #matchGrid button { font-size:12px; }
+  #matchGrid button span+span::before { margin:0 1px; }
+}
 .match, #tournamentHeading { font-size:14px; padding:11px 0 7px; }
 .match span, .side-names, .sides, #handDetail, .score-head { color:var(--muted); font-size:12px; }
 #tournamentStuff td, #tournamentStuff th { padding:6px 2px; text-align:center; }
@@ -327,6 +355,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   color:var(--ink); border:none; border-left:2px solid var(--paper); background:#eaebec;
 }
 #handHistory button:disabled { cursor:default; }
+#handHistory button.future:not(:hover) { color:var(--muted); background:#f4f5f5; }
 #handHistory button:enabled:hover { box-shadow:inset 0 -2px var(--ink); }
 #handHistory button:focus-visible { z-index:1; outline-offset:0; }
 #handHistory button.hit { font-weight:700; background:var(--signal); }
@@ -342,7 +371,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .standings li { counter-increment:rank; border-bottom:2px solid var(--paper); isolation:isolate; font:13px var(--mono); }
 .standings li span:first-child { font:13px "Segoe UI","Microsoft YaHei UI",sans-serif; }
 .standings li span:first-child::before { content:counter(rank,decimal-leading-zero); margin-right:5px; color:var(--muted); font:11px var(--mono); }
-#matchReview[hidden] ~ #tournamentResultsTable .standings li span:first-child::before { content:none; }
+#tournamentResultsTable:not(.ranked) .standings li span:first-child::before { content:none; }
 .standings li::after { content:""; position:absolute; inset:0 auto 0 0; z-index:-1; width:var(--score); background:#ebedee; transition:width .12s; }
 .standings li.chosen { box-shadow:inset 3px 0 var(--ink); }
 .standings li.chosen::after { background:#e9e4cd; }
@@ -351,7 +380,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .standings .playing .gained { padding:2px 5px; background:var(--ink); color:white; font-weight:bold; }
 .standings li b { font-size:14px; }
 @media (forced-colors:active) {
-  .table2 .hit, #handHistory button.hit, .standings .playing .gained { outline:2px solid Highlight; outline-offset:-2px; }
+  .table2 .hit, #handHistory button.hit, #matchGrid button:is(.current,.chosen), .standings .playing .gained { outline:2px solid Highlight; outline-offset:-2px; }
 }
 
 /* Header navigation and live, single-line summaries. */
