@@ -283,7 +283,7 @@
               </div>
               <div id="tournamentResultsTable" style="display:none">
                 <h3 id="tournamentHeading">锦标赛结果</h3>
-                <div class="score-head"><span>策略</span><span>本手</span><span>出手</span><span>均分</span><span>总分</span></div>
+                <div class="score-head"><span>策略</span><span id="gainLabel">本手</span><span>出手</span><span>均分</span><span>总分</span></div>
                 <ol class="standings" aria-labelledby="tournamentHeading">
                   <li id="results0" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
                   <li id="results1" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
@@ -296,7 +296,13 @@
                 </ol>
               </div>
               <div id="matchOverview" hidden>
-                <div class="match"><b>对阵表</b><span id="matchKey">每场得分　行方 ／ 列方</span></div>
+                <div class="match">
+                  <b>对阵表</b><span id="matchKey">每场得分　行方 ／ 列方</span>
+                  <div id="scoreSide" role="group" aria-label="对阵表显示哪一方的得分" hidden>
+                    <button type="button" aria-pressed="true">行方得分</button>
+                    <button type="button" aria-pressed="false">列方得分</button>
+                  </div>
+                </div>
                 <div id="matchReview" hidden>
                   <button type="button" id="replayButton">同步回放</button>
                   <input id="replayHand" type="range" min="1" max="10" value="10" aria-label="同步查看各场的第几手">

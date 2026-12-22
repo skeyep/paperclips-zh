@@ -25,6 +25,12 @@ const tournamentBoard = (() => {
   const play = get('replayButton');
   let participants = [], buttons = [], replayTimer = 0, frame = perMatch;
   let currentCell = null;
+  const sideControls = get('scoreSide');
+  const sides = [...sideControls.querySelectorAll('button')];
+  sides.forEach((button, i) => button.addEventListener('click', () => {
+    sides.forEach((other, k) => other.setAttribute('aria-pressed', String(i === k)));
+    grid.classList.toggle('column-scores', i === 1);
+  }));
 
   function arrange() {
     participants = strats.slice();
@@ -33,7 +39,8 @@ const tournamentBoard = (() => {
     currentCell = null;
     const dense = participants.length > 4;
     grid.classList.toggle('dense', dense);
-    text(get('matchKey'), dense ? '上为行方得分　下为列方得分' : '每场得分　行方 ／ 列方');
+    get('matchKey').hidden = dense;
+    sideControls.hidden = !dense;
     const head = grid.createTHead().insertRow();
     const body = grid.createTBody();
     function header(row, label, scope) {
@@ -45,7 +52,7 @@ const tournamentBoard = (() => {
       th.appendChild(span);
       row.appendChild(th);
     }
-    header(head, '行 ＼ 列', 'col');
+    header(head, '行＼列', 'col');
     for (const side of participants) header(head, side.name, 'col');
     buttons = participants.map(row => {
       const line = body.insertRow();
@@ -251,7 +258,8 @@ const tournamentBoard = (() => {
     text(get('handDetail'), '第 ' + (index + 1) + ' 手　' + (same ?
       viewing.row.name + ' 自对局　' + move.x + ' + ' + move.y + ' = ' + (move.x + move.y) + ' 分' :
       viewing.row.name + ' +' + move.x + '　' + viewing.col.name + ' +' + move.y));
-    const sync = finished && frame !== perMatch && history.length > 1;
+    const sync = finished && frame !== perMatch;
+    text(get('gainLabel'), sync ? '本手合计' : '本手');
     if (finished) {
       text(get('tournamentHeading'), sync ? '同步得分　' + history.length + ' 场 × ' + frame + ' 手' : '锦标赛结果');
     }
@@ -310,7 +318,6 @@ const tournamentBoard = (() => {
     text(get('tourneyDisplay'), chosen.name + '　' + formatWithCommas(chosen.currentScore) +
       ' × ' + multiplier + (bonus > 0 ? ' + ' + formatWithCommas(bonus) : ''));
     text(get('handNumber'), '预判值 +' + formatWithCommas(earned));
-    text(get('tournamentHeading'), '锦标赛结果');
     get('tournamentResultsTable').classList.add('ranked');
     review.hidden = false;
     show(history[history.length-1]);

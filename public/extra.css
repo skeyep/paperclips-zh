@@ -306,7 +306,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 #matchOverview { container-type:inline-size; }
 #matchGrid { table-layout:fixed; }
 #tournamentStuff #matchGrid th { padding:4px 1px; color:#484c50; font-size:12px; font-weight:500; }
-#matchGrid th:first-child { width:58px; }
+#matchGrid th:first-child { width:56px; }
 #tournamentStuff #matchGrid td { padding:0; border-left:1px solid var(--line); }
 #matchGrid button {
   display:flex; align-items:center; justify-content:center; width:100%; padding:1px;
@@ -319,16 +319,22 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 #matchGrid button:focus-visible { position:relative; z-index:1; outline-offset:0; }
 #matchGrid button.chosen { background:var(--signal); color:var(--ink); box-shadow:inset 0 -2px var(--ink); }
 #matchGrid button span+span::before { content:"/"; opacity:.55; margin:0 2px; }
-#matchGrid.dense button { flex-direction:column; font-size:12px; gap:1px; min-height:37px; }
+#scoreSide { display:flex; gap:8px; }
+#scoreSide button { border:0; min-height:32px; padding:4px; font-size:12px; font-weight:400; }
+#scoreSide button[aria-pressed=true] { box-shadow:inset 0 -2px var(--ink); font-weight:700; }
+#scoreSide button[aria-pressed=false]:not(:hover) { color:var(--muted); }
+#matchGrid.dense button { font-size:12px; min-height:32px; }
 #matchGrid.dense button span+span::before { content:none; }
-#matchGrid.dense button span+span { opacity:.82; }
+#matchGrid.dense:not(.column-scores) button span:last-child,
+#matchGrid.dense.column-scores button span:first-child { display:none; }
 #matchGrid.dense thead th:not(:first-child) { white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
-#matchGrid.dense thead th span { display:inline-block; max-width:2em; }
+#matchGrid.dense thead th:not(:first-child) span { display:inline-block; max-width:2em; }
 #matchGrid.dense thead th span[lang="en"] { max-width:none; font:11px var(--mono); }
-#matchGrid th.axis { background:#dadcdf; color:var(--ink); font-weight:700; }
+#tournamentStuff #matchGrid th.axis { background:#dadcdf; color:var(--ink); font-weight:700; }
 @container (max-width:324px) {
   #matchGrid button { font-size:12px; }
   #matchGrid button span+span::before { margin:0 1px; }
+  #matchGrid.dense thead th span[lang="en"] { letter-spacing:-.05em; }
 }
 .match, #tournamentHeading { font-size:14px; padding:11px 0 7px; }
 .match span, .side-names, .sides, #handDetail, .score-head { color:var(--muted); font-size:12px; }
@@ -363,7 +369,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .standings { list-style:none; margin:0; padding:0; counter-reset:rank; }
 .score-head, .standings li {
   position:relative; min-height:33px; text-align:right; display:grid;
-  grid-template-columns:minmax(78px,1.5fr) 1fr .85fr 1fr 1fr;
+  grid-template-columns:minmax(77px,1.5fr) minmax(49px,1fr) .85fr 1fr 1fr;
   align-items:center; padding:3px 6px;
 }
 .score-head { min-height:25px; padding-top:0; }
