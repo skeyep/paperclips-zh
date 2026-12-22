@@ -1,30 +1,214 @@
+/* Stage-specific controls */
+#simControlPanel input { display: block; }
+#simControlPanel .gauge {
+  padding-block: 12px; border-bottom: 1px solid var(--line);
+}
+#simControlPanel .gauge .row { min-height: 27px; }
+#simControlPanel .gauge:last-child { border-bottom: 0; }
+#simControlPanel progress { margin: 10px 0; }
+#simControlPanel .tally { font: 600 15px var(--mono); }
+#simAuto { margin-right: 12px; min-height: 32px; font-size: 13px; padding: 5px 16px; }
+#simAutoStateDisplay { font-size: 13px; font-weight: 400; }
+#simAuto[aria-pressed="true"] { background: var(--ink); color: white; }
+.hardware { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin: 4px 0; }
+.hardware .row { gap: 6px; }
+.hardware button { min-width: 75px; padding-inline: 9px; }
+.hardware strong { font-family: var(--mono); }
+#swarmEngine, #qComputing { margin: 18px 0 0; }
+#swarmEngine h2, #qComputing h2 { font-size: 16px; border-bottom: 1px solid var(--line); }
+#swarmEngine h2::before, #qComputing h2::before { content: none; }
+#swarmSliderDiv { margin: 10px 0; font-size: 14px; }
+#swarmSlider { flex: 1; }
+.chips { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 15px 0 6px; background: #e7e8ea; }
+.qChip { height: 24px; opacity: 0; background: #111; }
+#projectListTop { display: grid; gap: 9px; margin-top: 16px; }
+.projectButton {
+  display: flex; width: 100%; padding: 13px 15px; flex-wrap: wrap;
+  justify-content: space-between; text-align: left; gap: 6px;
+  border-color: var(--ink); border-left-width: 4px; background: white;
+  animation: arrive 240ms ease-out;
+}
+@keyframes arrive { from { opacity: .5; transform: translateY(5px); } }
+.projectButton:disabled { color: #575b60; border-color: #d7d9db; border-left-color: #b0b3b6; }
+.project-button__title { font-size: 15px; font-weight: 700; }
+.project-button__description, .project-button__cost { font-size: 13px; line-height: 1.55; font-weight: 400; overflow-wrap: anywhere; }
+.project-button__description { flex-basis: 100%; }
+.project-button__cost:empty { display: none; }
+#compDiv:has(+ #projectsDiv[style*="display: none"]) { margin-bottom: 0; }
+.batch { margin-top: 8px; gap: 5px; flex-wrap: wrap; }
+.batch button { min-height: 33px; font-size: 13px; padding: 4px 9px; }
+.batch .hint { margin-left: auto; }
+.hint { position: relative; }
+.popup {
+  display: none; z-index: 4; position: absolute; right: 0; bottom: calc(100% + 7px);
+  padding: 9px 11px; width: max-content; max-width: min(245px, 74vw); font-size: 13px;
+  font-weight: 400; text-align: left; color: #fff; background: var(--ink);
+}
+.hint:is(:hover,:focus-within) .popup { display: block; }
+.probe .hint { border-bottom: 1px dotted #666; cursor: help; }
+.probe .popup { left: 0; right: auto; }
+.probe strong { display: inline-grid; grid-template-columns: 35px 36px 35px; text-align: center; align-items: center; font-family: var(--mono); }
+.probe button { min-height: 33px; padding: 3px; }
+#investmentEngine, #strategyEngine, #battleCanvasDiv, #probeDesignDiv { margin-bottom: 0; }
+#investmentEngineUpgrade, #tournamentManagement, #increaseMaxTrustDiv, #honorDiv { margin: 5px 0 32px; }
+#investmentEngine { display: grid; grid-template-columns: minmax(105px, auto) 1fr; gap: 10px 18px; }
+#investmentEngine h2, .stocks, #investStrat { grid-column: 1/-1; }
+#investmentDiv1 { display: grid; align-content: center; gap: 5px; }
+#investmentDiv2 .row { font-size: 14px; min-height: 30px; padding-block: 2px; }
+.stocks { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font: 13px/1.4 var(--mono); }
+th, td { border-bottom: 1px solid var(--line); text-align: right; padding: 6px; }
+th { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; white-space: nowrap; background: #eaebec; }
+td:first-child, th:first-child { text-align: left; }
+#strategyEngine .run { margin-top: 15px; }
+#stratPicker { flex: 1; }
+#tournamentLabel { font-size: 13px; color: var(--muted); margin: 12px 0; }
+#tournamentTable { display: grid; grid-template-columns: 28px 1fr; }
+#vertStrat { text-align: center; }
+#horizStrat { writing-mode: vertical-lr; text-align: center; }
+#tournamentStuff { font-size: 13px; min-height: 130px; }
+#tournamentStuff td, #tournamentStuff th { text-align: center; padding: 7px 3px; }
+#tournamentResultsTable td { text-align: left; }
+#tournamentManagement .row:has(#autoTourneyControl[style*="display: none"]) { display: none; }
+#battleCanvasDiv { margin-top: 24px; }
+#canvas { display: block; width: 100%; height: auto; background: #87898c; margin-top: 14px; }
+#battleName { font-weight: 600; }
+#hypnoDroneEventDiv {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+  font: 900 clamp(64px,10vw,140px)/1.1 sans-serif; background: #151617; color: #fff;
+  text-align: center; letter-spacing: .08em; animation: release 3.8s both; pointer-events: none;
+}
+@keyframes release { 0%,100% {opacity:0} 12%,86% {opacity:1} }
+#debugPanel button { margin: 4px 4px 0 0; }
+#performanceMonitorPanel h4 { margin: 8px 0; }
 
-body {
-  margin: 0;
+@media (min-width: 981px) {
+  #rightColumn { display: flex; flex-direction: column; }
+  #rightColumn #simControlPanel { order: -1; margin-bottom: 34px; }
+  #rightColumn:has(#probeDesignDiv:not([style*="display: none"])) #simControlPanel,
+  #rightColumn:has(#powerDiv:not([style*="display: none"])) #simControlPanel { order: 1; }
+}
+@media (max-width: 1179px) {
+  :root { --gap: 28px; --gutter: 3.5vw; font-size: 14px; }
+  h2 { font-size: 19px; gap: 8px; }
+  button { padding-inline: 12px; }
+  .cost { font-size: 12px; }
+  .row strong, .trade > div { font-size: 15px; }
+  .lead strong { font-size: 25px; }
+  .trade button { padding-inline: 10px; }
+}
+@media (max-width: 980px) {
+  .workspace, .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workspace #rightColumn { grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 0 var(--gap); }
+  #investmentEngine, #investmentEngineUpgrade, #powerDiv, #battleCanvasDiv, #honorDiv { grid-column: 1; }
+  #strategyEngine, #tournamentManagement, #probeDesignDiv, #increaseProbeTrustDiv, #increaseMaxTrustDiv { grid-column: 2; }
+  #rightColumn { grid-auto-flow: dense; }
+  #topDiv { gap: 14px; min-height: 64px; }
+  #saveStatus { display: none; }
+  .hero { min-height: 245px; }
+  .output { padding-block: 26px; }
+  #btnMakePaperclip { min-height: 47px; min-width: 185px; padding-inline: 19px; font-size: 15px; }
+  .eyebrow small { font-size: 10px; }
+  h1 { font-size: 15px; padding-left: 13px; margin-left: 0; }
+  #prestigeDiv { font-size: 12px; }
+}
+@media (max-width: 710px) {
+  :root { --gutter: 5vw; --gap: 28px; --unit: 42px; font-size: 15px; }
+  .workspace, .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])), #extraColumn { grid-template-columns: minmax(0,1fr); }
+  .workspace #rightColumn { display: block; }
+  #leftColumn > section, #middleColumn > section, #rightColumn > section, #rightColumn > .panel { margin-bottom: 26px; }
+  #leftColumn > section:not(:has(~ section:not([style*="display: none"]))),
+  #middleColumn > section:last-child, #rightColumn > .panel:last-child { margin-bottom: 0; }
+  .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) #leftColumn { display:block; }
+  #topDiv { min-height: 61px; flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+  #prestigeDiv { order: 3; flex-basis: 100%; }
+  .mark { width: 27px; transform: scale(.8) skew(-24deg); margin-inline: 2px; }
+  .brand { gap: 9px; }
+  .wordmark { font-size: 13px; margin-right: 6px; }
+  h1 { display: none; }
+  #saveManagerDiv { gap: 5px; }
+  #saveManagerDiv button { padding: 7px 10px; font-size: 12px; min-height: 38px; }
+  #saveManagerDiv button::before { display: none; }
+  .hero { min-height: 203px; }
+  .output { width: 45%; padding: 24px 0; }
+  .eyebrow { font-size: 14px; letter-spacing: .04em; }
+  .eyebrow small, .scale, .opposite { display: none; }
+  .meter { font-size: clamp(50px,11.5vw,67px); min-height: 1.25em; margin: 4px 0 14px; }
+  .meter.compact #clipCountCrunched { font-size: .39em; }
+  #btnMakePaperclip { min-height: 44px; min-width: 138px; font-size: 14px; letter-spacing: .02em; gap: 12px; padding-inline: 15px; }
+  #btnMakePaperclip::after { width: 14px; height: 14px; }
+  #specimen { left: 38%; right: -6%; }
+  .registration { right: 13%; }
+  .guide { background-size: 12px 12px; }
+  #consoleDiv summary { gap: 10px; font-size: 12px; padding: 10px 0; }
+  #consoleDiv small { font-size: 10px; gap: 8px; }
+  #readout1 { padding-left: 10px; }
+  .workspace { padding: 25px 0 32px; }
+  h2 { font-size: 19px; padding-bottom: 10px; }
+  .lead { min-height: 53px; }
+  .row { padding-block: 4px; }
+  .price .row { gap: 16px; }
+  .price button { padding-inline: 18px; }
+  .trade { padding-top: 10px; min-height: 58px; }
+  .cost { font-size: 13px; }
+  .probe button, .batch button { min-height: 40px; }
+  .probe strong { grid-template-columns: 42px 40px 42px; }
+  footer { font-size: 9px; gap: 10px; }
+  footer i { display: none; }
+  footer span:last-child { text-align: right; }
+}
+@media (max-width: 360px) {
+  #saveManagerDiv button { padding-inline: 7px; }
+  .wordmark { font-size: 12px; }
+  #btnMakePaperclip { min-width: 124px; padding-inline: 10px; }
+  .trade { gap: 6px; }
+  .trade button { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  #cover { display: none; }
+}
+@media (forced-colors: active) {
+  button, select { border: 1px solid ButtonText; }
+  #btnMakePaperclip:focus-visible { outline-color: Highlight; }
+  button[disabled] { color: GrayText; }
+  #specimen { display: none; }
 }
 
-#topDiv,
-#leftColumn {
-  margin-left: 8px;
+/* The yellow stripe means an active event or a lost share of the input. */
+:root { --signal: #e5d891; }
+#stolenCycles { --loss: 0%; }
+#stolenCycles::-webkit-slider-runnable-track {
+  height: 7px;
+  background:
+    repeating-linear-gradient(120deg, #948658 0 1px, var(--signal) 1px 5px) left center / var(--loss) 100% no-repeat,
+    linear-gradient(90deg, var(--ink) var(--position), #d6d9dc var(--position));
 }
-
-#prestigeDiv {
-  margin-left: -8px;
+#stolenCycles::-webkit-slider-thumb { margin-top: -7px; }
+.throttled progress::-webkit-progress-value {
+  background: repeating-linear-gradient(120deg, #948658 0 1px, var(--signal) 1px 5px);
 }
-
-.panel {
-  margin-top: 10px;
+.throttled progress::-moz-progress-bar { background-color: var(--signal); }
+#stolenCycles::-moz-range-track { height: 7px; background: linear-gradient(90deg,var(--signal) var(--loss),#d6d9dc var(--loss)); }
+#throttlingDisplay { mask-image: repeating-linear-gradient(90deg,#000 0 calc(2.5% - 2px), transparent calc(2.5% - 2px) 2.5%); }
+#simControlPanel .gauge { position: relative; }
+#simProcessingDisplay { font-variant-numeric: tabular-nums; }
+.meter.precise #clips { font: 600 clamp(15px,1.6vw,27px)/1.42 var(--mono); letter-spacing: 0; }
+.meter.precise { width: 100%; }
+.table2 td[id] { transition: background-color 165ms ease-out, box-shadow 165ms; }
+.table2 td[style*="lightgrey" i] { background: var(--signal) !important; box-shadow: inset 0 -2px #685f39; transition: none; }
+.table3 [style*="bold"] { display: block; border-left: 3px solid var(--ink); padding-left: 6px; }
+#tournamentStuff { cursor: crosshair; }
+#tournamentResultsTable { min-height: 125px; }
+#btnMakePaperclip::before { content:""; position: absolute; inset:0; pointer-events:none; background: linear-gradient(110deg,transparent 32%,#fff3,transparent 67%); transform: translateX(-110%); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #btnMakePaperclip:hover::before { transform: translateX(110%); transition: transform .52s ease; }
+  .projectButton:enabled:hover { box-shadow: inset 4px 0 var(--signal); }
+  input[type="range"]:active::-webkit-slider-thumb { background: var(--signal); border: 2px solid var(--ink); }
+  input[type="range"]::-webkit-slider-thumb { transition: box-shadow .15s; }
+  input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 6px #17181a14; }
+  button:enabled:not(#btnMakePaperclip):hover { box-shadow: inset 0 -2px var(--signal); }
 }
-
-.panel p {
-  margin: 0;
-}
-
-.panel__title {
-  font-size: 1rem;
-  margin: 0;
-}
-
-.panel h4 {
-  margin: 0;
+@media (prefers-reduced-motion:reduce) {
+  #tournamentTable td[style*="lightgrey" i] { background: #eee !important; box-shadow: none; }
 }

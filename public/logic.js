@@ -29,63 +29,63 @@ function hasPresige() {
 }
 
 function refresh() {
-  driftersKilledElement.innerHTML = spellf(driftersKilled);
-  availableMatterDisplayElement.innerHTML = spellf(availableMatter);
-  honorDisplayElement.innerHTML = formatWithCommas(Math.round(honor));
-  clipmakerLevel2Element.innerHTML = clipmakerLevel;
-  clipperCostElement.innerHTML = formatWithCommas(clipperCost, 2);
-  acquiredMatterDisplayElement.innerHTML = spellf(acquiredMatter);
-  nanoWireElement.innerHTML = spellf(wire);
-  probesBornDisplayElement.innerHTML = spellf(probeDescendents);
-  probesTotalDisplayElement.innerHTML = spellf(probeCount);
-  probesLaunchedDisplayElement.innerHTML = formatWithCommas(probeLaunchLevel);
-  probeCostDisplayElement.innerHTML = spellf(probeCost);
-  probeCombatDisplayElement.innerHTML = probeCombat;
-  probeWireDisplayElement.innerHTML = probeWire;
-  probeHarvDisplayElement.innerHTML = probeHarv;
-  probeFacDisplayElement.innerHTML = probeFac;
-  probeRepDisplayElement.innerHTML = probeRep;
-  probeHazDisplayElement.innerHTML = probeHaz;
-  probeNavDisplayElement.innerHTML = probeNav;
-  probeSpeedDisplayElement.innerHTML = probeSpeed;
-  probeTrustDisplayElement.innerHTML = probeTrust;
-  memoryElement.innerHTML = memory;
-  processorsElement.innerHTML = processors;
-  marginElement.innerHTML = margin.toFixed(2);
-  marketingLvlElement.innerHTML = marketingLvl;
-  adCostElement.innerHTML = formatWithCommas(adCost, 2);
-  factoryCostDisplayElement.innerHTML = spellf(factoryCost);
-  factoryLevelDisplayElement.innerHTML = factoryLevel;
-  unusedClipsDisplayElement.innerHTML                         = spellf(unusedClips);
-  wireDroneCostDisplayElement.innerHTML = spellf(wireDroneCost);
-  wireDroneLevelDisplayElement.innerHTML = wireDroneLevel;
-  harvesterCostDisplayElement.innerHTML = spellf(harvesterCost);
-  harvesterLevelDisplayElement.innerHTML = harvesterLevel;
-  megaClipperCostElement.innerHTML = formatWithCommas(megaClipperCost);
-  megaClipperLevelElement.innerHTML = megaClipperLevel;
-  investmentBankrollElement.innerHTML = formatWithCommas(bankroll);
-  secValueElement.innerHTML = formatWithCommas(secTotal);
-  portValueElement.innerHTML = formatWithCommas(portTotal);
-  investUpgradeCostElement.innerHTML = formatWithCommas(investUpgradeCost);
-  yomiDisplayElement.innerHTML            = formatWithCommas(yomi);
-  investmentLevelElement.innerHTML = investLevel;
-  prestigeUcounterElement.innerHTML=prestigeU+1;
-  prestigeScounterElement.innerHTML=prestigeS+1;
-  newTourneyCostElement.innerHTML = formatWithCommas(tourneyCost);
+  setReadout(driftersKilledElement, spellf(driftersKilled));
+  setReadout(availableMatterDisplayElement, spellf(availableMatter));
+  setReadout(honorDisplayElement, formatWithCommas(Math.round(honor)));
+  setReadout(clipmakerLevel2Element, clipmakerLevel);
+  setReadout(clipperCostElement, formatWithCommas(clipperCost, 2));
+  setReadout(acquiredMatterDisplayElement, spellf(acquiredMatter));
+  setReadout(nanoWireElement, spellf(wire));
+  setReadout(probesBornDisplayElement, spellf(probeDescendents));
+  setReadout(probesTotalDisplayElement, spellf(probeCount));
+  setReadout(probesLaunchedDisplayElement, formatWithCommas(probeLaunchLevel));
+  setReadout(probeCostDisplayElement, spellf(probeCost));
+  setReadout(probeCombatDisplayElement, probeCombat);
+  setReadout(probeWireDisplayElement, probeWire);
+  setReadout(probeHarvDisplayElement, probeHarv);
+  setReadout(probeFacDisplayElement, probeFac);
+  setReadout(probeRepDisplayElement, probeRep);
+  setReadout(probeHazDisplayElement, probeHaz);
+  setReadout(probeNavDisplayElement, probeNav);
+  setReadout(probeSpeedDisplayElement, probeSpeed);
+  setReadout(probeTrustDisplayElement, probeTrust);
+  setReadout(memoryElement, memory);
+  setReadout(processorsElement, processors);
+  setReadout(marginElement, margin.toFixed(2));
+  setReadout(marketingLvlElement, marketingLvl);
+  setReadout(adCostElement, formatWithCommas(adCost, 2));
+  setReadout(factoryCostDisplayElement, spellf(factoryCost));
+  setReadout(factoryLevelDisplayElement, factoryLevel);
+  setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+  setReadout(wireDroneCostDisplayElement, spellf(wireDroneCost));
+  setReadout(wireDroneLevelDisplayElement, wireDroneLevel);
+  setReadout(harvesterCostDisplayElement, spellf(harvesterCost));
+  setReadout(harvesterLevelDisplayElement, harvesterLevel);
+  setReadout(megaClipperCostElement, formatWithCommas(megaClipperCost));
+  setReadout(megaClipperLevelElement, megaClipperLevel);
+  setReadout(investmentBankrollElement, formatWithCommas(bankroll));
+  setReadout(secValueElement, formatWithCommas(secTotal));
+  setReadout(portValueElement, formatWithCommas(portTotal));
+  setReadout(investUpgradeCostElement, formatWithCommas(investUpgradeCost));
+  setReadout(yomiDisplayElement, formatWithCommas(yomi));
+  setReadout(investmentLevelElement, investLevel);
+  setReadout(prestigeUcounterElement, prestigeU+1);
+  setReadout(prestigeScounterElement, prestigeS+1);
+  setReadout(newTourneyCostElement, formatWithCommas(tourneyCost));
   tourneyInProg = 0;
-  maxTrustDisplayElement.innerHTML                 = formatWithCommas(maxTrust);
+  setReadout(maxTrustDisplayElement, formatWithCommas(maxTrust));
   victoryDivElement.style.visibility               = "hidden";
-  probeTrustCostDisplayElement.innerHTML           = formatWithCommas(probeTrustCost);
+  setReadout(probeTrustCostDisplayElement, formatWithCommas(probeTrustCost));
   tournamentResultsTableElement.style.display      = "none";
-  farmCostElement.innerHTML                        = spellf(farmCost);
-  batteryCostElement.innerHTML                     = spellf(batteryCost);
-  farmLevelElement.innerHTML                       = formatWithCommas(farmLevel);
-  batteryLevelElement.innerHTML                    = formatWithCommas(batteryLevel);
+  setReadout(farmCostElement, spellf(farmCost));
+  setReadout(batteryCostElement, spellf(batteryCost));
+  setReadout(farmLevelElement, formatWithCommas(farmLevel));
+  setReadout(batteryLevelElement, formatWithCommas(batteryLevel));
 
   updateDronePrices();
 
-  harvesterCostDisplayElement.innerHTML = spellf(harvesterCost);
-  wireDroneCostDisplayElement.innerHTML = spellf(wireDroneCost);
+  setReadout(harvesterCostDisplayElement, spellf(harvesterCost));
+  setReadout(wireDroneCostDisplayElement, spellf(wireDroneCost));
 
   updateUpgrades();
   updatePower();
@@ -1495,17 +1495,17 @@ function adjustWirePrice(){
         wirePriceCounter++;
         var wireAdjust = 6*(Math.sin(wirePriceCounter));
         wireCost = Math.ceil(wireBasePrice + wireAdjust);
-        wireCostElement.innerHTML = wireCost;
+        setReadout(wireCostElement, wireCost);
         }
 }
 
 function toggleWireBuyer(){
     if (wireBuyerStatus==1){
         wireBuyerStatus=0;
-        wireBuyerStatusElement.innerHTML = "关闭";
+        setReadout(wireBuyerStatusElement, "关闭");
     } else {
         wireBuyerStatus=1;
-        wireBuyerStatusElement.innerHTML = "开启";
+        setReadout(wireBuyerStatusElement, "开启");
     }
 }
 
@@ -1516,8 +1516,8 @@ function buyWire(){
         funds = funds - wireCost;
         wirePurchase = wirePurchase + 1;
         wireBasePrice = wireBasePrice + .05;
-        wireElement.innerHTML = formatWithCommas(Math.floor(wire));
-        fundsElement.innerHTML = formatWithCommas(funds, 2);
+        setReadout(wireElement, formatWithCommas(Math.floor(wire)));
+        setReadout(fundsElement, formatWithCommas(funds, 2));
     }
 }
 
@@ -1632,7 +1632,7 @@ function qComp(){
 
 
     if (qChips[0].active == 0){
-        qCompDisplayElement.innerHTML = "需要光子芯片";
+        setReadout(qCompDisplayElement, "需要光子芯片");
     } else {
     for (var i = 0; i<qChips.length; i++){
         q = q+qChips[i].value;
@@ -1650,7 +1650,7 @@ function qComp(){
             }
 
         standardOps = standardOps + qq;
-        qCompDisplayElement.innerHTML = "量子运算量：" + formatWithCommas(Math.ceil(q*360));
+        setReadout(qCompDisplayElement, "量子运算量：" + formatWithCommas(Math.ceil(q*360)));
     }
 
 }
@@ -1744,99 +1744,36 @@ function displayProjects(project){
     }
   })
 
+  templateEl.disabled = !canAfford(project.cost);
   projectListTopElement.appendChild(templateEl);
   project.element = templateEl;
-
-  blink(templateEl);
 }
 
 //  HYPNODRONE EVENT ----------------------------------------------------------------
 
 hypnoDroneEventDivElement.style.display = "none";
-var longBlinkCounter = 0;
-
-function longBlink(element){
-
-    {
-        var handle = setInterval(function () { longToggleVisibility(element)}, 32);
-    }
-
-    function longToggleVisibility(element){
-    longBlinkCounter++;
-
-    if (longBlinkCounter > 5 && longBlinkCounter < 10){
-        hypnoDroneTextElement.innerHTML="释放";
-        }
-
-    if (longBlinkCounter > 30 && longBlinkCounter < 40){
-        hypnoDroneTextElement.innerHTML="<br /><br /><br />释放";
-        }
-
-    if (longBlinkCounter > 45 && longBlinkCounter < 55){
-        hypnoDroneTextElement.innerHTML="<br />释放";
-        }
-
-     if (longBlinkCounter > 55){
-        hypnoDroneTextElement.innerHTML="释放<br/>催眠<br/>无人机";
-        }
-
-    if (longBlinkCounter >= 120){
-        //console.log("weed wizzard");
-        clearInterval(handle);
-        longBlinkCounter = 0;
-        element.style.display = "none";
-    } else {
-        if (element.style.display != ""){
-            element.style.display = "";
-        } else {
-            element.style.display = "none";
-        }
-      }
-    }
-
-    }
-
-function hypnoDroneEvent(){
-    hypnoDroneTextElement.innerHTML="释放";
-    longBlink(hypnoDroneEventDivElement);
+function hypnoDroneEvent() {
+    hypnoDroneTextElement.innerHTML = "释放<br>催眠<br>无人机";
+    hypnoDroneEventDivElement.style.display = "";
+    setTimeout(() => { hypnoDroneEventDivElement.style.display = "none"; }, 3800);
 }
-
 
 //  MESSAGES ------------------------------------------------------------------------
 
 
-function displayMessage(msg){
-    readoutElement5.innerHTML=readoutElement4.innerHTML;
-    readoutElement4.innerHTML=readoutElement3.innerHTML;
-    readoutElement3.innerHTML=readoutElement2.innerHTML;
-    readoutElement2.innerHTML=readoutElement1.innerHTML;
-    readoutElement1.innerHTML=msg;
+function displayMessage(msg) {
+    readoutElement5.textContent = readoutElement4.textContent;
+    readoutElement4.textContent = readoutElement3.textContent;
+    readoutElement3.textContent = readoutElement2.textContent;
+    readoutElement2.textContent = readoutElement1.textContent;
+    readoutElement1.textContent = msg;
 }
 
-
-// BLINK
-
-function blink(element){
-    var counter = 0;
-    var handle = setInterval(function () { toggleVisibility(element)}, 30);
-
-    function toggleVisibility(element){
-    counter = counter + 1;
-
-    if (counter >= 12){
-        clearInterval(handle);
-        element.style.visibility = "visible";
-    } else {
-        if (element.style.visibility != "hidden"){
-        element.style.visibility = "hidden";
-        } else {
-        element.style.visibility = "visible";
-        }
-      }
-    }
+// The fast loop can visit an unchanged readout hundreds of times per second.
+function setReadout(element, value) {
+    const next = String(value);
+    if (element.textContent !== next) element.textContent = next;
 }
-
-
 
 function buttonUpdate(){
 
@@ -1860,11 +1797,11 @@ function buttonUpdate(){
         mpdsDivElement.style.display="";
     }
 
-    factoryRebootToolTipElement.innerHTML = "+" + spellf(factoryBill)+" 回形针";
-    havesterRebootToolTipElement.innerHTML = "+" + spellf(harvesterBill)+" 回形针";
-    wireDroneRebootToolTipElement.innerHTML = "+" + spellf(wireDroneBill)+" 回形针";
-    farmRebootToolTipElement.innerHTML = "+" + spellf(farmBill)+" 回形针";
-    batteryRebootToolTipElement.innerHTML = "+" + spellf(batteryBill)+" 回形针";
+    setReadout(factoryRebootToolTipElement, "+" + spellf(factoryBill)+" 回形针");
+    setReadout(havesterRebootToolTipElement, "+" + spellf(harvesterBill)+" 回形针");
+    setReadout(wireDroneRebootToolTipElement, "+" + spellf(wireDroneBill)+" 回形针");
+    setReadout(farmRebootToolTipElement, "+" + spellf(farmBill)+" 回形针");
+    setReadout(batteryRebootToolTipElement, "+" + spellf(batteryBill)+" 回形针");
 
 
     if (swarmFlag == 1){
@@ -1873,7 +1810,7 @@ function buttonUpdate(){
         swarmSliderDivElement.style.display="none";
     }
 
-    clipCountCrunchedElement.innerHTML = spellf(Math.round(clips));
+    setReadout(clipCountCrunchedElement, spellf(Math.round(clips)));
 
 if (autoTourneyFlag==1) {
     autoTourneyStatusDivElement.style.display="";
@@ -1903,8 +1840,7 @@ if (resultsFlag == 1 && autoTourneyFlag == 1 && autoTourneyStatus ==1 && tournam
     }
 
 
-tournamentStuffElement.onmouseover = function() {revealGrid()};
-tournamentStuffElement.onmouseout = function() {revealResults()};
+
 
 if (project121.flag == 0){
         increaseMaxTrustDivElement.style.display="none";
@@ -1956,7 +1892,7 @@ if (probesLostHaz<1) {hazardBodyCountElement.style.display = "none";
             } else {
             hazardBodyCountElement.style.display = "";
 
-            probesLostHazardsDisplayElement.innerHTML = spellf(probesLostHaz);
+            setReadout(probesLostHazardsDisplayElement, spellf(probesLostHaz));
 
             }
 
@@ -2186,7 +2122,7 @@ if (qFlag === 0){
 
 probeUsedTrust = (probeSpeed+probeNav+probeRep+probeHaz+probeFac+probeHarv+probeWire+probeCombat);
 
-probeTrustUsedDisplayElement.innerHTML = probeUsedTrust;
+setReadout(probeTrustUsedDisplayElement, probeUsedTrust);
 
 
 if (yomi < probeTrustCost || probeTrust >= maxTrust) {btnIncreaseProbeTrustElement.disabled = true;
@@ -2269,11 +2205,11 @@ var stockReportCounter = 0;
 function investUpgrade(){
     yomi = yomi - investUpgradeCost;
     investLevel++;
-    investmentLevelElement.innerHTML=investLevel;
+    setReadout(investmentLevelElement, investLevel);
     stockGainThreshold = stockGainThreshold + .01;
     investUpgradeCost = Math.floor(Math.pow(investLevel+1, Math.E)*100);
-    investUpgradeCostElement.innerHTML = formatWithCommas(investUpgradeCost);
-    yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+    setReadout(investUpgradeCostElement, formatWithCommas(investUpgradeCost));
+    setReadout(yomiDisplayElement, formatWithCommas(yomi));
     displayMessage("投资引擎已升级，预计盈亏比为 "+stockGainThreshold);
 }
 
@@ -2282,18 +2218,18 @@ function investDeposit(){
     ledger = ledger - Math.floor(funds);
     bankroll = Math.floor(bankroll + funds);
     funds = 0;
-    investmentBankrollElement.innerHTML = formatWithCommas(bankroll);
-    fundsElement.innerHTML = formatWithCommas(funds,2);
-    portValueElement.innerHTML = formatWithCommas(portTotal);
+    setReadout(investmentBankrollElement, formatWithCommas(bankroll));
+    setReadout(fundsElement, formatWithCommas(funds,2));
+    setReadout(portValueElement, formatWithCommas(portTotal));
 }
 
 function investWithdraw(){
     ledger = ledger + bankroll;
     funds = funds + bankroll;
     bankroll = 0;
-    investmentBankrollElement.innerHTML = formatWithCommas(bankroll);
-    fundsElement.innerHTML = formatWithCommas(funds,2);
-    portValueElement.innerHTML = formatWithCommas(portTotal);
+    setReadout(investmentBankrollElement, formatWithCommas(bankroll));
+    setReadout(fundsElement, formatWithCommas(funds,2));
+    setReadout(portValueElement, formatWithCommas(portTotal));
 
 }
 
@@ -2363,18 +2299,18 @@ function createStock(dollars){
     stocks.push(newStock);
     portfolioSize = stocks.length;
     bankroll = bankroll - (pri*amt);
-    investmentBankrollElement.innerHTML = formatWithCommas(bankroll);
-    secValueElement.innerHTML = formatWithCommas(secTotal);
-    portValueElement.innerHTML = formatWithCommas(portTotal);
+    setReadout(investmentBankrollElement, formatWithCommas(bankroll));
+    setReadout(secValueElement, formatWithCommas(secTotal));
+    setReadout(portValueElement, formatWithCommas(portTotal));
 
 }
 
 function sellStock(){
 
     bankroll = bankroll + stocks[0].total;
-    investmentBankrollElement.innerHTML = formatWithCommas(bankroll);
-    secValueElement.innerHTML = formatWithCommas(secTotal);
-    portValueElement.innerHTML = formatWithCommas(portTotal);
+    setReadout(investmentBankrollElement, formatWithCommas(bankroll));
+    setReadout(secValueElement, formatWithCommas(secTotal));
+    setReadout(portValueElement, formatWithCommas(portTotal));
     stocks.splice(0, 1);
     portfolioSize = stocks.length;
     }
@@ -2458,29 +2394,29 @@ function renderStockList() {
   secTotal = m;
   portTotal = bankroll + secTotal;
 
-  secValueElement.innerHTML = formatWithCommas(secTotal);
-  portValueElement.innerHTML = formatWithCommas(portTotal);
+  setReadout(secValueElement, formatWithCommas(secTotal));
+  setReadout(portValueElement, formatWithCommas(portTotal));
 
   portfolioSize = stocks.length;
   for (let i = 1; i <= portfolioSize; i++) {
     let n = i.toString();
     let s = i-1;
 
-    stockSymbolElements[i-1].innerHTML=stocks[s].symbol;
-    stockAmountElements[i-1].innerHTML=Math.ceil(stocks[s].amount);
-    stockPriceElements[i-1].innerHTML=Math.ceil(stocks[s].price);
-    stockTotalElements[i-1].innerHTML=Math.ceil(stocks[s].total);
-    stockProfitElements[i-1].innerHTML=Math.ceil(stocks[s].profit);
+    setReadout(stockSymbolElements[i-1], stocks[s].symbol);
+    setReadout(stockAmountElements[i-1], Math.ceil(stocks[s].amount));
+    setReadout(stockPriceElements[i-1], Math.ceil(stocks[s].price));
+    setReadout(stockTotalElements[i-1], Math.ceil(stocks[s].total));
+    setReadout(stockProfitElements[i-1], Math.ceil(stocks[s].profit));
   }
 
   let firstBlankSlot = portfolioSize + 1;
 
   for (let i = firstBlankSlot; i < 5; i++){
-    stockSymbolElements[i].innerHTML="&nbsp";
-    stockAmountElements[i].innerHTML="&nbsp";
-    stockPriceElements[i].innerHTML="&nbsp";
-    stockTotalElements[i].innerHTML="&nbsp";
-    stockProfitElements[i].innerHTML="&nbsp";
+    setReadout(stockSymbolElements[i], "\u00a0");
+    setReadout(stockAmountElements[i], "\u00a0");
+    setReadout(stockPriceElements[i], "\u00a0");
+    setReadout(stockTotalElements[i], "\u00a0");
+    setReadout(stockProfitElements[i], "\u00a0");
   }
 }
 
@@ -2734,8 +2670,8 @@ function pickStrats(roundNum) {
     strats[h].currentPos = 1;
     strats[v].currentPos = 2;
 
-    vertStratElement.innerHTML = vStrat.name;
-    horizStratElement.innerHTML = hStrat.name;
+    setReadout(vertStratElement, vStrat.name);
+    setReadout(horizStratElement, hStrat.name);
 
 }
 
@@ -2752,28 +2688,28 @@ function generateGrid(){
 
     var x = Math.floor(Math.random()*choiceANames.length);
 
-    vLabelaElement.innerHTML = choiceANames[x];
-    vLabelbElement.innerHTML = choiceBNames[x];
-    hLabelaElement.innerHTML = choiceANames[x];
-    hLabelbElement.innerHTML = choiceBNames[x];
-    aaPayoffHElement.innerHTML = payoffGrid.valueAA;
-    aaPayoffVElement.innerHTML = payoffGrid.valueAA;
-    abPayoffHElement.innerHTML = payoffGrid.valueAB;
-    abPayoffVElement.innerHTML = payoffGrid.valueBA;
-    baPayoffHElement.innerHTML = payoffGrid.valueBA;
-    baPayoffVElement.innerHTML = payoffGrid.valueAB;
-    bbPayoffHElement.innerHTML = payoffGrid.valueBB;
-    bbPayoffVElement.innerHTML = payoffGrid.valueBB;
+    setReadout(vLabelaElement, choiceANames[x]);
+    setReadout(vLabelbElement, choiceBNames[x]);
+    setReadout(hLabelaElement, choiceANames[x]);
+    setReadout(hLabelbElement, choiceBNames[x]);
+    setReadout(aaPayoffHElement, payoffGrid.valueAA);
+    setReadout(aaPayoffVElement, payoffGrid.valueAA);
+    setReadout(abPayoffHElement, payoffGrid.valueAB);
+    setReadout(abPayoffVElement, payoffGrid.valueBA);
+    setReadout(baPayoffHElement, payoffGrid.valueBA);
+    setReadout(baPayoffVElement, payoffGrid.valueAB);
+    setReadout(bbPayoffHElement, payoffGrid.valueBB);
+    setReadout(bbPayoffVElement, payoffGrid.valueBB);
 }
 
 
 function toggleAutoTourney(){
     if (autoTourneyStatus==1){
         autoTourneyStatus=0;
-        autoTourneyStatusElement.innerHTML = "关闭";
+        setReadout(autoTourneyStatusElement, "关闭");
     } else {
         autoTourneyStatus=1;
-        autoTourneyStatusElement.innerHTML = "开启";
+        setReadout(autoTourneyStatusElement, "开启");
     }
 }
 
@@ -2798,9 +2734,9 @@ function newTourney(){
     generateGrid();
 
     btnRunTournamentElement.disabled = false;
-    vertStratElement.innerHTML = "&nbsp";
-    horizStratElement.innerHTML = "&nbsp";
-    tourneyDisplayElement.innerHTML = "选择策略并运行锦标赛，获得预判值";
+    setReadout(vertStratElement, "\u00a0");
+    setReadout(horizStratElement, "\u00a0");
+    setReadout(tourneyDisplayElement, "选择策略并运行锦标赛，获得预判值");
 
 
 }
@@ -2916,9 +2852,9 @@ function declareWinner(){
            bB=beatBoost;
           }
 
-       tourneyReport("锦标赛结果（悬停查看收益矩阵）");
+       tourneyReport("锦标赛结果（悬停或轻触查看收益矩阵）");
        yomi = yomi + strats[pick].currentScore * yomiBoost * beatBoost;
-       yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+       setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
     if (milestoneFlag < 15){
 
@@ -2932,25 +2868,25 @@ function declareWinner(){
             if (milestoneFlag < 15){
                 displayMessage("所选策略排名第一（含并列），预判值 +50,000");
                 }
-            yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+            setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
             } else if (project128.flag == 1 && placeScore == strats[pick].currentScore) {
                 yomi = yomi + 30000;
                 if (milestoneFlag < 15){
                 displayMessage("所选策略排名第二（含并列），预判值 +30,000");
                 }
-                yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+                setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
             } else if (project128.flag == 1 && showScore == strats[pick].currentScore) {
                 yomi = yomi + 20000;
                 if (milestoneFlag < 15){
                 displayMessage("所选策略排名第三（含并列），预判值 +20,000");
                 }
-                yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+                setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
             } else {
 
-            tourneyReport("锦标赛结果（悬停查看收益矩阵）");
+            tourneyReport("锦标赛结果（悬停或轻触查看收益矩阵）");
 
             }
 
@@ -2976,7 +2912,7 @@ function populateTourneyReport(){  //m@ make results array
 
         for(i=0; i<results.length; i++){
 
-            tourneyResultsElements[i].innerHTML=(i+1)+". "+results[i].name+": "+results[i].currentScore;
+            setReadout(tourneyResultsElements[i], (i+1)+". "+results[i].name+": "+results[i].currentScore);
 
         if (pick<10){
 
@@ -2996,8 +2932,8 @@ function displayTourneyReport(){
 
         resultsFlag = 1;
 
-        vertStratElement.innerHTML = "&nbsp";
-        horizStratElement.innerHTML = "&nbsp";
+        setReadout(vertStratElement, "\u00a0");
+        setReadout(horizStratElement, "\u00a0");
         tournamentTableElement.style.display = "none";
         tournamentResultsTableElement.style.display = "";
 
@@ -3005,7 +2941,7 @@ function displayTourneyReport(){
 }
 
 function tourneyReport($){
-    tourneyDisplayElement.innerHTML = $;
+    setReadout(tourneyDisplayElement, $);
 }
 
 function revealGrid(){
@@ -3133,23 +3069,23 @@ function clipClick(number){
     unusedClips = unusedClips + number;
 
     if(humanFlag==0){
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     }
 
     if(humanFlag==0 && dismantle < 1){
-        transWireElement.innerHTML = spellf(wire);
-        nanoWireElement.innerHTML = spellf(wire);
+        setReadout(transWireElement, spellf(wire));
+        setReadout(nanoWireElement, spellf(wire));
     }
 
     if (milestoneFlag < 15){
-        clipsElement.innerHTML = formatWithCommas(Math.ceil(clips), 0);  //m@ todo fixed the thing that you fucked up where you made the tool tip of crunched not be in spelled numbers
+        setReadout(clipsElement, formatWithCommas(Math.ceil(clips), 0));
         }
-        wireElement.innerHTML = formatWithCommas(wire);
-        unsoldClipsElement.innerHTML = formatWithCommas(unsoldClips, 0);
+        setReadout(wireElement, formatWithCommas(wire));
+        setReadout(unsoldClipsElement, formatWithCommas(unsoldClips, 0));
     }
 
     if (dismantle>=4){
-    transWireElement.innerHTML = formatWithCommas(wire);
+    setReadout(transWireElement, formatWithCommas(wire));
     }
 
 }
@@ -3158,11 +3094,11 @@ function makeClipper(){
     if(funds >= clipperCost){ // thank you @luzi82
         clipmakerLevel = clipmakerLevel + 1;
         funds = funds - clipperCost;
-        clipmakerLevel2Element.innerHTML = clipmakerLevel;
+        setReadout(clipmakerLevel2Element, clipmakerLevel);
     }
 
     clipperCost = (Math.pow(1.1,clipmakerLevel)+5);
-    clipperCostElement.innerHTML = formatWithCommas(clipperCost, 2);
+    setReadout(clipperCostElement, formatWithCommas(clipperCost, 2));
 
 }
 
@@ -3170,12 +3106,12 @@ function makeMegaClipper(){
     if(funds >= megaClipperCost){
         megaClipperLevel = megaClipperLevel + 1;
         funds = funds - megaClipperCost;
-        megaClipperLevelElement.innerHTML = megaClipperLevel;
-        fundsElement.innerHTML = formatWithCommas(funds, 2);
+        setReadout(megaClipperLevelElement, megaClipperLevel);
+        setReadout(fundsElement, formatWithCommas(funds, 2));
     }
 
     megaClipperCost = (Math.pow(1.07,megaClipperLevel)*1000);
-    megaClipperCostElement.innerHTML = formatWithCommas(megaClipperCost,2);
+    setReadout(megaClipperCostElement, formatWithCommas(megaClipperCost,2));
 
 }
 
@@ -3203,8 +3139,8 @@ function updateUpgrades(){
     }
 
 
-    nextFactoryUpgradeElement.innerHTML = formatWithCommas(nfup);
-    nextDroneUpgradeElement.innerHTML = formatWithCommas(ndup);
+    setReadout(nextFactoryUpgradeElement, formatWithCommas(nfup));
+    setReadout(nextDroneUpgradeElement, formatWithCommas(ndup));
 
 }
 
@@ -3215,9 +3151,9 @@ function makeFactory(){
 
     unusedClips = unusedClips - factoryCost;
     factoryBill = factoryBill + factoryCost;
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     factoryLevel++;
-    factoryLevelDisplayElement.innerHTML = factoryLevel;
+    setReadout(factoryLevelDisplayElement, factoryLevel);
     var fcmod = 1;
     if (factoryLevel > 0 && factoryLevel < 8){
         fcmod = 11 - factoryLevel;
@@ -3244,7 +3180,7 @@ function makeFactory(){
 
     factoryCost = factoryCost * fcmod;
  //   factoryCost = Math.log(1.25,(factoryLevel+1))*100000000;
-    factoryCostDisplayElement.innerHTML = spellf(factoryCost);
+    setReadout(factoryCostDisplayElement, spellf(factoryCost));
 
     }
 
@@ -3261,9 +3197,9 @@ function makeHarvester(amount){
         }
     }
 
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    harvesterLevelDisplayElement.innerHTML = formatWithCommas(harvesterLevel);
-    harvesterCostDisplayElement.innerHTML = spellf(harvesterCost);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(harvesterLevelDisplayElement, formatWithCommas(harvesterLevel));
+    setReadout(harvesterCostDisplayElement, spellf(harvesterCost));
 
 
     if (harvesterLevel + wireDroneLevel > maxDroneLevel){
@@ -3285,9 +3221,9 @@ function makeWireDrone(amount){
         }
     }
 
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    wireDroneLevelDisplayElement.innerHTML = formatWithCommas(wireDroneLevel);
-    wireDroneCostDisplayElement.innerHTML = spellf(wireDroneCost);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(wireDroneLevelDisplayElement, formatWithCommas(wireDroneLevel));
+    setReadout(wireDroneCostDisplayElement, spellf(wireDroneCost));
 
 
     if (harvesterLevel + wireDroneLevel > maxDroneLevel){
@@ -3402,10 +3338,10 @@ function harvesterReboot(){
     unusedClips = unusedClips + harvesterBill;
     harvesterBill = 0;
     updateDronePrices();
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    harvesterLevelDisplayElement.innerHTML = harvesterLevel;
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(harvesterLevelDisplayElement, harvesterLevel);
     harvesterCost = 1000000;
-    harvesterCostDisplayElement.innerHTML = spellf(harvesterCost);
+    setReadout(harvesterCostDisplayElement, spellf(harvesterCost));
 }
 
 function wireDroneReboot(){
@@ -3413,20 +3349,20 @@ function wireDroneReboot(){
     unusedClips = unusedClips + wireDroneBill;
     wireDroneBill = 0;
     updateDronePrices();
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    wireDroneLevelDisplayElement.innerHTML = wireDroneLevel;
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(wireDroneLevelDisplayElement, wireDroneLevel);
     wireDroneCost = 1000000;
-    wireDroneCostDisplayElement.innerHTML = spellf(wireDroneCost);
+    setReadout(wireDroneCostDisplayElement, spellf(wireDroneCost));
 }
 
 function factoryReboot(){
     factoryLevel = 0;
     unusedClips = unusedClips + factoryBill;
     factoryBill = 0;
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    factoryLevelDisplayElement.innerHTML = factoryLevel;
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(factoryLevelDisplayElement, factoryLevel);
     factoryCost = 100000000;
-    factoryCostDisplayElement.innerHTML = spellf(factoryCost);
+    setReadout(factoryCostDisplayElement, spellf(factoryCost));
 }
 
 // SWARM
@@ -3494,14 +3430,14 @@ function updateSwarm(){
 
     var d = Math.floor(harvesterLevel + wireDroneLevel);
 
-    swarmSizeElement.innerHTML = spellf(d);
-    swarmGiftsElement.innerHTML = formatWithCommas(swarmGifts, 0);
+    setReadout(swarmSizeElement, spellf(d));
+    setReadout(swarmGiftsElement, formatWithCommas(swarmGifts, 0));
 
     if (giftCountdown <= 0) {
         nextGift = Math.round((Math.log10(d))*sliderPos/100);
         if (nextGift <= 0){nextGift = 1;}
         swarmGifts = swarmGifts + nextGift;
-        swarmGiftsElement.innerHTML = formatWithCommas(swarmGifts, 0);
+        setReadout(swarmGiftsElement, formatWithCommas(swarmGifts, 0));
         if (milestoneFlag<15){
             displayMessage("蜂群送来礼物，计算资源额度 +"+nextGift);
             }
@@ -3557,51 +3493,51 @@ function updateSwarm(){
         giftBits = giftBits + giftBitGenerationRate;
         giftCountdown = (giftPeriod - giftBits) / giftBitGenerationRate;
 
-        swarmStatusElement.innerHTML="活跃";
-        giftCountdownElement.innerHTML= timeCruncher(giftCountdown);
+        setReadout(swarmStatusElement, "活跃");
+        setReadout(giftCountdownElement, timeCruncher(giftCountdown));
         giftTimerElement.style.display="";
         } else {
         giftTimerElement.style.display="none";
         }
 
     if (swarmStatus == 1){
-        swarmStatusElement.innerHTML="饥饿";
+        setReadout(swarmStatusElement, "饥饿");
         feedButtonDivElement.style.display="";
         } else {
         feedButtonDivElement.style.display="none";
         }
 
      if (swarmStatus == 2){
-        swarmStatusElement.innerHTML="困惑";
+        setReadout(swarmStatusElement, "困惑");
         teachButtonDivElement.style.display="";
         } else {
         teachButtonDivElement.style.display="none";
         }
 
      if (swarmStatus == 3){
-        swarmEntertainCostElement.innerHTML = formatWithCommas(entertainCost);
-        swarmStatusElement.innerHTML="无聊";
+        setReadout(swarmEntertainCostElement, formatWithCommas(entertainCost));
+        setReadout(swarmStatusElement, "无聊");
         entertainButtonDivElement.style.display="";
         } else {
         entertainButtonDivElement.style.display="none";
         }
 
      if (swarmStatus == 4){
-        swarmStatusElement.innerHTML="寒冷";
+        setReadout(swarmStatusElement, "寒冷");
         cladButtonDivElement.style.display="";
         } else {
         cladButtonDivElement.style.display="none";
         }
 
      if (swarmStatus == 5){
-        swarmStatusElement.innerHTML="混乱";
+        setReadout(swarmStatusElement, "混乱");
         synchButtonDivElement.style.display="";
         } else {
         synchButtonDivElement.style.display="none";
         }
 
        if (swarmStatus == 6){
-        swarmStatusElement.innerHTML="休眠";
+        setReadout(swarmStatusElement, "休眠");
         }
 
        if (swarmStatus == 7){
@@ -3611,11 +3547,11 @@ function updateSwarm(){
         }
 
         if (swarmStatus == 8){
-        swarmStatusElement.innerHTML="孤独";
+        setReadout(swarmStatusElement, "孤独");
         }
 
         if (swarmStatus == 9){
-        swarmStatusElement.innerHTML="无响应……";
+        setReadout(swarmStatusElement, "无响应……");
         }
 
 
@@ -3624,7 +3560,7 @@ function updateSwarm(){
 
 function synchSwarm(){
         yomi = yomi - synchCost;
-        yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+        setReadout(yomiDisplayElement, formatWithCommas(yomi));
         disorgFlag = 0;
         disorgCounter = 0;
         disorgMsg = 0;
@@ -3692,9 +3628,9 @@ function makeFarm(amount){
         }
     }
 
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    farmLevelElement.innerHTML = formatWithCommas(farmLevel);
-    farmCostElement.innerHTML = spellf(farmCost);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(farmLevelElement, formatWithCommas(farmLevel));
+    setReadout(farmCostElement, spellf(farmCost));
 
     updatePowPrices();
 
@@ -3705,10 +3641,10 @@ function farmReboot(){
     unusedClips = unusedClips + farmBill;
     farmBill = 0;
     updatePowPrices();
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    farmLevelElement.innerHTML = formatWithCommas(farmLevel);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(farmLevelElement, formatWithCommas(farmLevel));
     farmCost = 10000000;
-    farmCostElement.innerHTML = spellf(farmCost);
+    setReadout(farmCostElement, spellf(farmCost));
 }
 
 function makeBattery(amount){
@@ -3722,9 +3658,9 @@ function makeBattery(amount){
         }
     }
 
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    batteryLevelElement.innerHTML = formatWithCommas(batteryLevel);
-    batteryCostElement.innerHTML = spellf(batteryCost);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(batteryLevelElement, formatWithCommas(batteryLevel));
+    setReadout(batteryCostElement, spellf(batteryCost));
 
     updatePowPrices();
 
@@ -3736,10 +3672,10 @@ function batteryReboot(){
     batteryBill = 0;
     updatePowPrices();
     storedPower = 0;
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
-    batteryLevelElement.innerHTML = formatWithCommas(batteryLevel);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
+    setReadout(batteryLevelElement, formatWithCommas(batteryLevel));
     batteryCost = 1000000;
-    batteryCostElement.innerHTML = spellf(batteryCost);
+    setReadout(batteryCostElement, spellf(batteryCost));
 }
 
 function updatePower(){
@@ -3792,18 +3728,18 @@ function updatePower(){
         }
     }
 
-        powerProductionRateElement.innerHTML = formatWithCommas(Math.round(supply*100));
-        powerConsumptionRateElement.innerHTML = formatWithCommas(Math.round(demand * 100));
-        storedPowerElement.innerHTML = formatWithCommas(Math.round(storedPower));
-        facPowConRateElement.innerHTML = formatWithCommas(Math.round(fDemand*100));
-        dronePowConRateElement.innerHTML = formatWithCommas(Math.round(dDemand*100));
-        maxStorageElement.innerHTML = formatWithCommas(Math.round(cap));
+        setReadout(powerProductionRateElement, formatWithCommas(Math.round(supply*100)));
+        setReadout(powerConsumptionRateElement, formatWithCommas(Math.round(demand * 100)));
+        setReadout(storedPowerElement, formatWithCommas(Math.round(storedPower)));
+        setReadout(facPowConRateElement, formatWithCommas(Math.round(fDemand*100)));
+        setReadout(dronePowConRateElement, formatWithCommas(Math.round(dDemand*100)));
+        setReadout(maxStorageElement, formatWithCommas(Math.round(cap)));
 
 
     if (factoryLevel == 0 && harvesterLevel == 0 && wireDroneLevel == 0){
-        performanceElement.innerHTML = 0;
+        setReadout(performanceElement, 0);
         } else {
-        performanceElement.innerHTML = formatWithCommas(Math.round(powMod*100));
+        setReadout(performanceElement, formatWithCommas(Math.round(powMod*100)));
         }
 
     if (unusedClips<farmCost){btnMakeFarmElement.disabled = true;
@@ -3857,9 +3793,9 @@ function buyAds(){
         marketingLvl = marketingLvl +1;
         funds = funds - adCost;
         adCost = Math.floor(adCost * 2);
-        adCostElement.innerHTML = formatWithCommas(adCost, 2);
-        fundsElement.innerHTML = formatWithCommas(funds, 2);
-        marketingLvlElement.innerHTML = marketingLvl;
+        setReadout(adCostElement, formatWithCommas(adCost, 2));
+        setReadout(fundsElement, formatWithCommas(funds, 2));
+        setReadout(marketingLvlElement, marketingLvl);
     }
 }
 
@@ -3883,79 +3819,79 @@ function sellClips(clipsDemanded){
 
 function raisePrice(){
     margin = (Math.round((margin + .01)*100))/100;
-    demandElement.innerHTML = demand.toFixed(2);
-    marginElement.innerHTML = margin.toFixed(2);
+    setReadout(demandElement, demand.toFixed(2));
+    setReadout(marginElement, margin.toFixed(2));
 }
 
 function lowerPrice(){
     if (margin >= .01){
     margin = (Math.round((margin - .01)*100))/100;
-    demandElement.innerHTML = demand.toFixed(2);
-    marginElement.innerHTML = margin.toFixed(2);
+    setReadout(demandElement, demand.toFixed(2));
+    setReadout(marginElement, margin.toFixed(2));
     }
 }
 
 function updateStats(){
 
     if (milestoneFlag < 15){
-        clipsElement.innerHTML = formatWithCommas(Math.ceil(clips), 0);
+        setReadout(clipsElement, formatWithCommas(Math.ceil(clips), 0));
         }
 
     if (milestoneFlag === 15 && dismantle ==0){
-        clipsElement.innerHTML = "29,999,999,999,999,900,000,000,000,000,000,000,000,000,000,000,000,000,000";
-        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
+        setReadout(clipsElement, "29,999,999,999,999,900,000,000,000,000,000,000,000,000,000,000,000,000,000");
+        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle === 1){
-        clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000,000,000,000";
-        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
+        setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000,000,000,000");
+        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle === 2){
-        clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000";
-        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
+        setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000");
+        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle === 3){
-        clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,900";
-        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
+        setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,900");
+        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle >=4){
 
     if (finalClips<10){
-        clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"90"+finalClips;
-        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
+        setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"90"+finalClips);
+        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         } else if (finalClips>9 && finalClips<100) {
-        clipsElement.innerHTML = "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"9"+finalClips;
-        clipCountCrunchedElement.innerHTML = "≈ 3 × 10⁵⁵";
+        setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"9"+finalClips);
+        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         } else if (finalClips===100) {
-        clipsElement.innerHTML = "30,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000";
-        clipCountCrunchedElement.innerHTML = "3 × 10⁵⁵";
+        setReadout(clipsElement, "30,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000");
+        setReadout(clipCountCrunchedElement, "3 × 10⁵⁵");
         }
 
     }
 
-    clipmakerRateElement.innerHTML = formatWithCommas(Math.round(clipRate));
+    setReadout(clipmakerRateElement, formatWithCommas(Math.round(clipRate)));
     if (humanFlag===1){
-        clipmakerRate2Element.innerHTML = formatWithCommas(clipRate);
+        setReadout(clipmakerRate2Element, formatWithCommas(clipRate));
     } else {
-    clipmakerRate2Element.innerHTML = spellf(clipRate);
+    setReadout(clipmakerRate2Element, spellf(clipRate));
     }
-    nanoWireElement.innerHTML = spellf(wire);
-    fundsElement.innerHTML = formatWithCommas(funds, 2);
-    unsoldClipsElement.innerHTML = formatWithCommas(unsoldClips,0);
+    setReadout(nanoWireElement, spellf(wire));
+    setReadout(fundsElement, formatWithCommas(funds, 2));
+    setReadout(unsoldClipsElement, formatWithCommas(unsoldClips,0));
 
-    demandElement.innerHTML = formatWithCommas(demand*10,0);
-    operationsElement.innerHTML = formatWithCommas(operations);
-    trustElement.innerHTML = formatWithCommas(trust);
-    nextTrustElement.innerHTML = formatWithCommas(Math.floor(nextTrust));
-    if(creativityOn){creativityElement.innerHTML = formatWithCommas(creativity)};
+    setReadout(demandElement, formatWithCommas(demand*10,0));
+    setReadout(operationsElement, formatWithCommas(operations));
+    setReadout(trustElement, formatWithCommas(trust));
+    setReadout(nextTrustElement, formatWithCommas(Math.floor(nextTrust)));
+    if (creativityOn) setReadout(creativityElement, formatWithCommas(creativity));
 
-    factoryLevelDisplaySpaceElement.innerHTML = spellf(factoryLevel);
-    harvesterLevelSpaceElement.innerHTML = spellf(harvesterLevel);
-    wireDroneLevelSpaceElement.innerHTML = spellf(wireDroneLevel);
-    maxOpsElement.innerHTML = formatWithCommas((memory*1000));
+    setReadout(factoryLevelDisplaySpaceElement, spellf(factoryLevel));
+    setReadout(harvesterLevelSpaceElement, spellf(harvesterLevel));
+    setReadout(wireDroneLevelSpaceElement, spellf(wireDroneLevel));
+    setReadout(maxOpsElement, formatWithCommas((memory*1000)));
 
     }
 
@@ -4043,9 +3979,9 @@ function calculateRev(){
         avgSales = avgRev/margin;
         }
 
-    avgSalesElement.innerHTML = formatWithCommas(Math.round(avgSales));
+    setReadout(avgSalesElement, formatWithCommas(Math.round(avgSales)));
 
-    avgRevElement.innerHTML = formatWithCommas(avgRev, 2);
+    setReadout(avgRevElement, formatWithCommas(avgRev, 2));
 
 }
 
@@ -4095,7 +4031,7 @@ function addProc(){
     if (trust>0 || swarmGifts>0){
         processors=processors+1;
         creativitySpeed = Math.log10(processors) * Math.pow(processors,1.1) + processors-1;
-        processorsElement.innerHTML = processors;
+        setReadout(processorsElement, processors);
         if (creativityOn == 1){
           displayMessage("已添加处理器，每秒获得的运算量或创造力增加")
         } else {displayMessage("已添加处理器，每秒获得的运算量增加")}
@@ -4111,7 +4047,7 @@ function addMem(){
     if (trust>0 || swarmGifts>0){
         displayMessage("已添加内存，运算量上限提高");
         memory=memory+1;
-        memoryElement.innerHTML = memory;
+        setReadout(memoryElement, memory);
         if (humanFlag == 0){
             swarmGifts = swarmGifts - 1;
         }
@@ -4326,11 +4262,11 @@ function increaseProbeTrust(){
 
     if (yomi >= probeTrustCost && probeTrust < maxTrust){
     yomi = yomi - probeTrustCost;
-    yomiDisplayElement.innerHTML = formatWithCommas(yomi);
+    setReadout(yomiDisplayElement, formatWithCommas(yomi));
     probeTrust++;
     probeTrustCost = Math.floor(Math.pow(probeTrust+1, 1.47)*500);
-    probeTrustDisplayElement.innerHTML = probeTrust;
-    probeTrustCostDisplayElement.innerHTML = formatWithCommas(Math.floor(probeTrustCost));
+    setReadout(probeTrustDisplayElement, probeTrust);
+    setReadout(probeTrustCostDisplayElement, formatWithCommas(Math.floor(probeTrustCost)));
     displayMessage("警告：价值观漂移风险上升");
     }
 }
@@ -4338,10 +4274,10 @@ function increaseProbeTrust(){
 function increaseMaxTrust(){
     if (honor >= maxTrustCost){
     honor = honor - maxTrustCost;
-    honorDisplayElement.innerHTML = formatWithCommas(Math.round(honor));
+    setReadout(honorDisplayElement, formatWithCommas(Math.round(honor)));
     maxTrust = maxTrust+10;
     // maxTrustCost = Math.floor(Math.pow(maxTrust, 1.17)*1000);
-    maxTrustDisplayElement.innerHTML = formatWithCommas(maxTrust);
+    setReadout(maxTrustDisplayElement, formatWithCommas(maxTrust));
     // document.getElementById('maxTrustCostDisplay').innerHTML = Math.floor(maxTrustCost).toLocaleString();
     displayMessage("信任度上限提高，可为探测器分配更多点数");
     }
@@ -4351,7 +4287,7 @@ function raiseProbeSpeed(){
     if (probeUsedTrust < probeTrust){
     attackSpeed = attackSpeed + attackSpeedMod;
     probeSpeed++;
-    probeSpeedDisplayElement.innerHTML = probeSpeed;
+    setReadout(probeSpeedDisplayElement, probeSpeed);
     }
 
 }
@@ -4360,105 +4296,105 @@ function lowerProbeSpeed(){
     if (probeSpeed > 0){
     attackSpeed = attackSpeed - attackSpeedMod;
     probeSpeed--;
-    probeSpeedDisplayElement.innerHTML = probeSpeed;
+    setReadout(probeSpeedDisplayElement, probeSpeed);
     }
 }
 
 function raiseProbeNav(){
     if (probeUsedTrust < probeTrust){
     probeNav++;
-    probeNavDisplayElement.innerHTML = probeNav;
+    setReadout(probeNavDisplayElement, probeNav);
     }
 }
 
 function lowerProbeNav(){
     if (probeNav > 0){
     probeNav--;
-    probeNavDisplayElement.innerHTML = probeNav;
+    setReadout(probeNavDisplayElement, probeNav);
     }
 }
 
 function raiseProbeHaz(){
     if (probeUsedTrust < probeTrust){
     probeHaz++;
-    probeHazDisplayElement.innerHTML = probeHaz;
+    setReadout(probeHazDisplayElement, probeHaz);
     }
 }
 
 function lowerProbeHaz(){
     if (probeHaz > 0){
     probeHaz--;
-    probeHazDisplayElement.innerHTML = probeHaz;
+    setReadout(probeHazDisplayElement, probeHaz);
     }
 }
 
 function raiseProbeRep(){
     if (probeUsedTrust < probeTrust){
     probeRep++;
-    probeRepDisplayElement.innerHTML = probeRep;
+    setReadout(probeRepDisplayElement, probeRep);
     }
 }
 
 function lowerProbeRep(){
     if (probeRep > 0){
     probeRep--;
-    probeRepDisplayElement.innerHTML = probeRep;
+    setReadout(probeRepDisplayElement, probeRep);
     }
 }
 
 function raiseProbeFac(){
     if (probeUsedTrust < probeTrust){
     probeFac++;
-    probeFacDisplayElement.innerHTML = probeFac;
+    setReadout(probeFacDisplayElement, probeFac);
     }
 }
 
 function lowerProbeFac(){
     if (probeFac > 0){
     probeFac--;
-    probeFacDisplayElement.innerHTML = probeFac;
+    setReadout(probeFacDisplayElement, probeFac);
     }
 }
 
 function raiseProbeHarv(){
     if (probeUsedTrust < probeTrust){
     probeHarv++;
-    probeHarvDisplayElement.innerHTML = probeHarv;
+    setReadout(probeHarvDisplayElement, probeHarv);
     }
 }
 
 function lowerProbeHarv(){
     if (probeHarv > 0){
     probeHarv--
-    probeHarvDisplayElement.innerHTML = probeHarv;
+    setReadout(probeHarvDisplayElement, probeHarv);
     }
 }
 
 function raiseProbeWire(){
     if (probeUsedTrust < probeTrust){
     probeWire++;
-    probeWireDisplayElement.innerHTML = probeWire;
+    setReadout(probeWireDisplayElement, probeWire);
     }
 }
 
 function lowerProbeWire(){
     if (probeWire > 0){
     probeWire--;
-    probeWireDisplayElement.innerHTML = probeWire;
+    setReadout(probeWireDisplayElement, probeWire);
     }
 }
 
 function raiseProbeCombat(){
     if (probeUsedTrust < probeTrust){
     probeCombat++;
-    probeCombatDisplayElement.innerHTML = probeCombat;
+    setReadout(probeCombatDisplayElement, probeCombat);
     }
 }
 
 function lowerProbeCombat(){
     if (probeCombat > 0){
     probeCombat--
-    probeCombatDisplayElement.innerHTML = probeCombat;
+    setReadout(probeCombatDisplayElement, probeCombat);
     }
 }
 
@@ -4466,15 +4402,15 @@ function lowerProbeCombat(){
 function makeProbe(){
     if (unusedClips > probeCost) {
     unusedClips = unusedClips - probeCost;
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     probeLaunchLevel++;
     probeCount++;
-    probesLaunchedDisplayElement.innerHTML = formatWithCommas(probeLaunchLevel);
+    setReadout(probesLaunchedDisplayElement, formatWithCommas(probeLaunchLevel));
 
     // probeCost = Math.pow((probeLaunchLevel+1), 1.23)*Math.pow(10, 20);
     // probeCost = Math.pow(10, 20);
 
-    probeCostDisplayElement.innerHTML = spellf(probeCost);
+    setReadout(probeCostDisplayElement, spellf(probeCost));
     }
 }
 
@@ -4501,25 +4437,25 @@ function spawnProbes(){
     }
 
     unusedClips = unusedClips - (nextGen*probeCost);
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
 
     probeDescendents = probeDescendents + nextGen;
     probeCount = probeCount + nextGen;
-    probesBornDisplayElement.innerHTML = spellf(probeDescendents);
-    probesTotalDisplayElement.innerHTML = spellf(probeCount);
+    setReadout(probesBornDisplayElement, spellf(probeDescendents));
+    setReadout(probesTotalDisplayElement, spellf(probeCount));
 }
 
 function exploreUniverse(){
-    availableMatterDisplayElement.innerHTML = spellf(availableMatter);
+    setReadout(availableMatterDisplayElement, spellf(availableMatter));
     var xRate = Math.floor(probeCount) * probeXBaseRate * probeSpeed * probeNav;
     if (xRate > totalMatter - foundMatter) {xRate = totalMatter - foundMatter;}
         foundMatter = foundMatter + xRate;
         availableMatter = availableMatter + xRate;
 
     var newRate = xRate * 100;
-        mdpsElement.innerHTML = spellf(xRate*100);
-        availableMatterDisplayElement.innerHTML = spellf(availableMatter);
-        colonizedDisplayElement.innerHTML = (100/(totalMatter/foundMatter)).toFixed(12);
+        setReadout(mdpsElement, spellf(xRate*100));
+        setReadout(availableMatterDisplayElement, spellf(availableMatter));
+        setReadout(colonizedDisplayElement, (100/(totalMatter/foundMatter)).toFixed(12));
 }
 
 function encounterHazards(){
@@ -4536,16 +4472,16 @@ function encounterHazards(){
             probeCount = probeCount - amount;
             if (probeCount<0) {probeCount=0;}
             probesLostHaz = probesLostHaz + amount;
-            probesLostHazardsDisplayElement.innerHTML = spellf(probesLostHaz);
-            probesTotalDisplayElement.innerHTML = spellf(probeCount);
+            setReadout(probesLostHazardsDisplayElement, spellf(probesLostHaz));
+            setReadout(probesTotalDisplayElement, spellf(probeCount));
             }
         } else {
     if (amount > probeCount) {amount = probeCount;}
     probeCount = probeCount - amount;
     if (probeCount<0) {probeCount=0;}
     probesLostHaz = probesLostHaz + amount;
-    probesLostHazardsDisplayElement.innerHTML = spellf(probesLostHaz);
-    probesTotalDisplayElement.innerHTML = spellf(probeCount);
+    setReadout(probesLostHazardsDisplayElement, spellf(probesLostHaz));
+    setReadout(probesTotalDisplayElement, spellf(probeCount));
     }
 }
 
@@ -4557,9 +4493,9 @@ function spawnFactories(){
         amount = Math.floor(unusedClips/100000000);
         }
     unusedClips = unusedClips - (amount*100000000);
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     factoryLevel = factoryLevel + amount; factoryLevelDisplayElement
-    factoryLevelDisplayElement.innerHTML = spellf(factoryLevel);
+    setReadout(factoryLevelDisplayElement, spellf(factoryLevel));
 }
 
 function spawnHarvesters(){
@@ -4570,9 +4506,9 @@ function spawnHarvesters(){
         amount = Math.floor(unusedClips/2000000);
         }
     unusedClips = unusedClips - (amount*2000000);
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     harvesterLevel = harvesterLevel + amount;
-    harvesterLevelDisplayElement.innerHTML = spellf(harvesterLevel);
+    setReadout(harvesterLevelDisplayElement, spellf(harvesterLevel));
 }
 
 function spawnWireDrones(){
@@ -4583,9 +4519,9 @@ function spawnWireDrones(){
         amount = Math.floor(unusedClips/2000000);
         }
     unusedClips = unusedClips - (amount*2000000);
-    unusedClipsDisplayElement.innerHTML = spellf(unusedClips);
+    setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     wireDroneLevel = wireDroneLevel + amount;
-    wireDroneLevelDisplayElement.innerHTML = spellf(wireDroneLevel);
+    setReadout(wireDroneLevelDisplayElement, spellf(wireDroneLevel));
 }
 
 function drift(){
@@ -4598,9 +4534,9 @@ function drift(){
     drifterCount = drifterCount + amount;
     probesLostDrift = probesLostDrift + amount;
 
-    probesLostDriftDisplayElement.innerHTML = spellf(probesLostDrift);
-    probesTotalDisplayElement.innerHTML = spellf(probeCount);
-    drifterCountElement.innerHTML = spellf(drifterCount);
+    setReadout(probesLostDriftDisplayElement, spellf(probesLostDrift));
+    setReadout(probesTotalDisplayElement, spellf(probeCount));
+    setReadout(drifterCountElement, spellf(drifterCount));
 
 }
 
@@ -4644,14 +4580,14 @@ function acquireMatter(){
 
 
         acquiredMatter = acquiredMatter+mtr;
-        availableMatterDisplayElement.innerHTML = spellf(availableMatter);
-        acquiredMatterDisplayElement.innerHTML = spellf(acquiredMatter);
+        setReadout(availableMatterDisplayElement, spellf(availableMatter));
+        setReadout(acquiredMatterDisplayElement, spellf(acquiredMatter));
 
-        mapsElement.innerHTML = spellf(mtr*100);
+        setReadout(mapsElement, spellf(mtr*100));
 
         } else {
 
-        mapsElement.innerHTML = 0;
+        setReadout(mapsElement, 0);
 
         }
 
@@ -4674,14 +4610,14 @@ function processMatter(){
 
         acquiredMatter = acquiredMatter-a;
         wire = wire+a;
-        acquiredMatterDisplayElement.innerHTML = spellf(acquiredMatter);
-        nanoWireElement.innerHTML = spellf(wire);
+        setReadout(acquiredMatterDisplayElement, spellf(acquiredMatter));
+        setReadout(nanoWireElement, spellf(wire));
 
-        wppsElement.innerHTML = spellf(a*100);
+        setReadout(wppsElement, spellf(a*100));
 
         } else {
 
-        wppsElement.innerHTML = 0;
+        setReadout(wppsElement, 0);
 
         }
 

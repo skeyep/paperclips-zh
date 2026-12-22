@@ -54,7 +54,9 @@
   Panel.prototype.update = function update(contentBySelector) {
     const content = this.getContent();
     for (let selector in contentBySelector) {
-      content.querySelector(selector).innerHTML = contentBySelector[selector];
+      const target = content.querySelector(selector);
+      const value = String(contentBySelector[selector]);
+      if (target.textContent !== value) target.textContent = value;
     }
   };
 

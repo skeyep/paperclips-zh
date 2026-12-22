@@ -72,7 +72,7 @@
       }
     }
 
-    displayMessage('插件 "' + plugin.id + '" 已加载');
+    console.debug('插件 "' + plugin.id + '" 已加载');
   };
 
   /**

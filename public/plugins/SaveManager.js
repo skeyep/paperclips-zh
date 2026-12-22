@@ -25,20 +25,18 @@
   }
 
   function exportSave(slot) {
-    // 先触发对应槽位的保存
+    // Exporting the current game must not overwrite manual backups.
     if (typeof slot === 'number') {
       save(slot);
     } else {
       save(0);
-      save(1);
-      save(2);
     }
 
     var data = collectSaveData();
     var count = Object.keys(data).length;
 
     if (count === 0) {
-      displayMessage('没有找到可导出的存档数据');
+      displayMessage('没有可导出的存档');
       return;
     }
 
@@ -60,7 +58,7 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    displayMessage('存档已导出 (' + count + ' 条数据)');
+    displayMessage('已导出存档');
   }
 
   function importSave() {
@@ -76,20 +74,38 @@
         try {
           var importObj = JSON.parse(event.target.result);
 
-          if (!importObj.slots || typeof importObj.slots !== 'object') {
-            displayMessage('无效的存档文件格式');
+          const slots = importObj && importObj.slots;
+          if (!slots || !slots.saveGame || Object.keys(slots).some(key => !SAVE_KEYS.includes(key))) {
+            displayMessage('存档格式无效');
             return;
           }
-
-          var keys = Object.keys(importObj.slots);
-          for (var i = 0; i < keys.length; i++) {
-            localStorage.setItem(keys[i], importObj.slots[keys[i]]);
+          const game = JSON.parse(slots.saveGame);
+          if (!game || !Number.isFinite(game.clips) || !Array.isArray(game.stocks)) {
+            displayMessage('游戏数据无效');
+            return;
           }
-
-          displayMessage('存档已导入 (' + keys.length + ' 条数据)，正在重新加载...');
-          setTimeout(function () { location.reload(); }, 1000);
+          for (const key of ['saveProjectsUses','saveProjectsFlags','saveProjectsActive','saveStratsActive']) {
+            if (!Array.isArray(JSON.parse(slots[key]))) throw new Error();
+          }
+          if (!confirm('导入将覆盖当前进度，确定继续吗？')) return;
+          // A delayed reload leaves time for an autosave to undo the import.
+          const previous = collectSaveData();
+          try {
+            for (const [key, value] of Object.entries(slots)) {
+              JSON.parse(value);
+              localStorage.setItem(key, value);
+            }
+            if (!slots.savePrestige) localStorage.removeItem('savePrestige');
+          } catch (err) {
+            for (const key of SAVE_KEYS) {
+              if (key in previous) localStorage.setItem(key, previous[key]);
+              else localStorage.removeItem(key);
+            }
+            throw err;
+          }
+          location.reload();
         } catch (err) {
-          displayMessage('存档文件解析失败: ' + err.message);
+          displayMessage('存档导入失败，请检查文件和浏览器存储空间');
         }
       };
       reader.readAsText(file);
@@ -107,13 +123,13 @@
         template: `
           <p style="margin-bottom:8px"><b>导出存档</b></p>
           <button id="exportAllBtn" class="button2" onclick="exportAllSaves()" style="width:100%;margin-bottom:4px">导出全部存档</button>
-          <button id="exportSlot0Btn" class="button2" onclick="exportSlot(0)" style="width:100%;margin-bottom:4px">导出存档槽位 1</button>
-          <button id="exportSlot1Btn" class="button2" onclick="exportSlot(1)" style="width:100%;margin-bottom:4px">导出存档槽位 2</button>
-          <button id="exportSlot2Btn" class="button2" onclick="exportSlot(2)" style="width:100%;margin-bottom:12px">导出存档槽位 3</button>
+          <button id="exportSlot0Btn" class="button2" onclick="exportSlot(0)" style="width:100%;margin-bottom:4px">导出自动存档</button>
+          <button id="exportSlot1Btn" class="button2" onclick="exportSlot(1)" style="width:100%;margin-bottom:4px">导出存档槽位 1</button>
+          <button id="exportSlot2Btn" class="button2" onclick="exportSlot(2)" style="width:100%;margin-bottom:12px">导出存档槽位 2</button>
           <hr style="border-color:#555">
           <p style="margin-bottom:8px"><b>导入存档</b></p>
-          <button id="importSaveBtn" class="button2" onclick="importSaveFromFile()" style="width:100%">选择存档文件导入</button>
-          <p style="font-size:11px;color:#888;margin-top:8px">导入将覆盖当前所有存档槽位</p>
+          <button id="importSaveBtn" class="button2" onclick="importSaveFromFile()" style="width:100%">导入存档</button>
+          <p style="font-size:11px;color:#888;margin-top:8px">导入将覆盖当前进度</p>
         `
       }
     }

@@ -24,19 +24,34 @@ var simAutoState = false;
     panels: {
       simControlPanel: {
         column: ViewManager.Columns.RIGHT,
-        name: '模拟控制',
-        renderer: panel => ({
+        name: '模拟控制<small lang="en">SIMULATION</small>',
+        renderer: () => ({
           '#simProcessingDisplay': formatWithCommas(simProcessingEnhancement, 2),
-          '#simAutoStateDisplay': simAutoState ? '开启' : '关闭'
+          '#simAutoStateDisplay': simAutoState ? '开启' : '关闭',
+          '#throttleLevel': Math.max(0, simThrottling).toFixed(2)
         }),
         template: `
-          <p>算力增益: <span id="simProcessingDisplay"></span></p>
-          <label for="stolenCycles">窃取算力:</label>
-          <input type="range" id="stolenCycles" name="stolenCycles" min="0" max="100" value="0" />
-          <button id="simAuto" class="button2" onclick="simAutoState = !simAutoState;">自动</button> <span id="simAutoStateDisplay">关闭</span>
-          <br />
-          <label for="throttlingDisplay">限速:</label>
-          <progress id="throttlingDisplay" name="throttlingDisplay" max="100" value="0">0%</progress>
+          <div class="row lead">
+            <span>算力增益</span><strong id="simProcessingDisplay">0.00</strong>
+          </div>
+          <div class="gauge">
+            <div class="row">
+              <label for="stolenCycles">窃取算力</label>
+              <output class="tally" id="cycleLevel" for="stolenCycles">0</output>
+            </div>
+            <input type="range" id="stolenCycles" name="stolenCycles" min="0" max="100" value="0">
+            <div class="row">
+              <button id="simAuto" aria-pressed="false" onclick="simAutoState = !simAutoState; this.setAttribute('aria-pressed', simAutoState)">自动</button>
+              <span id="simAutoStateDisplay">关闭</span>
+            </div>
+          </div>
+          <div class="gauge">
+            <div class="row">
+              <label for="throttlingDisplay">限速</label>
+              <span class="tally" id="throttleLevel">0.00</span>
+            </div>
+            <progress id="throttlingDisplay" name="throttlingDisplay" max="100" value="0"></progress>
+          </div>
         `
       }
     },

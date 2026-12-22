@@ -16,7 +16,7 @@ Paperclips.PluginManager.register({
   panels: {
     performanceMonitorPanel: {
       column: ViewManager.Columns.EXTRA,
-      name: '调试 - 游戏性能',
+      name: '调试 · 游戏性能',
       renderer: panel => ({
         '#perfCpuDisplay': calculateCPUHealth(),
         '#perfSlowSpeed': Paperclips.game.slow.getSpeed(),
@@ -29,13 +29,13 @@ Paperclips.PluginManager.register({
       }),
       template: `
         <h4>系统</h4>
-        <p>CPU: <span id="perfCpuDisplay">0</span>%<p>
+        <p>CPU 占用估算 <span id="perfCpuDisplay">0</span>%</p>
 
         <br />
 
         <h4>游戏循环</h4>
-        <p>慢循环 (<span id="perfSlowSpeed">100</span>ms): <span id="perfSlowDuration"></span>ms</p>
-        <p>快循环 (<span id="perfFastSpeed">10</span>ms): <span id="perfFastDuration"></span>ms</p>
+        <p>低频循环 (<span id="perfSlowSpeed">100</span>ms): <span id="perfSlowDuration"></span>ms</p>
+        <p>高频循环 (<span id="perfFastSpeed">10</span>ms): <span id="perfFastDuration"></span>ms</p>
         <p>渲染循环: <span id="perfRenderDuration"></span>ms</p>
         <p>自定义循环 (<span id="perfCustomSpeed"></span>ms): <span id="perfCustomDuration"></span>ms</p>
       `
@@ -79,5 +79,5 @@ function calculateCPUHealth() {
 
   const combinedUsage = slowUsage + fastUsage + renderUsage + customUsage;
 
-  return formatWithCommas(combinedUsage / 1000, 2);
+  return formatWithCommas(combinedUsage / 10, 2);
 }

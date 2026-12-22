@@ -1,914 +1,375 @@
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" type="text/css" href="interface.css" />
-    <link rel="stylesheet" type="text/css" href="extra.css" />
-  </head>
-  <body>
-    <div id="page">
-      <div id="cover"></div>
-
-      <div id="hypnoDroneEventDiv">
-        <p class = "hypnoDrone"><span id = hypnoDroneText></span></p>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宇宙回形针 · Universal Paperclips</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="extra.css">
+</head>
+<body>
+  <div id="page">
+    <div id="cover"></div>
+    <div id="hypnoDroneEventDiv"><span id="hypnoDroneText"></span></div>
+    <header class="wrap" id="topDiv">
+      <div class="brand">
+        <i class="mark" aria-hidden="true"></i>
+        <div class="wordmark" lang="en">UNIVERSAL<br>PAPERCLIPS</div>
+        <h1>宇宙回形针</h1>
       </div>
-
-      <div id="consoleDiv">
-        <p class = "consoleOld">
-          <span>&nbsp;.&nbsp;</span><span id="readout5"></span><br />
-          <span>&nbsp;.&nbsp;</span><span id="readout4"></span><br />
-          <span>&nbsp;.&nbsp;</span><span id="readout3"></span><br />
-          <span>&nbsp;.&nbsp;</span><span id="readout2"></span><br />
-        </p>
-        <p class = "console">
-          <span>&nbsp;>&nbsp;</span><span id="readout1">欢迎来到宇宙回形针</span><span id="cursor" class = "pulsate">|</span>
-        </p>
+      <div id="prestigeDiv">宇宙 <span id="prestigeUcounter">0</span> ／ 模拟等级 <span id="prestigeScounter">0</span></div>
+      <div id="saveManagerDiv">
+        <span id="saveStatus" role="status"></span>
+        <button id="btnExportSave" onclick="exportAllSaves()">导出存档</button><button id="btnImportSave" onclick="importSaveFromFile()">导入存档</button>
       </div>
+    </header>
 
-      <div id="topDiv">
-        <div id="prestigeDiv">
-          &nbsp;宇宙: <span id = "prestigeUcounter">0</span> / 模拟等级: <span id = "prestigeScounter">0</span>
-        </div>
-
-        <div id="saveManagerDiv" style="margin-left:10px;display:inline-block">
-          <button class="button2" id="btnExportSave" onclick="exportAllSaves()" style="font-size:11px;padding:2px 8px">导出存档</button>
-          <button class="button2" id="btnImportSave" onclick="importSaveFromFile()" style="font-size:11px;padding:2px 8px;margin-left:4px">导入存档</button>
-        </div>
-
-        <div class="toolTip">
-          <span id="clipCountCrunched" class="toolTipText">回形针总产量</span>
-          <h2>回形针: <span id="clips">0</span></h2>
-        </div>
-      </div>
-
-      <div id="leftColumn">
-        <button class="button2" id="btnMakePaperclip" onclick="clipClick(1)">制作回形针</button>
-
-        <br />
-        <br />
-
-        <div id="creationDiv">
-          <b>制造</b><br />
-          <hr>
-          <div id=factoryUpgradeDisplay>
-            <p class="clean">
-              下次升级: <span id="nextFactoryUpgrade">0</span> 工厂 <br />
-            </p>
-          </div>
-
-          <div id="clipsPerSecDiv">
-            每秒产量: <span id="clipmakerRate2">0</span><br />
-          </div>
-
-          <div id="tothDiv">
-            未使用回形针: <span id="unusedClipsDisplay">0</span><br />
-          </div>
-
-          <br />
-
-          <div id="factoryDiv">
-            <p class="engineText5">
-              <button class="button2" id="btnMakeFactory" onclick="makeFactory()">回形针工厂</button>
-              <span class="engineText6" id="factoryLevelDisplay">0</span>
-            </p>
-
-            <div class="toolTip3">
-              <span id="factoryRebootToolTip" class="toolTipText3">0</span>
-              <button class="button2" id="btnFactoryReboot" onclick="factoryReboot()">&nbsp 全部拆解 &nbsp</button>
+    <main>
+      <div class="catalog">
+        <div class="wrap hero">
+          <div class="output">
+            <div class="eyebrow">回形针总产量 <small lang="en">TOTAL OUTPUT</small></div>
+            <div class="meter" tabindex="0">
+              <span id="clips">0</span><span id="clipCountCrunched">0</span>
             </div>
-
-            <br />
-
-            成本: <span id="factoryCostDisplay">0</span> 回形针
-
-            <br />
-            <br />
+            <button id="btnMakePaperclip" onclick="clipClick(1)">制作回形针</button>
           </div>
-
-        <div id="wireTransDiv">
-        金属丝: <span id="transWire">0</span> <span id = "inchSpan">英寸</span><br />
+          <div id="specimen" aria-hidden="true">
+            <div class="guide"></div>
+            <canvas id="wireArt"></canvas>
+            <span class="registration"></span>
+            <span class="registration opposite"></span>
+            <span class="scale"></span>
+          </div>
         </div>
-
-        <div id = "factoryDivSpace">
-        工厂: <span id="factoryLevelDisplaySpace">0</span><br /><br />
+      </div>
+      <details id="consoleDiv">
+        <summary class="wrap">
+          <small lang="en">LOG</small>
+          <span id="readout1" role="status">欢迎来到宇宙回形针</span>
+          <i aria-hidden="true"></i>
+        </summary>
+        <div class="wrap history">
+          <span id="readout2"></span><span id="readout3"></span>
+          <span id="readout4"></span><span id="readout5"></span>
         </div>
-
+      </details>
+      <div class="wrap workspace">
+        <div id="leftColumn">
+          <section id="businessDiv">
+            <h2>商业<small lang="en">BUSINESS</small></h2>
+            <div class="row lead"><span>可用资金</span><strong>$<span id="funds">0.00</span></strong></div>
+            <div id="revPerSecDiv">
+            <div class="row"><span>每秒平均收入</span><strong>$<span id="avgRev">0</span></strong></div>
+            <div class="row"><span>每秒平均销量</span><strong><span id="avgSales">0</span></strong></div>
+          </div>
+            <div class="row"><span>未售库存</span><strong><span id="unsoldClips">0</span></strong></div>
+            <div class="price"><div class="row"><span>单价</span><strong>$<span id="margin">0.25</span></strong></div><div><button id="btnLowerPrice" onclick="lowerPrice()">降价</button><button id="btnRaisePrice" onclick="raisePrice()">涨价</button></div></div>
+            <div class="row"><span>市场需求</span><strong><span id="demand">10</span>%</strong></div>
+            <div class="trade"><button id="btnExpandMarketing" onclick="buyAds()">营销</button><div>等级 <span id="marketingLvl">1</span><div class="cost">成本 <span>$<span id="adCost">100.00</span></span></div></div></div>
+          </section>
+          <section id="manufacturingDiv">
+            <h2>制造<small lang="en">MANUFACTURING</small></h2>
+            <div class="row lead"><span>每秒产量</span><strong><span id="clipmakerRate">0</span></strong></div>
+            <div id="wireBuyerDiv" class="row"><span><button id="btnToggleWireBuyer" onclick="toggleWireBuyer()">自动采购金属丝</button></span><strong><span id="wireBuyerStatus">开启</span></strong></div>
+            <div class="trade"><button id="btnBuyWire" onclick="buyWire()">金属丝</button><div><span id="wire">1,000</span> 英寸<div class="cost">成本 <span>$<span id="wireCost">20</span></span></div></div></div>
+            <div id="autoClipperDiv">
+            <div class="trade"><button id="btnMakeClipper" onclick="makeClipper()">自动回形针机</button><div><span id="clipmakerLevel2">0</span><div class="cost">成本 <span>$<span id="clipperCost">5.00</span></span></div></div></div>
+          </div>
+            <div id="megaClipperDiv">
+            <div class="trade"><button id="btnMakeMegaClipper" onclick="makeMegaClipper()">超级回形针机</button><div><span id="megaClipperLevel">0</span><div class="cost">成本 <span>$<span id="megaClipperCost">500</span></span></div></div></div>
+          </div>
+          </section>
+          <section id="creationDiv">
+            <h2>制造<small lang="en">MANUFACTURING</small></h2>
+            <div id="clipsPerSecDiv" class="row lead"><span>每秒产量</span><strong><span id="clipmakerRate2">0</span></strong></div>
+            <div id="tothDiv" class="row"><span>未使用的回形针</span><strong><span id="unusedClipsDisplay">0</span></strong></div>
+            <div id="factoryUpgradeDisplay" class="row"><span>下次升级</span><strong><span id="nextFactoryUpgrade">0</span> 座工厂</strong></div>
+            <div id="factoryDiv">
+            <div class="station">
+              <div class="trade"><button id="btnMakeFactory" onclick="makeFactory()">回形针工厂</button><div><span id="factoryLevelDisplay">0</span><div class="cost">成本 <span><span id="factoryCostDisplay">0</span> 回形针</span></div></div></div>
+              <div class="batch"><div class="hint"><button id="btnFactoryReboot" onclick="factoryReboot()" aria-label="全部拆解回形针工厂">全部拆解</button><span class="popup" id="factoryRebootToolTip"></span></div></div>
+            </div>
+          </div>
+            <div id="wireTransDiv" class="row"><span>金属丝</span><strong><span id="transWire">0</span> <span id="inchSpan">英寸</span></strong></div>
+            <div id="factoryDivSpace" class="row"><span>工厂</span><strong><span id="factoryLevelDisplaySpace">0</span></strong></div>
+          </section>
+          <section id="wireProductionDiv">
+            <h2>金属丝生产<small lang="en">WIRE PRODUCTION</small></h2>
+            <div id="droneUpgradeDisplay" class="row"><span>下次升级</span><strong><span id="nextDroneUpgrade">0</span> 架无人机</strong></div>
+            <div class="row"><span>可用物质</span><strong><span id="availableMatterDisplay">0</span> 克</strong></div>
+            <div id="mdpsDiv" class="row rate"><span></span><strong><span id="mdps">0</span> 克/秒</strong></div>
+            <div class="row"><span>已采集物质</span><strong><span id="acquiredMatterDisplay">0</span> 克</strong></div>
+            <div class="row rate"><span></span><strong><span id="maps">0</span> 克/秒</strong></div>
+            <div class="row"><span>金属丝</span><strong><span id="nanoWire">0</span> 英寸</strong></div>
+            <div class="row rate"><span></span><strong><span id="wpps">0</span> 英寸/秒</strong></div>
+            <div id="harvesterDiv">
+            <div class="station">
+              <div class="trade"><button id="btnMakeHarvester" onclick="makeHarvester(1)">采集无人机</button><div><span id="harvesterLevelDisplay">0</span><div class="cost">成本 <span><span id="harvesterCostDisplay">0</span> 回形针</span></div></div></div>
+              <div class="batch"><div id="harvesterMultiButtons">
+            <button id="btnHarvesterx10" onclick="makeHarvester(10)" aria-label="采集无人机 +10">+10</button>
+            <button id="btnHarvesterx100" onclick="makeHarvester(100)" aria-label="采集无人机 +100">+100</button>
+            <button id="btnHarvesterx1000" onclick="makeHarvester(1000)" aria-label="采集无人机 +1000">+1k</button>
+          </div><div class="hint"><button id="btnHarvesterReboot" onclick="harvesterReboot()" aria-label="全部拆解采集无人机">全部拆解</button><span class="popup" id="harvesterRebootToolTip"></span></div></div>
+            </div>
+          </div>
+            <div id="wireDroneDiv">
+            <div class="station">
+              <div class="trade"><button id="btnMakeWireDrone" onclick="makeWireDrone(1)">制丝无人机</button><div><span id="wireDroneLevelDisplay">0</span><div class="cost">成本 <span><span id="wireDroneCostDisplay">0</span> 回形针</span></div></div></div>
+              <div class="batch"><div id="wireDroneMultiButtons">
+            <button id="btnWireDronex10" onclick="makeWireDrone(10)" aria-label="制丝无人机 +10">+10</button>
+            <button id="btnWireDronex100" onclick="makeWireDrone(100)" aria-label="制丝无人机 +100">+100</button>
+            <button id="btnWireDronex1000" onclick="makeWireDrone(1000)" aria-label="制丝无人机 +1000">+1k</button>
+          </div><div class="hint"><button id="btnWireDroneReboot" onclick="wireDroneReboot()" aria-label="全部拆解制丝无人机">全部拆解</button><span class="popup" id="wireDroneRebootToolTip"></span></div></div>
+            </div>
+          </div>
+            <div id="droneDivSpace">
+            <div class="row"><span>采集无人机</span><strong><span id="harvesterLevelSpace">0</span></strong></div>
+            <div class="row"><span>制丝无人机</span><strong><span id="wireDroneLevelSpace">0</span></strong></div>
+          </div>
+          </section>
+          <section id="spaceDiv">
+            <h2>太空探索<small lang="en">EXPLORATION</small></h2>
+            <div class="row lead"><span>宇宙探索进度</span><strong><span id="colonizedDisplay">0</span>%</strong></div>
+            <div id="probeDiv">
+            <div class="trade"><button id="btnMakeProbe" onclick="makeProbe()">发射探测器</button><div><div class="cost">成本 <span><span id="probeCostDisplay">0</span> 回形针</span></div></div></div>
+          </div>
+            <div class="row"><span>已发射</span><strong><span id="probesLaunchedDisplay">0</span></strong></div>
+            <div class="row"><span>复制产生</span><strong><span id="probesBornDisplay">0</span></strong></div>
+            <div id="hazardBodyCount" class="row"><span>环境损失</span><strong><span id="probesLostHazardsDisplay">0</span></strong></div>
+            <div id="driftBodyCount" class="row"><span>价值观漂移损失</span><strong><span id="probesLostDriftDisplay">0</span></strong></div>
+            <div id="combatBodyCount" class="row"><span>战斗损失</span><strong><span id="probesLostCombatDisplay">0</span></strong></div>
+            <div class="row"><span>探测器总数</span><strong><span id="probesTotalDisplay">0</span></strong></div>
+            <div id="drifterDiv">
+            <div class="row"><span>已消灭漂移者</span><strong><span id="driftersKilled">0</span></strong></div>
+            <div class="row"><span>漂移者</span><strong><span id="drifterCount">0</span></strong></div>
+          </div>
+          </section>
         </div>
-
-        <div id="wireProductionDiv">
-
-        <b>金属丝生产</b><br />
-        <hr>
-        <div id = droneUpgradeDisplay>
-        <p class = "clean">
-        下次升级: <span id = "nextDroneUpgrade">0</span> 无人机 <br />
-        </p>
-        </div>
-
-        可用物质: <span id="availableMatterDisplay">0</span> 克<br />
-        <div id="mdpsDiv">(<span id="mdps">0</span> 克/秒)<br /></div>
-        已获取物质: <span id="acquiredMatterDisplay">0</span> 克<br />
-        (<span id="maps">0</span> 克/秒)<br />
-        金属丝: <span id="nanoWire">0</span> 英寸<br />
-        (<span id="wpps">0</span> 英寸/秒) <br />
-        <br />
-
-        <div id = "harvesterDiv">
-
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeHarvester"
-        onclick="makeHarvester(1)">&nbsp 采集无人机 &nbsp</button>
-        <span class = "engineText6" id="harvesterLevelDisplay">0</span>
-        </p>
-
-        <div id = "harvesterMultiButtons">
-
-        <p class = "engineText5">
-        <button class = "button2" id = "btnHarvesterx10" onclick="makeHarvester(10)">+10</button>
-        <button class = "button2" id = "btnHarvesterx100" onclick="makeHarvester(100)">+100</button>
-        <button class = "button2" id = "btnHarvesterx1000" onclick="makeHarvester(1000)">+1k</button>
-        </p>
-
-        </div>
-
-        <div class = "toolTip3">
-
-        <span id = "harvesterRebootToolTip" class = "toolTipText3">0</span>
-
-        <button class = "button2" id = "btnHarvesterReboot" onclick="harvesterReboot()">&nbsp 全部拆解 &nbsp</button>
-
-        </div>
-        <br />
-
-        成本: <span id="harvesterCostDisplay">0</span> 回形针<br /><br />
-
-        </div>
-
-        <div id = "wireDroneDiv">
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeWireDrone"
-        onclick="makeWireDrone(1)">&nbsp &nbsp &nbsp 制丝无人机 &nbsp &nbsp</button> <span class = "engineText6" id="wireDroneLevelDisplay">0</span></p>
-
-        <div id = "wireDroneMultiButtons">
-
-        <p class = "engineText5">
-        <button class = "button2" id = "btnWireDronex10" onclick="makeWireDrone(10)">+10</button>
-        <button class = "button2" id = "btnWireDronex100" onclick="makeWireDrone(100)">+100</button>
-        <button class = "button2" id = "btnWireDronex1000" onclick="makeWireDrone(1000)">+1k</button></p>
-        </div>
-
-        <div class = "toolTip3">
-
-        <span id = "wireDroneRebootToolTip" class = "toolTipText3">0</span>
-
-        <button class = "button2" id = "btnWireDroneReboot" onclick="wireDroneReboot()">&nbsp 全部拆解 &nbsp</button>
-
-        </div>
-        <br />
-
-        成本: <span id="wireDroneCostDisplay">0</span> 回形针<br />
-        <br />
-        </div>
-
-        <div id = "droneDivSpace">
-
-        采集无人机: <span id = "harvesterLevelSpace">0</span><br />
-        制丝无人机: <span id = "wireDroneLevelSpace">0</span><br /><br />
-
-        </div>
-
-        </div>
-
-        <div id="spaceDiv">
-
-        <b>太空探索</b><br />
-        <hr>
-
-        <span id="colonizedDisplay">0</span>% 宇宙已探索<br />
-        <br />
-
-        <div id = "probeDiv">
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeProbe"
-        onclick="makeProbe()">发射探测器</button><br />
-        成本: <span id="probeCostDisplay">0</span> 回形针<br />
-        <br />
-        </div>
-
-        已发射: <span id="probesLaunchedDisplay">0</span><br />
-        后代: <span id="probesBornDisplay">0</span><br />
-        <br />
-
-        <div id = "hazardBodyCount">死于危险: (<span id="probesLostHazardsDisplay">0</span>)<br /></div>
-        <div id = "driftBodyCount">死于价值观漂移: (<span id="probesLostDriftDisplay">0</span>)<br /></div>
-        <div id = "combatBodyCount">死于战斗: (<span id="probesLostCombatDisplay">0</span>)<br /></div>
-
-        <hr class = "short">
-
-        总计: <span id="probesTotalDisplay">0</span><br />
-        <br />
-
-        <div id = "drifterDiv">
-        已消灭漂移者: <span id="driftersKilled">0</span><br />
-        漂移者: <span id="drifterCount">0</span><br />
-        </div>
-
-        </div>
-
-
-        <div id="businessDiv">
-
-        <b>商业</b><br />
-        <hr>
-
-
-        可用资金: $ <span id="funds">0</span><br />
-        <div id="revPerSecDiv">
-
-        每秒平均收入: $ <span id="avgRev">0</span><br />
-        每秒平均销量: <span id="avgSales">0</span><br />
-
-        </div>
-        未售出库存: <span id="unsoldClips">0</span><br />
-
-        <button class = "button2" id = "btnLowerPrice"
-        onclick="lowerPrice()">降价</button>
-        <button class = "button2" id = "btnRaisePrice"
-        onclick="raisePrice()">涨价</button>
-        单价: $ <span id="margin">.25</span><br />
-
-        公众需求: <span id="demand">10</span>%<br />
-        <br />
-
-        <button class = "button2" id = "btnExpandMarketing"
-        onclick="buyAds()">营销</button> <span class = "engineText6"> 等级: </span><span class = "engineText6" id="marketingLvl">1</span><br />
-        成本: $ <span id="adCost">100.00</span><br />
-        <br />
-
-
-
-        </div>
-
-        <div id="manufacturingDiv">
-        <b>制造</b><br />
-        <hr>
-
-        每秒产量: <span id="clipmakerRate">0</span><br />
-        <br />
-
-        <div id = "wireBuyerDiv">
-        <button class = "button2" id ="btnToggleWireBuyer"
-        onclick="toggleWireBuyer()">自动采购金属丝</button> <span class = "engineText6" id = "wireBuyerStatus">开启</span>
-        </div>
-
-
-        <button class = "button2" id ="btnBuyWire"
-        onclick="buyWire()">金属丝</button> <span class = "engineText6" id="wire">1000</span><span class = "engineText6"> 英寸</span><br />
-        成本: $ <span id="wireCost">20</span><br />
-        <br />
-
-        <div id = "autoClipperDiv">
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeClipper"
-        onclick="makeClipper()">自动回形针机</button> <span class = "engineText6" id="clipmakerLevel2">0</span></p>
-        成本: $ <span id="clipperCost">5.00</span><br />
-        <br />
-        </div>
-
-        <div id = "megaClipperDiv">
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeMegaClipper"
-        onclick="makeMegaClipper()">超级回形针机</button> <span class = "engineText6" id="megaClipperLevel">0</span></p>
-        成本: $ <span id="megaClipperCost">500</span><br />
-        </div>
-
-        </div>
-
-        <br />
-
-        </div>
-
-<!--Right Column-->
-
         <div id="middleColumn">
-          <div id="compDiv">
-            <b>计算资源</b><br />
-            <hr>
-
+          <section id="compDiv">
+            <h2>计算资源<small lang="en">COMPUTING</small></h2>
             <div id="trustDiv">
-              信任度: <span id="trust">2</span><br />
-              +1 信任度需: <span id="nextTrust">1000</span> 回形针<br />
-              <br />
-            </div>
-
-            <div id="swarmGiftDiv">
-              蜂群礼物: <span id="swarmGifts">0</span><br />
-            </div>
-
-
-            <div id="processorDisplay">
-              <button class="button2" id="btnAddProc" onclick="addProc()">处理器</button>
-              <span class="engineText10" id="processors">1</span>
-            </div>
-
-            <br />
-
-            <div id="memoryDisplay">
-              <button class="button2" id="btnAddMem" onclick="addMem()">&nbsp 内存 &nbsp</button>
-              <span class="engineText10" id="memory">1</span>
-            </div>
-
-            <br />
-
-            <br />
-            运算量: <span id="operations">0</span> / <span id="maxOps">1,000</span><br />
-
-            <div id = "creativityDiv">
-              创造力: <span id="creativity">0</span>
-            </div>
-
-            <br />
-
-        <div class = "swarmEngine" id = "swarmEngine">
-          <b>蜂群计算</b>
-          <br />
-          无人机: <span id="swarmSize">0</span>
-          <br />
-
-          <div id ="swarmStatusDiv">状态: <span id="swarmStatus">x </span></div>
-          <div id="giftTimer">下次礼物 <span id="giftCountdown">17 秒</span></div>
-
-          <div id="feedButtonDiv">
-            <button class = "button2" id = "btnFeedSwarm" onclick = "feedSwarm()">喂养蜂群</button>
-            <br />
-            成本: <span id="swarmFeedCost">0</span> 兆瓦
+            <div class="row lead"><span>信任度</span><strong><span id="trust">2</span></strong></div>
+            <div class="row"><span>信任度 +1 所需总产量</span><strong><span id="nextTrust">1,000</span></strong></div>
           </div>
-
-          <div id="teachButtonDiv">
-            <button class = "button2" id = "btnTeachSwarm" onclick = "teachSwarm()">教导蜂群</button>
-            <br />
-            成本: <span id="swarmFeedCost">0</span> 兆瓦
+            <div id="swarmGiftDiv" class="row"><span>蜂群馈赠</span><strong><span id="swarmGifts">0</span></strong></div>
+            <div class="hardware"><div id="processorDisplay" class="row"><span><button id="btnAddProc" onclick="addProc()">处理器</button></span><strong><span id="processors">1</span></strong></div><div id="memoryDisplay" class="row"><span><button id="btnAddMem" onclick="addMem()">内存</button></span><strong><span id="memory">1</span></strong></div></div>
+            <div class="row"><span>运算量</span><strong><span id="operations">0</span> / <span id="maxOps">1,000</span></strong></div>
+            <div id="creativityDiv" class="row"><span>创造力</span><strong><span id="creativity">0</span></strong></div>
+            <section id="swarmEngine">
+            <h2>蜂群计算<small lang="en">SWARM</small></h2>
+            <div class="row"><span>无人机</span><strong><span id="swarmSize">0</span></strong></div>
+            <div id="swarmStatusDiv" class="row"><span>状态</span><strong><span id="swarmStatus">0</span></strong></div>
+            <div id="giftTimer" class="row"><span>距离下次馈赠</span><strong><span id="giftCountdown">17 秒</span></strong></div>
+            <div id="feedButtonDiv">
+            <div class="trade"><button id="btnFeedSwarm" onclick="feedSwarm()">喂养蜂群</button><div><div class="cost">成本 <span><span id="swarmFeedCost">0</span> 兆瓦</span></div></div></div>
           </div>
-
-          <div id="entertainButtonDiv">
-            <button class = "button2" id = "btnEntertainSwarm" onclick = "entertainSwarm()">娱乐蜂群</button>
-            <br />
-            成本: <span id="swarmEntertainCost">0</span> 创造力
+            <div id="teachButtonDiv">
+            <div class="trade"><button id="btnTeachSwarm" onclick="teachSwarm()">教导蜂群</button><div><div class="cost">成本 <span><span id="swarmTeachCost">0</span> 兆瓦</span></div></div></div>
           </div>
-
-          <div id="cladButtonDiv">
-            <button class = "button2" id = "btnCladSwarm" onclick = "cladSwarm()">武装蜂群</button>
-            <br />
-            成本: <span id="swarmFeedCost">0</span> 兆瓦
+            <div id="entertainButtonDiv">
+            <div class="trade"><button id="btnEntertainSwarm" onclick="entertainSwarm()">逗乐蜂群</button><div><div class="cost">成本 <span><span id="swarmEntertainCost">0</span> 创造力</span></div></div></div>
           </div>
-
-          <div id="synchButtonDiv">
-            <button class = "button2" id = "btnSynchSwarm" onclick = "synchSwarm()">同步蜂群</button>
-            <br />
-            成本: <span id="swarmFeedCost">5,000</span> 预判值
+            <div id="cladButtonDiv">
+            <div class="trade"><button id="btnCladSwarm" onclick="cladSwarm()">为蜂群保暖</button><div><div class="cost">成本 <span><span id="swarmCladCost">0</span> 兆瓦</span></div></div></div>
           </div>
-        </div>
-
-        <div id = "swarmSliderDiv">
-          <div id = "sliderLabelWork">工作</div>
-          <div id = "swarmSlider">
-            <input type="range" min="0" max="200" value="0" class="slider" id="slider">
+            <div id="synchButtonDiv">
+            <div class="trade"><button id="btnSynchSwarm" onclick="synchSwarm()">同步蜂群</button><div><div class="cost">成本 <span><span id="swarmSynchCost">5,000</span> 预判值</span></div></div></div>
           </div>
-          <div id = "sliderLabelThink">思考</div>
+          </section>
+            <div id="swarmSliderDiv"><span id="sliderLabelWork">工作</span><div id="swarmSlider"><input aria-label="工作与思考" type="range" min="0" max="200" value="0" id="slider"></div><span id="sliderLabelThink">思考</span></div>
+            <section id="qComputing">
+            <h2>量子计算<small lang="en">QUANTUM</small></h2>
+            <div class="chips"><i id="qChip0" class="qChip"></i><i id="qChip1" class="qChip"></i><i id="qChip2" class="qChip"></i><i id="qChip3" class="qChip"></i><i id="qChip4" class="qChip"></i><i id="qChip5" class="qChip"></i><i id="qChip6" class="qChip"></i><i id="qChip7" class="qChip"></i><i id="qChip8" class="qChip"></i><i id="qChip9" class="qChip"></i></div>
+            <div class="row"><span><button id="btnQcompute" onclick="qComp()">计算</button></span><strong><span id="qCompDisplay"></span></strong></div>
+          </section>
+          </section>
+          <section id="projectsDiv">
+            <h2>项目<small lang="en">PROJECTS</small></h2>
+            <div id="projectListTop"></div>
+          </section>
         </div>
-
-        <div class = "qEngine" id = "qComputing">
-          <b>量子计算</b>
-          <br />
-
-          <div class="qChip" id="qChip0"> </div>
-          <div class="qChip" id="qChip1"> </div>
-          <div class="qChip" id="qChip2"> </div>
-          <div class="qChip" id="qChip3"> </div>
-          <div class="qChip" id="qChip4"> </div>
-          <div class="qChip" id="qChip5"> </div>
-          <div class="qChip" id="qChip6"> </div>
-          <div class="qChip" id="qChip7"> </div>
-          <div class="qChip" id="qChip8"> </div>
-          <div class="qChip" id="qChip9"> </div>
-
-          <br />
-
-          <button class = "button2" id = "btnQcompute" onclick = "qComp()">计算</button>
-          <span id="qCompDisplay">&nbsp;</span>
-
-        </div>
-
-      </div>
-
-        <div id="projectsDiv">
-        <b>项目</b><br />
-
-
-        <hr>
-
-
-        <div id="projectListTop">
-        </div>
-        </div>
-        </div>
-
         <div id="rightColumn">
-
-        <div class = "engine" id="investmentEngine">
-
-        <p class = engineText>
-                <b>投资</b>
-
-                <select id = "investStrat">
-                    <option value="low">低风险</option>
-                    <option value="med">中风险</option>
-                    <option value="hi">高风险</option>
-                </select>
-
-            <br />
-            <div id = investmentDiv1>
-
-                <button class = "button2" id="btnInvest"
-                        onclick = "investDeposit()">&nbsp 存入 &nbsp</button><br /><br />
-
-                <button class = "button2" id="btnWithdraw"
-                        onclick = "investWithdraw()">&nbsp 取出</button>
-
+          <section id="investmentEngine">
+            <h2>投资<small lang="en">INVESTMENTS</small></h2>
+            <select id="investStrat" aria-label="投资风险"><option value="low">低风险</option><option value="med">中风险</option><option value="hi">高风险</option></select>
+            <div id="investmentDiv1">
+            <button id="btnInvest" onclick="investDeposit()">存入</button>
+            <button id="btnWithdraw" onclick="investWithdraw()">取出</button>
+          </div>
+            <div id="investmentDiv2">
+            <div class="row"><span>现金</span><strong>$<span id="investmentBankroll">0</span></strong></div>
+            <div class="row"><span>股票市值</span><strong>$<span id="secValue">0</span></strong></div>
+            <div class="row"><span>总资产</span><strong>$<span id="portValue">0</span></strong></div>
+          </div>
+            <div class="stocks"><table class="table1">
+            <thead><tr><th>股票</th><th>数量</th><th>价格</th><th>市值</th><th>盈亏</th></tr></thead>
+            <tbody>
+              <tr id="stock1Display"><td id="stock1Symbol"></td><td id="stock1Amount"></td><td id="stock1Price"></td><td id="stock1Total"></td><td id="stock1Profit"></td></tr>
+              <tr id="stock2Display"><td id="stock2Symbol"></td><td id="stock2Amount"></td><td id="stock2Price"></td><td id="stock2Total"></td><td id="stock2Profit"></td></tr>
+              <tr id="stock3Display"><td id="stock3Symbol"></td><td id="stock3Amount"></td><td id="stock3Price"></td><td id="stock3Total"></td><td id="stock3Profit"></td></tr>
+              <tr id="stock4Display"><td id="stock4Symbol"></td><td id="stock4Amount"></td><td id="stock4Price"></td><td id="stock4Total"></td><td id="stock4Profit"></td></tr>
+              <tr id="stock5Display"><td id="stock5Symbol"></td><td id="stock5Amount"></td><td id="stock5Price"></td><td id="stock5Total"></td><td id="stock5Profit"></td></tr>
+            </tbody>
+          </table></div>
+          </section>
+          <div id="investmentEngineUpgrade">
+            <div class="trade"><button id="btnImproveInvestments" onclick="investUpgrade()">升级投资引擎</button><div>等级 <span id="investmentLevel">0</span><div class="cost">成本 <span><span id="investUpgradeCost">100</span> 预判值</span></div></div></div>
+          </div>
+          <section id="strategyEngine">
+            <h2>策略建模<small lang="en">STRATEGY</small></h2>
+            <div class="run"><select id="stratPicker" aria-label="选择策略"><option value="10">选择策略</option><option value="0">随机</option></select><button id="btnRunTournament" onclick="runTourney()">运行</button></div>
+            <div id="tournamentLabel">
+            <span id="tourneyDisplay">选择策略并运行锦标赛，获得预判值</span>
+          </div>
+            <div id="tournamentStuff" tabindex="0">
+            <div id="tournamentTable">
+            <div id="vertPad">
+            &nbsp;
             </div>
-            <div id = investmentDiv2>
-            <p class = "clean">
-            现金: $<span id="investmentBankroll">0</span><br />
-            股票: $<span id="secValue">0</span><br />
-            <b>总计: $<span id="portValue">0</span></b><br />
-            </p>
+            <div id="vertStrat">
+            &nbsp;
             </div>
-
-            <table class="table1">
-
+            <div id="horizStrat">
+            &nbsp;
+            </div>
+            <table class="table2">
             <tr>
-                <th>股票</th>
-                <th>数量</th>
-                <th>价格</th>
-                <th>总计</th>
-                <th>盈亏</th>
-            </tr>
-
-            <tr id = "stock1Display">
-                <td id="stock1Symbol">&nbsp</td>
-                <td id="stock1Amount">&nbsp</td>
-                <td id="stock1Price">&nbsp</td>
-                <td id="stock1Total">&nbsp</td>
-                <td id="stock1Profit"><b>&nbsp</b></td>
-            </tr>
-            <tr id = "stock2Display">
-                <td id="stock2Symbol">&nbsp</td>
-                <td id="stock2Amount">&nbsp</td>
-                <td id="stock2Price">&nbsp</td>
-                <td id="stock2Total">&nbsp</td>
-                <td id="stock2Profit"><b>&nbsp</b></td>
-            </tr>
-            <tr id = "stock3Display">
-                <td id="stock3Symbol">&nbsp</td>
-                <td id="stock3Amount">&nbsp</td>
-                <td id="stock3Price">&nbsp</td>
-                <td id="stock3Total">&nbsp</td>
-                <td id="stock3Profit"><b>&nbsp</b></td>
-            </tr>
-            <tr id = "stock4Display">
-                <td id="stock4Symbol">&nbsp</td>
-                <td id="stock4Amount">&nbsp</td>
-                <td id="stock4Price">&nbsp</td>
-                <td id="stock4Total">&nbsp</td>
-                <td id="stock4Profit"><b>&nbsp</b></td>
-            </tr>
-            <tr id = "stock5Display">
-                <td id="stock5Symbol">&nbsp</td>
-                <td id="stock5Amount">&nbsp</td>
-                <td id="stock5Price">&nbsp</td>
-                <td id="stock5Total">&nbsp</td>
-                <td id="stock5Profit"><b>&nbsp</b></td>
-            </tr>
-
-            </table>
-
-
-        </div>
-
-        <div id = "investmentEngineUpgrade">
-        <button class = "button2" id = "btnImproveInvestments"
-        onclick="investUpgrade()">升级投资引擎</button><span class = "engineText7"> 等级: </span><span class = "engineText7" id = "investmentLevel">0</span><br />
-        <p class = "engineText8">成本: <span id="investUpgradeCost">100</span> 预判值</p>
-        </div>
-
-        <div class=engine2 id="strategyEngine">
-        <p class=engineText>
-           <b>策略建模</b>
-
-           <select id = "stratPicker">
-                    <option value="10">选择策略</option>
-                    <option value="0">随机</option>
-                </select>
-        <button class = "button2" id = "btnRunTournament"
-        onclick="runTourney()">运行</button><br />
-
-        <div id = "tournamentLabel">
-        <p class="clean2">
-        <span id="tourneyDisplay">选择策略，运行锦标赛，获得预判值</span><br />
-        </p>
-        </div>
-
-        <div id = "tournamentStuff">
-
-        <div id = "tournamentTable">
-
-        <div id = "vertPad">
-
-        &nbsp
-
-        </div>
-
-        <div id = "vertStrat">
-
-        &nbsp
-
-        </div>
-
-        <div id = "horizStrat">
-
-        &nbsp
-
-        </div>
-
-        <table class="table2">
-
-            <tr>
-                <th>&nbsp;</th>
-                <th><span id= vLabela>行动 A</span></th>
-                <th><span id= vLabelb>行动 B</span></th>
-            </tr>
-
-            <tr>
-                <td><span id= hLabela>行动 A</span></td>
-                <td id = "payoffCellAA"><span id = aaPayoffH>0</span>,<span id = aaPayoffV>0</span></td>
-                <td id = "payoffCellAB"><span id = abPayoffH>0</span>,<span id = abPayoffV>0</span></td>
-
+            <th>&nbsp;</th>
+            <th><span id="vLabela">行动 A</span></th>
+            <th><span id="vLabelb">行动 B</span></th>
             </tr>
             <tr>
-                <td><span id= hLabelb>行动 B</span></td>
-                <td id = "payoffCellBA"><span id = baPayoffH>0</span>,<span id = baPayoffV>0</span></td>
-                <td id = "payoffCellBB"><span id = bbPayoffH>0</span>,<span id = bbPayoffV>0</span></td>
-
+            <td><span id="hLabela">行动 A</span></td>
+            <td id="payoffCellAA"><span id=aaPayoffH>0</span>,<span id=aaPayoffV>0</span></td>
+            <td id="payoffCellAB"><span id=abPayoffH>0</span>,<span id=abPayoffV>0</span></td>
             </tr>
-
+            <tr>
+            <td><span id="hLabelb">行动 B</span></td>
+            <td id="payoffCellBA"><span id=baPayoffH>0</span>,<span id=baPayoffV>0</span></td>
+            <td id="payoffCellBB"><span id=bbPayoffH>0</span>,<span id=bbPayoffV>0</span></td>
+            </tr>
             </table>
             </div>
-
-        <div id = "tournamentResultsTable">
-
+            <div id="tournamentResultsTable">
             <table class="table3">
-
-                <tr>
-                    <td><span id = results0>&nbsp</span></td>
-                    <td><span id = results4>&nbsp</span></td>
-                </tr>
-
-                 <tr>
-                    <td><span id = results1>&nbsp</span></td>
-                    <td><span id = results5>&nbsp</span></td>
-                </tr>
-
-                <tr>
-                    <td><span id = results2>&nbsp</span></td>
-                    <td><span id = results6>&nbsp</span></td>
-                </tr>
-
-                <tr>
-                    <td><span id = results3>&nbsp</span></td>
-                    <td><span id = results7>&nbsp</span></td>
-                </tr>
-
+            <tr>
+            <td><span id=results0>&nbsp;</span></td>
+            <td><span id=results4>&nbsp;</span></td>
+            </tr>
+            <tr>
+            <td><span id=results1>&nbsp;</span></td>
+            <td><span id=results5>&nbsp;</span></td>
+            </tr>
+            <tr>
+            <td><span id=results2>&nbsp;</span></td>
+            <td><span id=results6>&nbsp;</span></td>
+            </tr>
+            <tr>
+            <td><span id=results3>&nbsp;</span></td>
+            <td><span id=results7>&nbsp;</span></td>
+            </tr>
             </table>
-
+            </div>
+          </div>
+            <div class="row"><span>预判值</span><strong><span id="yomiDisplay">0</span></strong></div>
+          </section>
+          <div id="tournamentManagement">
+            <div id="tourneyButton">
+            <div class="trade"><button id="btnNewTournament" onclick="newTourney()">新锦标赛</button><div><div class="cost">成本 <span><span id="newTourneyCost">1,000</span> 运算量</span></div></div></div>
+          </div>
+            <div class="row"><div id="autoTourneyControl">
+            <button id="btnToggleAutoTourney" onclick="toggleAutoTourney()">自动锦标赛</button>
+          </div><div id="autoTourneyStatusDiv">
+            <span id="autoTourneyStatus">开启</span>
+          </div></div>
+          </div>
+          <section id="battleCanvasDiv">
+            <h2>战斗<small lang="en">COMBAT</small></h2>
+            <canvas id="canvas" width="310" height="150" aria-label="战斗"></canvas>
+            <div id="battleInterfaceDiv">
+            <div class="row"><span><span id="battleName">漂移者袭击 1</span></span><strong>比例 <span id="battleScale">1</span>∶1</strong></div>
+            <div id="victoryDiv" class="row"><span><span id="battleResult">胜利</span></span><strong><span id="battleResultSign">+</span><span id="honorAmount">200</span> 荣誉</strong></div>
+          </div>
+          </section>
+          <div id="honorDiv" class="row"><span>荣誉</span><strong><span id="honorDisplay">0</span></strong></div>
+          <section id="powerDiv">
+            <h2>电力<small lang="en">POWER</small></h2>
+            <div class="row lead"><span>工厂与无人机效率</span><strong><span id="performance">0</span>%</strong></div>
+            <div class="row"><span>总用电功率</span><strong><span id="powerConsumptionRate">0</span> 兆瓦</strong></div>
+            <div class="row"><span>工厂</span><strong><span id="facPowConRate">0</span> 兆瓦</strong></div>
+            <div class="row"><span>无人机</span><strong><span id="dronePowConRate">0</span> 兆瓦</strong></div>
+            <div class="row"><span>发电功率</span><strong><span id="powerProductionRate">0</span> 兆瓦</strong></div>
+            <div class="station">
+              <div class="trade"><button id="btnMakeFarm" onclick="makeFarm(1)">太阳能电站</button><div><span id="farmLevel">0</span><div class="cost">成本 <span><span id="farmCost">0</span> 回形针</span></div></div></div>
+              <div class="batch"><div id="farmMultiButtons">
+            <button id="btnFarmx10" onclick="makeFarm(10)" aria-label="太阳能电站 +10">+10</button>
+            <button id="btnFarmx100" onclick="makeFarm(100)" aria-label="太阳能电站 +100">+100</button>
+          </div><div class="hint"><button id="btnFarmReboot" onclick="farmReboot()" aria-label="全部拆解太阳能电站">全部拆解</button><span class="popup" id="farmRebootToolTip"></span></div></div>
+            </div>
+            <div class="row"><span>储能</span><strong><span id="storedPower">0</span> / <span id="maxStorage">0</span> 兆瓦秒</strong></div>
+            <div class="station">
+              <div class="trade"><button id="btnMakeBattery" onclick="makeBattery(1)">电池塔</button><div><span id="batteryLevel">0</span><div class="cost">成本 <span><span id="batteryCost">0</span> 回形针</span></div></div></div>
+              <div class="batch"><div id="batteryMultiButtons">
+            <button id="btnBatteryx10" onclick="makeBattery(10)" aria-label="电池塔 +10">+10</button>
+            <button id="btnBatteryx100" onclick="makeBattery(100)" aria-label="电池塔 +100">+100</button>
+          </div><div class="hint"><button id="btnBatteryReboot" onclick="batteryReboot()" aria-label="全部拆解电池塔">全部拆解</button><span class="popup" id="batteryRebootToolTip"></span></div></div>
+            </div>
+          </section>
+          <section id="probeDesignDiv">
+            <h2>冯·诺依曼探测器设计<small lang="en">PROBES</small></h2>
+            <div class="row"><span>信任度</span><strong><span id="probeTrustUsedDisplay">0</span> / <span id="probeTrustDisplay">0</span>（上限 <span id="maxTrustDisplay">0</span>）</strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">速度<span class="popup">影响探索速度</span></span></span><strong><button id="btnLowerProbeSpeed" onclick="lowerProbeSpeed()" aria-label="降低速度">&lt;</button><span id="probeSpeedDisplay">0</span><button id="btnRaiseProbeSpeed" onclick="raiseProbeSpeed()" aria-label="提高速度">&gt;</button></strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">探索<span class="popup">探测器发现新物质的速度</span></span></span><strong><button id="btnLowerProbeNav" onclick="lowerProbeNav()" aria-label="降低探索">&lt;</button><span id="probeNavDisplay">0</span><button id="btnRaiseProbeNav" onclick="raiseProbeNav()" aria-label="提高探索">&gt;</button></strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">自我复制<span class="popup">探测器复制自身的速度。每台新探测器消耗 1 × 10¹⁷ 枚回形针。</span></span></span><strong><button id="btnLowerProbeRep" onclick="lowerProbeRep()" aria-label="降低自我复制">&lt;</button><span id="probeRepDisplay">0</span><button id="btnRaiseProbeRep" onclick="raiseProbeRep()" aria-label="提高自我复制">&gt;</button></strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">环境防护<span class="popup">减轻尘埃、碎片、辐射和熵增造成的损伤。</span></span></span><strong><button id="btnLowerProbeHaz" onclick="lowerProbeHaz()" aria-label="降低环境防护">&lt;</button><span id="probeHazDisplay">0</span><button id="btnRaiseProbeHaz" onclick="raiseProbeHaz()" aria-label="提高环境防护">&gt;</button></strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">建造工厂<span class="popup">探测器建造工厂的速度。每座工厂消耗 1 亿枚回形针。</span></span></span><strong><button id="btnLowerProbeFac" onclick="lowerProbeFac()" aria-label="降低建造工厂">&lt;</button><span id="probeFacDisplay">0</span><button id="btnRaiseProbeFac" onclick="raiseProbeFac()" aria-label="提高建造工厂">&gt;</button></strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">生产采集无人机<span class="popup">生产采集无人机的速度。每架消耗 200 万枚回形针。</span></span></span><strong><button id="btnLowerProbeHarv" onclick="lowerProbeHarv()" aria-label="降低生产采集无人机">&lt;</button><span id="probeHarvDisplay">0</span><button id="btnRaiseProbeHarv" onclick="raiseProbeHarv()" aria-label="提高生产采集无人机">&gt;</button></strong></div>
+            <div class="row probe"><span><span class="hint" tabindex="0">生产制丝无人机<span class="popup">生产制丝无人机的速度。每架消耗 200 万枚回形针。</span></span></span><strong><button id="btnLowerProbeWire" onclick="lowerProbeWire()" aria-label="降低生产制丝无人机">&lt;</button><span id="probeWireDisplay">0</span><button id="btnRaiseProbeWire" onclick="raiseProbeWire()" aria-label="提高生产制丝无人机">&gt;</button></strong></div>
+            <div id="combatButtonDiv" class="row probe"><span><span class="hint" tabindex="0">战斗<span class="popup">决定战斗中的进攻和防御效果。</span></span></span><strong><button id="btnLowerProbeCombat" onclick="lowerProbeCombat()" aria-label="降低战斗">&lt;</button><span id="probeCombatDisplay">0</span><button id="btnRaiseProbeCombat" onclick="raiseProbeCombat()" aria-label="提高战斗">&gt;</button></strong></div>
+          </section>
+          <div id="increaseProbeTrustDiv">
+            <div class="trade"><button id="btnIncreaseProbeTrust" onclick="increaseProbeTrust()">增加探测器信任度</button><div><div class="cost">成本 <span><span id="probeTrustCostDisplay">0</span> 预判值</span></div></div></div>
+          </div>
+          <div id="increaseMaxTrustDiv">
+            <div class="trade"><button id="btnIncreaseMaxTrust" onclick="increaseMaxTrust()">提高信任度上限</button><div><div class="cost">成本 <span><span id="maxTrustCostDisplay">91,117.99</span> 荣誉</span></div></div></div>
+          </div>
         </div>
-
-        </div>
-
-        <p class="engineText4">预判值: <span id="yomiDisplay">0</span>
-        </p>
-        </div>
-
-        <div id = "tournamentManagement">
-
-        <div id = "tourneyButton">
-        <button class = "button2" id = "btnNewTournament"
-        onclick="newTourney()"> &nbsp 新锦标赛 &nbsp </button>
-        </div>
-
-        <div id = "autoTourneyControl">
-        <button class = "button2" id ="btnToggleAutoTourney"
-        onclick="toggleAutoTourney()">自动锦标赛</button>
-        </div>
-
-        <div id = autoTourneyStatusDiv>
-        <span class = "engineText9" id = "autoTourneyStatus">开启</span>
-        </div>
-
-
-
-        <br />
-        <p class = "engineText8">成本: <span id="newTourneyCost">1,000</span> 运算量</p>
-        </div>
-
-<!--       BATTLE-->
-
-        <div id = "battleCanvasDiv">
-        <canvas id = "canvas"></canvas>
-        <div id = "battleInterfaceDiv">
-        <b>战斗</b><br />
-
-        <p class="clean2">
-
-            <span id="battleName">漂移者袭击 1</span></p><br />
-
-        <div id = "victoryDiv">
-
-        <span id="battleResult">胜利</span>
-        <p class="clean2">
-        <span id="battleResultSign">+</span><span id="honorAmount">200</span> 荣誉
-        </p>
-
-        </div>
-
-        <br /><br />
-        <p class="clean2">
-        比例 = <span id="battleScale">1</span>:1<br />
-        </p>
-        </div>
-        </div>
-
-        <div id = "honorDiv">
-        <p class="engineText4">荣誉: <span id="honorDisplay">0</span></p>
-        </div>
-
-<!--        POWER-->
-
-        <div id="powerDiv">
-        <b>能源</b>
-        <hr>
-        工厂/无人机性能: <span id="performance">0</span>%<br />
-        <br />
-        消耗: <span id="powerConsumptionRate">0</span> 兆瓦<br />
-        <p class = "clean">
-        工厂: <span id="facPowConRate">0</span> 兆瓦<br />
-        无人机: <span id="dronePowConRate">0</span> 兆瓦<br />
-        </p> <br />
-
-        生产: <span id="powerProductionRate">0</span> 兆瓦<br />
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeFarm"
-        onclick="makeFarm(1)">太阳能农场</button> <span class = "engineText6" id="farmLevel">0</span></p>
-
-        <div id = "farmMultiButtons">
-
-        <p class = "engineText5">
-        <button class = "button2" id = "btnFarmx10" onclick="makeFarm(10)">+10</button>
-        <button class = "button2" id = "btnFarmx100" onclick="makeFarm(100)">+100</button></p>
-
-        </div>
-
-        <div class = "toolTip3">
-
-        <span id = "farmRebootToolTip" class = "toolTipText3">0</span>
-
-        <button class = "button2" id = "btnFarmReboot" onclick="farmReboot()">&nbsp 全部拆解 &nbsp</button>
-
-        </div>
-
-        </br>
-
-        成本: <span id="farmCost">0</span> 回形针<br />
-        <br />
-
-        储能: <span id="storedPower">0</span> / <span id="maxStorage">0</span> 兆瓦秒<br />
-        <p class = "engineText5">
-        <button class = "button2" id = "btnMakeBattery"
-        onclick="makeBattery(1)">电池塔</button> <span class = "engineText6" id="batteryLevel">0</span></p>
-
-
-        <div id = "batteryMultiButtons">
-
-        <p class = "engineText5">
-        <button class = "button2" id = "btnBatteryx10" onclick="makeBattery(10)">+10</button>
-        <button class = "button2" id = "btnBatteryx100" onclick="makeBattery(100)">+100</button></p>
-
-        </div>
-
-        <div class = "toolTip3">
-
-        <span id = "batteryRebootToolTip" class = "toolTipText3">0</span>
-
-        <button class = "button2" id = "btnBatteryReboot" onclick="batteryReboot()">&nbsp 全部拆解 &nbsp</button>
-
-        </div>
-
-        </br>
-
-        成本: <span id="batteryCost">0</span> 回形针<br />
-        <br />
-
-        </div>
-
- <!--        POWER-->
-
-
-        <div class=engine2 id="probeDesignDiv">
-
-        <p class=engineText>
-
-            <b>冯·诺依曼探测器设计</b><br />
-        信任度:
-        <span id="probeTrustUsedDisplay">0</span> / <span id="probeTrustDisplay">0</span>
-        (<span id="maxTrustDisplay">0</span> 最大)<br />
-
-        </p>
-
-
-        <button class = "button2" id = "btnLowerProbeSpeed"
-        onclick="lowerProbeSpeed()"><b>&lt;</b></button>
-        <button class = "button2" id = "btnRaiseProbeSpeed"
-        onclick="raiseProbeSpeed()"><b>&gt;</b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">修改探索速度</span>
-
-        速度: <span id="probeSpeedDisplay">0</span>
-
-        </div><br />
-
-
-
-        <button class = "button2" id = "btnLowerProbeNav"
-        onclick="lowerProbeNav()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeNav"
-        onclick="raiseProbeNav()"><b>></b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">探测器获取新物质的速度</span>
-
-        探索: <span id="probeNavDisplay">0</span>
-
-        </div><br />
-
-        <button class = "button2" id = "btnLowerProbeRep"
-        onclick="lowerProbeRep()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeRep"
-        onclick="raiseProbeRep()"><b>></b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">探测器生成更多探测器的速度（每个新探测器消耗100千万亿回形针）</span>
-
-        自我复制: <span id="probeRepDisplay">0</span>
-
-        </div><br />
-
-        <button class = "button2" id = "btnLowerProbeHaz"
-        onclick="lowerProbeHaz()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeHaz"
-        onclick="raiseProbeHaz()"><b>></b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">减少灰尘、垃圾、辐射和一般熵衰减造成的损害</span>
-
-        危险修复: <span id="probeHazDisplay">0</span>
-
-            </div>    <br />
-
-        <button class = "button2" id = "btnLowerProbeFac"
-        onclick="lowerProbeFac()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeFac"
-        onclick="raiseProbeFac()"><b>></b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">探测器建造工厂的速度（每个新工厂消耗1亿回形针）</span>
-
-        工厂生产: <span id="probeFacDisplay">0</span>
-
-            </div>    <br />
-
-        <button class = "button2" id = "btnLowerProbeHarv"
-        onclick="lowerProbeHarv()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeHarv"
-        onclick="raiseProbeHarv()"><b>></b></button>
-
-         <div class = "toolTip2">
-
-        <span class = "toolTipText2">探测器生成采集无人机的速度（每个新无人机消耗200万回形针）</span>
-
-        采集无人机生产: <span id="probeHarvDisplay">0</span>
-
-            </div>     <br />
-
-        <button class = "button2" id = "btnLowerProbeWire"
-        onclick="lowerProbeWire()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeWire"
-        onclick="raiseProbeWire()"><b>></b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">探测器生成制丝无人机的速度（每个新无人机消耗200万回形针）</span>
-
-        制丝无人机生产: <span id="probeWireDisplay">0</span>
-
-            </div>    <br />
-
-
-        <div id = "combatButtonDiv">
-        <button class = "button2" id = "btnLowerProbeCombat"
-        onclick="lowerProbeCombat()"><b><</b></button>
-        <button class = "button2" id = "btnRaiseProbeCombat"
-        onclick="raiseProbeCombat()"><b>></b></button>
-
-        <div class = "toolTip2">
-
-        <span class = "toolTipText2">决定战斗中的进攻和防御效果</span>
-
-        战斗: <span id="probeCombatDisplay">0</span>
-
-
-            </div>    <br />
-
-        </div>
-
-
-
-        </div>
-
-        <div class = "engineText1" id = "increaseProbeTrustDiv">
-        <button class = "button2" id = "btnIncreaseProbeTrust"
-        onclick="increaseProbeTrust()">增加探测器信任度</button><br />
-        <p class = "engineText8">成本: <span id="probeTrustCostDisplay">0</span> 预判值</p>
-        </div>
-
-        <div class = "engineText1" id = "increaseMaxTrustDiv">
-        <button class = "button2" id = "btnIncreaseMaxTrust"
-        onclick="increaseMaxTrust()">提高信任度上限</button><br />
-        <p class = "engineText8">成本: <span id="maxTrustCostDisplay">91,117.99</span> 荣誉</p>
-        </div>
-
-<!--
-        <div class=engine2 id="battleReportsDiv">
-        <p class=engineText>
-            <b>Battles</b><br />
-
-            <div id="battleListTop"> </div>
-
-        </div>
--->
-    </div>
-
-    <div id="extraColumn"></div>
-
-    <!-- HTML Templates -->
-    <div id="templates" class="hidden">
-      <button id="projectButtonTemplate" class="projectButton">
-        <span class="project-button__title">TITLE</span>
-        <span class="project-button__cost">COST</span>
-        <p class="project-button__description">DESCRIPTION</p>
-      </button>
-      <div id="panelTemplate" class="panel hidden">
-        <h3 class="panel__title">TITLE</h3>
-        <hr />
-        <div class="panel__content"></div>
+        <div id="extraColumn"></div>
       </div>
+    </main>
+    <footer class="wrap"><span>© 2017 EVERYBODY HOUSE GAMES</span><i aria-hidden="true"></i><span>UNIVERSAL PAPERCLIPS</span></footer>
+  </div>
+
+  <div id="templates" hidden>
+    <button id="projectButtonTemplate" class="projectButton">
+      <span class="project-button__title"></span>
+      <span class="project-button__cost"></span>
+      <span class="project-button__description"></span>
+    </button>
+    <div id="panelTemplate" class="panel hidden">
+      <h2 class="panel__title"></h2>
+      <div class="panel__content"></div>
     </div>
-
-    <!-- Core game scripts -->
-    <script type="text/javascript" src="combat.js"></script>
-    <script type="text/javascript" src="globals.js"></script>
-    <script type="text/javascript" src="projects.js"></script>
-    <script type="text/javascript" src="logic.js"></script>
-
-    <script type="text/javascript" src="plugins/AutoSaveNotice.js"></script>
-
-    <!-- Extension -->
-    <script type="text/javascript" src="Loop.js"></script>
-    <script type="text/javascript" src="GameLoop.js"></script>
-    <script type="text/javascript" src="ViewManager.js"></script>
-    <script type="text/javascript" src="PluginManager.js"></script>
-    <script type="text/javascript" src="pipeline-methods.js"></script>
-
-    <script type="text/javascript" src="main.js"></script>
-
-    <!-- Plugins -->
-    <script type="text/javascript" src="plugins/SaveManager.js"></script>
-    <script type="text/javascript" src="plugins/Debug.js"></script>
-    <script type="text/javascript" src="plugins/BetterSimPrestige.js"></script>
-    <script type="text/javascript" src="plugins/PerformanceMonitor.js"></script>
-  </body>
+  </div>
+  <script type="text/javascript" src="combat.js"></script>
+  <script type="text/javascript" src="globals.js"></script>
+  <script type="text/javascript" src="projects.js"></script>
+  <script type="text/javascript" src="logic.js"></script>
+  <script type="text/javascript" src="plugins/AutoSaveNotice.js"></script>
+  <script type="text/javascript" src="Loop.js"></script>
+  <script type="text/javascript" src="GameLoop.js"></script>
+  <script type="text/javascript" src="ViewManager.js"></script>
+  <script type="text/javascript" src="PluginManager.js"></script>
+  <script type="text/javascript" src="pipeline-methods.js"></script>
+  <script type="text/javascript" src="main.js"></script>
+  <script type="text/javascript" src="plugins/SaveManager.js"></script>
+  <script type="text/javascript" src="plugins/Debug.js"></script>
+  <script type="text/javascript" src="plugins/BetterSimPrestige.js"></script>
+  <script type="text/javascript" src="plugins/PerformanceMonitor.js"></script>
+  <script src="catalog.js"></script>
+  <script src="specimen.js"></script>
+</body>
 </html>
