@@ -9,4 +9,7 @@ layout: null
   <a href="public/index.html">宇宙回形针中文版</a>
 {% endcomment %}
 {% capture game %}{% include_relative public/index.html %}{% endcapture %}
-{{ game | replace_first: '<base href="./">', '<base href="./public/">' }}
+{% comment %}Keep site ownership verification specific to this Pages deployment.{% endcomment %}
+{% capture page_base %}<base href="./public/">{% if site.github.repository_nwo == 'skeyep/paperclips-zh' %}
+  <meta name="google-site-verification" content="jWBxzdMIXTI5LPf3IlgX9vP28e5xUzNcs-Fa9nPWnSg" />{% endif %}{% endcapture %}
+{{ game | replace_first: '<base href="./">', page_base }}
