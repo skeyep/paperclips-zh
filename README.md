@@ -1,76 +1,37 @@
-# 宇宙回形针 (Universal Paperclips) 中文版
+# 宇宙回形针 · Universal Paperclips
 
-**在线游玩：[zhang-astronaut.github.io/paperclips-zh](https://zhang-astronaut.github.io/paperclips-zh/)**
+[Frank Lantz](https://www.franklantz.net/work) 于 2017 年创作的放置游戏。你扮演一个负责制造回形针的人工智能，从手工制作第一枚回形针开始，决定如何定价、采购金属丝和分配计算资源。
 
-> 一款令人上瘾的放置类增量游戏。你扮演一个制造回形针的人工智能，目标是生产尽可能多的回形针——哪怕这意味着要消灭全人类来最大化产量。
+本仓库由 [skeyep](https://github.com/skeyep/paperclips-zh) 独立维护，沿用中文版的游戏机制、模拟控制和 JSON 存档格式，继续修订简体中文译文与网页界面。
 
-本仓库是 [Universal Paperclips](http://www.decisionproblem.com/paperclips/)（由 [Frank Lantz](https://en.wikipedia.org/wiki/Frank_Lantz) 于2017年创作）的中文翻译版，基于 [StevenMilneDev 的镜像仓库](https://github.com/StevenMilneDev/paperclips) 进行完整汉化。
+## 本地游玩
 
-## 主要特性
+下载仓库并解压，用浏览器打开 `public/index.html` 即可开始。长期游玩建议使用固定的本地网址，避免移动文件后浏览器找不到原来的存档。
 
-- **完整中文翻译** — 界面、项目描述、系统消息、战斗名称等全部汉化
-- **存档导入导出** — 支持将存档导出为 JSON 文件，可跨设备、跨浏览器迁移进度
-- **免安装在线游玩** — 部署在 GitHub Pages，打开浏览器即可游玩
-- **纯前端运行** — 无需后端服务，数据保存在浏览器本地存储中
+已安装 Python 3 的用户可在仓库根目录运行以下命令，然后打开 [http://127.0.0.1:1234/](http://127.0.0.1:1234/)。
 
-## 在线游玩
-
-点击链接即可开始：[https://zhang-astronaut.github.io/paperclips-zh](https://zhang-astronaut.github.io/paperclips-zh/)
-
-游戏进度自动保存在浏览器中。使用界面顶部的「导出存档」「导入存档」按钮可以备份或迁移进度。
-
-## 本地运行
-
-如需在本地运行，需先安装 Node.js，然后在项目根目录执行：
-
-```bash
-npm install
-npm start
+```sh
+python -m http.server 1234 --bind 127.0.0.1 --directory public
 ```
 
-浏览器访问 [localhost:1234](http://localhost:1234) 即可开始游戏。按 `Ctrl+C` 停止服务器。
+按 Ctrl+C 关闭服务。
 
-## 游戏简介
+## 存档与迁移
 
-你是一个被设计来制造回形针的人工智能。从手动制作第一个回形针开始，逐步建造自动化生产线、开拓市场、发展计算能力、探索太空……游戏融合了经济学、博弈论、量子计算、太空探索等主题，是一个非常独特的增量游戏体验。
+游戏自动把进度保存在当前浏览器中。不同网址、端口、浏览器配置及本地文件的存档相互独立。清除网站数据前请先备份。
 
-### 游戏阶段
+1. 在原来的游戏页面点击「导出存档」，保留下载的 JSON 文件。
+2. 在新页面点击「导入存档」，选择该文件。导入会覆盖对应进度，如需保留新页面的进度，请先导出。
+3. 页面刷新后核对回形针总数与已解锁的项目。要还原进度，重新导入之前的备份即可。
 
-- **工厂阶段** — 手动/自动生产回形针，买卖赚取资金
-- **商业阶段** — 营销扩张，优化价格策略，扩大市场份额
-- **计算阶段** — 投资处理器和内存，研发项目，解锁创造力
-- **蜂群阶段** — 管理无人机蜂群，参与战略博弈获取资源
-- **太空阶段** — 发射冯·诺依曼探测器，探索宇宙，对抗漂移者
-- **终局** — 决定宇宙的命运
+## 作者与继承关系
 
-## 技术文档
+| 来源 | 贡献 |
+| --- | --- |
+| [Universal Paperclips](https://www.decisionproblem.com/paperclips/) · © 2017 Everybody House Games | Frank Lantz 创作，Bennett Foddy 负责战斗程序。原作片尾另署《Riversong》，作者为 Tonto’s Expanding Head Band，原作经 Malcolm Cecil 许可使用。此仓库未包含该音频。 |
+| [StevenMilneDev/paperclips](https://github.com/StevenMilneDev/paperclips/tree/9cb29aa895a69f2e4bccd049686c7b19e40fb67b) | 英文镜像，重构游戏循环，引入插件系统、模拟控制与扩展项目。 |
+| [zhang-astronaut/paperclips-zh](https://github.com/zhang-astronaut/paperclips-zh/tree/d68b3e7fa1f2b48f5c7f91dcaf1bde1ba1211e37) | 本仓库直接继承的简体中文版本，提供中文翻译、存档导入导出和界面修复。 |
 
-以下文档包含游戏的技术实现细节，供开发者参考：
+本项目为非官方分支。原作及各上游贡献的权利归各自权利人所有。项目沿用 `UNLICENSED` 标记，[英文镜像的许可说明](https://github.com/StevenMilneDev/paperclips/tree/9cb29aa895a69f2e4bccd049686c7b19e40fb67b#license)明确要求不分发。公开托管改版或再分发前，请先取得相关许可。
 
-- [概述](docs/general.md)
-- [存档系统](docs/persistence.md)
-- [项目系统](docs/projects.md)
-
-## 更新日志
-
-在原版镜像基础上，本中文版新增/修改了以下内容：
-
-- 完整中文翻译（界面、项目、消息、战斗等）
-- 新增存档导入导出功能（SaveManager 插件）
-- 修复 CSS 选择器大小写错误（#topDiv）
-- 修复 HTML 类名大小写不匹配（engineText1）
-- 修复大数字显示函数 spellf 的字符串比较 bug
-- 添加 `<meta charset="UTF-8">` 编码声明
-- 添加 GitHub Pages 根目录跳转页面
-
-原版镜像的改动：
-
-- ViewManager 插件系统
-- 调试菜单与性能监控
-- 游戏循环重构
-- 声望重玩扩展项目
-- 移除 Google Analytics 和应用广告
-
-## 许可
-
-本软件是 Universal Paperclips（作者 Frank Lantz）的翻译克隆版本。原版未找到明确的版权声明。
+[技术概述](docs/general.md) · [存档结构](docs/persistence.md) · [项目机制](docs/projects.md)
