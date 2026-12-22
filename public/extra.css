@@ -355,6 +355,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .settled .chosen .lanes::after { background:var(--ink); }
 .settled .chosen { background:#f0eddd; }
 .settled #tourneyDisplay { color:var(--ink); font-weight:600; font-size:13px; }
+.settled #tourneyDisplay[data-full-number] { text-decoration:underline dotted #94989b; text-underline-offset:4px; }
 @media (forced-colors:active) {
   .table2 td::after,.lanes i::before,.lanes::after { background:CanvasText; forced-color-adjust:none; }
   .standings .chosen { outline:2px solid Highlight; outline-offset:-2px; }

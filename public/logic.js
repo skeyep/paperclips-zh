@@ -181,6 +181,7 @@ function save( slotNumber = 0 ) {
 
         resultsTimer: resultsTimer,
         resultsFlag: resultsFlag,
+        lastTournament: lastTournament,
 
         honor: honor,
         maxTrust: maxTrust,
@@ -705,7 +706,7 @@ function load( slotNumber = 0 ) {
     }
   }
 
-  restoreTournament(loadGame.pendingTournament);
+  restoreTournament(loadGame);
   refresh();
   if (slotNumber === 0 && resetFlag != 2){
     reset();
@@ -2460,6 +2461,7 @@ var rCounter = 0;
 var tourneyInProg = 0;
 let gridChoice = 0;
 let plannedCells = '';
+let lastTournament = null;
 let tournamentTimer;
 var winnerPtr = 0;
 var placeScore = 0;
@@ -2760,6 +2762,7 @@ function saveTournament() {
 function prepareTournament() {
     clearTimeout(tournamentTimer);
     results = [];
+    lastTournament = null;
     resultsFlag = 0;
     rCounter = 0;
     high = 0;
@@ -2775,11 +2778,31 @@ function prepareTournament() {
     drawTournament('reset');
 }
 
-function restoreTournament(pending) {
+function restoreTournament(game) {
     const played = rCounter;
     const count = Math.sqrt(rounds);
+    const pending = game.pendingTournament;
+    const prior = game.lastTournament;
     prepareTournament();
-    if (!tourneyInProg) return;
+    if (!tourneyInProg) {
+        // A settled game is a display snapshot, never another award.
+        resultsFlag = game.resultsFlag === 1 ? 1 : 0;
+        if (!resultsFlag || !Array.isArray(prior?.scores) ||
+            prior.scores.length > strats.length || !prior.scores.every(Number.isFinite) ||
+            !Number.isInteger(prior.selected) || prior.selected < 0 || prior.selected >= prior.scores.length ||
+            ![prior.earned, prior.multiplier, prior.boost, prior.bonus].every(Number.isFinite)) return;
+        lastTournament = prior;
+        const entrants = strats.slice(0, prior.scores.length);
+        entrants.forEach((s, i) => { s.currentScore = prior.scores[i]; });
+        rounds = currentRound = entrants.length * entrants.length;
+        rCounter = handsPerMatch;
+        pickWinner(entrants);
+        tournamentStuffElement.hidden = false;
+        renderGrid(Number.isInteger(prior.choice) && choiceANames[prior.choice] ? prior.choice : 0);
+        drawTournament('start', entrants);
+        drawTournament('finish', prior.earned, false);
+        return;
+    }
 
     // Legacy saves kept only the four payouts. Rebuild the playable grid
     // without buying another tournament or incrementing the level.
@@ -2865,7 +2888,7 @@ function runTourney(resumeAt = 0, count = strats.length) {
                 entrants[row].currentScore += x;
                 entrants[col].currentScore += y;
             }
-            drawTournament('score', hand, rCounter);
+            drawTournament('score', hand, rCounter, resumeAt === 0 || rCounter > resumeAt);
             if (rCounter >= resumeAt) {
                 tournamentTimer = setTimeout(nextHand, interval);
                 return;
@@ -3014,7 +3037,13 @@ function declareWinner(){
             }
 
     resultsFlag = 1;
-    drawTournament('finish', yomi - priorYomi);
+    const earned = yomi - priorYomi;
+    lastTournament = {
+        choice: gridChoice, selected: pick, scores: strats.slice(0, results.length).map(s => s.currentScore),
+        multiplier: beatBoost, boost: yomiBoost, earned,
+        bonus: earned - strats[pick].currentScore * yomiBoost * beatBoost
+    };
+    drawTournament('finish', earned);
 
     }
 
