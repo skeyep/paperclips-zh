@@ -1,7 +1,7 @@
 {
   "name": "@smilne/paperclips",
   "version": "1.0.0",
-  "description": "A mirror of the clicker game Universal Paperclips",
+  "description": "宇宙回形针中文版（Universal Paperclips），支持电脑和手机浏览器的非官方中文分支",
   "main": "public/index.html",
   "scripts": {
     "start": "http-server ./public -p 1234",
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@bitbucket.org/IAmTehCreator/paperclips.git"
+    "url": "git+https://github.com/skeyep/paperclips-zh.git"
   },
   "publishConfig": {
     "registry": "https://nexus.smilne.co.uk/repository/npm-private/"
@@ -22,7 +22,7 @@
   ],
   "author": "Steven <stevenimilne@outlook.com> (http://smilne.co.uk/)",
   "license": "UNLICENSED",
-  "homepage": "https://bitbucket.org/IAmTehCreator/paperclips#readme",
+  "homepage": "https://skeyep.github.io/paperclips-zh/",
   "devDependencies": {
     "http-server": "^0.11.1"
   },

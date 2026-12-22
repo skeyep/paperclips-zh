@@ -2,8 +2,7 @@
 // a per-player identifier, a save, or a page URL in the counter request.
 (() => {
   'use strict';
-  if (location.origin !== 'https://skeyep.github.io' ||
-      !/^\/paperclips-zh\/public\/(?:index\.html)?$/.test(location.pathname)) return;
+  if (location.origin !== 'https://skeyep.github.io' || location.pathname !== '/paperclips-zh/') return;
 
   const key = 'skeyep_paperclips_zh_players_v1';
   const marker = 'paperclips.zh.counted';

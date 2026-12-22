@@ -143,9 +143,19 @@
       section.toggleAttribute('data-folded', closed);
     }
     title.appendChild(toggle);
-    const key = 'paperclips:fold:' + location.pathname + ':' + section.id;
+    const foldKey = path => 'paperclips:fold:' + path + ':' + section.id;
+    const key = foldKey(location.pathname);
     let closed = false;
-    try { closed = sessionStorage.getItem(key) === 'true'; } catch {}
+    try {
+      let state = sessionStorage.getItem(key);
+      if (state === null && location.pathname === '/paperclips-zh/') {
+        // A tab opened from the former public/ entry can keep its panel layout.
+        state = sessionStorage.getItem(foldKey('/paperclips-zh/public/index.html'))
+             ?? sessionStorage.getItem(foldKey('/paperclips-zh/public/'));
+        if (state !== null) sessionStorage.setItem(key, state);
+      }
+      closed = state === 'true';
+    } catch {}
     fold(closed);
     toggle.addEventListener('click', () => {
       fold(!body.hidden);
