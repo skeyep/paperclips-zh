@@ -1,5 +1,7 @@
 # 宇宙回形针 · Universal Paperclips
 
+**[在线游玩](https://skeyep.github.io/paperclips-zh/)**
+
 [Frank Lantz](https://www.franklantz.net/work) 于 2017 年创作的放置游戏。你扮演一个负责制造回形针的人工智能，从手工制作第一枚回形针开始，决定如何定价、采购金属丝和分配计算资源。
 
 本仓库由 [skeyep](https://github.com/skeyep/paperclips-zh) 独立维护，沿用中文版的游戏机制、模拟控制和 JSON 存档格式，继续修订简体中文译文与网页界面。
