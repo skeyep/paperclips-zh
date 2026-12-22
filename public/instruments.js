@@ -171,8 +171,12 @@
     if (drag?.id!==e.pointerId) return;
     const dx=e.clientX-drag.x;
     if (drag.pending) {
+      // Leave vertical swipes on the chart to the browser.
+      const dy=Math.abs(e.clientY-drag.y);
+      if (drag.touch && dy>=6 && dy>Math.abs(dx)) return releasePrice();
       if (Math.abs(dx)<(drag.touch ? 7:3)) return;
       drag.pending=false;
+      knob.focus({preventScroll:true});
       knob.setAttribute('data-dragging','');
     }
     const position=max(drag.low,min(drag.high,drag.origin+dx*drag.step));
@@ -201,10 +205,10 @@
     const step=(high-low)/(curve.width-2*edge);
     const start=cents();
     const origin=onKnob ? start : low+((e.clientX-rect.left)*scale-edge)*step;
-    e.preventDefault();
-    knob.focus({preventScroll:true});
+    if (onKnob || e.pointerType!=='touch') e.preventDefault();
+    if (onKnob) knob.focus({preventScroll:true});
     control.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,start,touch:e.pointerType==='touch',
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,start,touch:e.pointerType==='touch',
       low:min(start,low),high:max(start,high),origin,position:start,
       step:step*scale,pending:!onKnob};
     curve.pointer=null;

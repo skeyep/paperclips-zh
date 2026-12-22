@@ -272,7 +272,6 @@ function Battle(){
     
   var canvas;
   var context;
-  var interval;
   var sign;
     
   battleRestart();    
@@ -285,7 +284,13 @@ function Battle(){
 		canvas.width = battleWIDTH;
 		canvas.height = battleHEIGHT;
         
-		var interval = setInterval(Update, 16);
+        // combat.js is parsed before the counters and saved fleet are available.
+        const start = () => setInterval(Update, 16);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', start, {once: true});
+        } else {
+            start();
+        }
         
 		battleRestart();
 	}
