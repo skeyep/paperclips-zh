@@ -363,19 +363,33 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   [data-folded] > h2 .summary { font-size:13px; }
 }
 @media (max-width: 505px) {
-  .brand .wordmark { display:none; }
-  #topDiv { gap:16px; }
-}
-@media (max-width: 385px) {
-  .sources { gap:10px; }
+  #topDiv { gap:12px; }
+  .brand { gap:6px; }
+  .brand .wordmark { font-size:11px; transform:scaleX(1.06); margin-right:4px; }
+  .sources { gap:11px; }
   .source::after { display:none; }
   #saveManagerDiv button { padding-inline:7px; }
 }
-@media (max-width: 335px) {
-  .mark { width:26px; transform:scale(.68) skew(-24deg); margin-inline:-2px; }
-  #topDiv { gap:10px; }
+@media (max-width: 408px) {
+  #topDiv { gap:9px; }
+  .sources { gap:9px; }
+  .brand .wordmark { font-size:10.5px; }
   #saveManagerDiv { gap:4px; }
   #saveManagerDiv button { padding-inline:5px; }
+}
+@media (max-width: 367px) {
+  #topDiv { gap:8px; }
+  .mark { width:26px; transform:scale(.72) skew(-24deg); margin-inline:0; }
+  .brand { gap:4px; }
+  .brand .wordmark { font-size:10px; }
+  #saveManagerDiv button {
+    display:block; white-space:normal; width:44px; min-height:42px;
+    padding:4px 7px; line-height:1.25;
+  }
+}
+@media (max-width: 335px) {
+  .brand .wordmark { font-size:9px; }
+  .sources { gap:7px; }
   #probeDesignDiv[data-folded] > h2 { font-size:15px; gap:4px; }
 }
 @media (prefers-reduced-motion:reduce) {
