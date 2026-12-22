@@ -157,6 +157,10 @@ td:first-child, th:first-child { text-align: left; }
 :root { --signal: #e5d891; }
 .meter.compact { flex-direction:column; align-items:flex-start; justify-content:center; }
 .meter.compact #clipCountCrunched { white-space:nowrap; }
+.output-unit { font-size:.52em; font-weight:600; letter-spacing:.01em; }
+@media (max-width:710px) {
+  .output-unit { font-size:max(13px,.52em); }
+}
 #clipTail { color:var(--muted); font:600 clamp(14px,5cqi,23px)/1.15 var(--mono); letter-spacing:.03em; }
 #btnMakePaperclip::before { content:""; position: absolute; inset:0; pointer-events:none; background: linear-gradient(110deg,transparent 32%,#fff3,transparent 67%); transform: translateX(-110%); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {

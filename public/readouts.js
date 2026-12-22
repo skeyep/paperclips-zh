@@ -103,7 +103,11 @@
     if (!el.children.length && el.textContent) setReadout(el,el.textContent);
   }
 
-  let key = '';
+  // Keep the unit on the baseline. A long Chinese unit must not displace
+  // the value or leak into the product view.
+  const unit = document.createElement('span');
+  unit.className = 'output-unit';
+  let key = '', lastLabel = '';
   function sizeMeter() {
     const raw = clipsText.textContent;
     const short = countShort.textContent;
@@ -112,13 +116,21 @@
     const showTail = final && dismantle >= 3;
     if (showTail) setReadout(tail, '…' + raw.slice(-3));
     if (tail.hidden === showTail) tail.hidden = !showTail;
+    if (compact && short !== lastLabel) {
+      const split = short.indexOf(' ');
+      if (split > 0) {
+        unit.textContent = short.slice(split);
+        countShort.replaceChildren(short.slice(0,split), unit);
+      }
+      lastLabel = short;
+    } else if (!compact) lastLabel = '';
     const length = compact ? short.length : raw.length;
     const limit = small.matches ? 5 : 8;
     const next = [compact,length,limit].join(':');
     if (next !== key) {
       key = next;
       meter.classList.toggle('compact', compact);
-      const budget = compact ? limit*.80 : limit;
+      const budget = compact ? limit*.96 : limit;
       meter.style.setProperty('--digits', Math.min(1,budget/Math.max(1,length))+'em');
     }
     expose(meter, compact ? raw : raw !== short ? short : '');
