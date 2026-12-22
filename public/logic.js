@@ -72,11 +72,10 @@ function refresh() {
   setReadout(prestigeUcounterElement, prestigeU+1);
   setReadout(prestigeScounterElement, prestigeS+1);
   setReadout(newTourneyCostElement, formatWithCommas(tourneyCost));
-  tourneyInProg = 0;
   setReadout(maxTrustDisplayElement, formatWithCommas(maxTrust));
   victoryDivElement.style.visibility               = "hidden";
   setReadout(probeTrustCostDisplayElement, formatWithCommas(probeTrustCost));
-  if (!results.length) {
+  if (!tourneyInProg && !results.length) {
     tournamentStuffElement.hidden = true;
     tournamentResultsTableElement.style.display = "none";
   }
@@ -350,6 +349,7 @@ function save( slotNumber = 0 ) {
         currentRound: currentRound,
         rCounter: rCounter,
         tourneyInProg: tourneyInProg,
+        pendingTournament: tourneyInProg ? {choice: gridChoice, cells: plannedCells} : null,
         winnerPtr: winnerPtr,
         high: high,
         pick: pick,
@@ -705,6 +705,7 @@ function load( slotNumber = 0 ) {
     }
   }
 
+  restoreTournament(loadGame.pendingTournament);
   refresh();
   if (slotNumber === 0 && resetFlag != 2){
     reset();
@@ -2457,6 +2458,9 @@ var rounds = 0;
 var currentRound = 0;
 var rCounter = 0;
 var tourneyInProg = 0;
+let gridChoice = 0;
+let plannedCells = '';
+let tournamentTimer;
 var winnerPtr = 0;
 var placeScore = 0;
 var showScore = 0;
@@ -2615,6 +2619,10 @@ var hStrat = strats[0];
 var vStrat = strats[0];
 
 btnRunTournamentElement.disabled = true;
+stratPickerElement.addEventListener('change', () => {
+    synchroniseStratPicker();
+    if (tourneyInProg && !rCounter) saveTournament();
+});
 
 function findBiggestPayoff(){
     if (aa>=ab && aa>=ba && aa>=bb){
@@ -2668,17 +2676,17 @@ function whatBeatsLast(myPos){
     }
 
 
-function pickStrats(roundNum) {
+function pickStrats(roundNum, count) {
     let h, v;
-    if (roundNum < strats.length) {
+    if (roundNum < count) {
         h = 0;
         v = roundNum;
     } else {
         stratCounter++;
-        if (stratCounter >= strats.length) {
-            stratCounter = stratCounter-strats.length;
+        if (stratCounter >= count) {
+            stratCounter = stratCounter-count;
             }
-        h = Math.floor(roundNum/strats.length);
+        h = Math.floor(roundNum/count);
         v = stratCounter;
     }
 
@@ -2692,18 +2700,16 @@ function pickStrats(roundNum) {
 }
 
 function generateGrid(){
-    payoffGrid.valueAA = Math.ceil(Math.random()*10);
-    payoffGrid.valueAB = Math.ceil(Math.random()*10);
-    payoffGrid.valueBA = Math.ceil(Math.random()*10);
-    payoffGrid.valueBB = Math.ceil(Math.random()*10);
+    aa = Math.ceil(Math.random()*10);
+    ab = Math.ceil(Math.random()*10);
+    ba = Math.ceil(Math.random()*10);
+    bb = Math.ceil(Math.random()*10);
+    renderGrid(Math.floor(Math.random()*choiceANames.length));
+}
 
-    aa = payoffGrid.valueAA;
-    ab = payoffGrid.valueAB;
-    ba = payoffGrid.valueBA;
-    bb = payoffGrid.valueBB;
-
-    var x = Math.floor(Math.random()*choiceANames.length);
-
+function renderGrid(x) {
+    gridChoice = x;
+    Object.assign(payoffGrid, {valueAA: aa, valueAB: ab, valueBA: ba, valueBB: bb});
     setReadout(vLabelaElement, choiceANames[x]);
     setReadout(vLabelbElement, choiceBNames[x]);
     setReadout(hLabelaElement, choiceANames[x]);
@@ -2730,29 +2736,78 @@ function toggleAutoTourney(){
 }
 
 
-function newTourney(){
+// Rendering is optional. A failed animation must never strand a paid match.
+function drawTournament(method, ...args) {
+    try {
+        tournamentBoard[method](...args);
+    } catch (error) {
+        if (method === 'start' || method === 'reset') console.warn('锦标赛显示异常', error);
+        tournamentResultsTableElement.style.display = method === 'reset' ? 'none' : '';
+        document.getElementById('tourneyDisplay').textContent =
+            method === 'score' ? '第 ' + args[1] + ' / ' + handsPerMatch + ' 手' :
+            method === 'finish' ? '预判值 +' + formatWithCommas(args[0]) : '';
+    }
+}
 
+function saveTournament() {
+    try {
+        save();
+    } catch (error) {
+        console.warn('锦标赛存档失败', error);
+    }
+}
+
+function prepareTournament() {
+    clearTimeout(tournamentTimer);
+    results = [];
     resultsFlag = 0;
     rCounter = 0;
-
-    tournamentStuffElement.hidden = false;
     high = 0;
-    tourneyInProg = 1;
     currentRound = 0;
     rounds = strats.length * strats.length;
-    tournamentBoard.reset();
-    for (i=0; i<strats.length; i++){
-        strats[i].currentScore = 0;
-    }
     stratCounter = 0;
-    standardOps = standardOps - tourneyCost;
+    plannedCells = '';
+    for (const strategy of strats) strategy.currentScore = 0;
+    tournamentStuffElement.hidden = !tourneyInProg;
+    stratPickerElement.disabled = false;
+    btnNewTournamentElement.disabled = !!tourneyInProg || operations < tourneyCost;
+    synchroniseStratPicker();
+    drawTournament('reset');
+}
+
+function restoreTournament(pending) {
+    const played = rCounter;
+    const count = Math.sqrt(rounds);
+    prepareTournament();
+    if (!tourneyInProg) return;
+
+    // Legacy saves kept only the four payouts. Rebuild the playable grid
+    // without buying another tournament or incrementing the level.
+    const choice = pending?.choice;
+    if ([aa, ab, ba, bb].every(n => Number.isInteger(n) && n >= 0 && n <= 10)) {
+        renderGrid(Number.isInteger(choice) && choiceANames[choice] ? choice : 0);
+    } else {
+        generateGrid();
+    }
+
+    if (Number.isInteger(count) && count > pick && count <= strats.length &&
+        typeof pending?.cells === 'string' && pending.cells.length === count * count * handsPerMatch &&
+        /^[0-3]+$/.test(pending.cells)) {
+        plannedCells = pending.cells;
+        const resumeAt = Number.isInteger(played) ? Math.max(0, Math.min(played, handsPerMatch)) : 0;
+        runTourney(resumeAt, count);
+    }
+}
+
+function newTourney() {
+    if (tourneyInProg || operations < tourneyCost) return;
+    tourneyInProg = 1;
+    prepareTournament();
+    standardOps -= tourneyCost;
     document.dispatchEvent(new CustomEvent('paperclips:tournament', {detail:-tourneyCost}));
     tourneyLvl++;
     generateGrid();
-
-    btnRunTournamentElement.disabled = stratPickerElement.value == 10;
-
-
+    saveTournament();
 }
 
 // Preserve the existing order of moves, including the previous-opponent
@@ -2762,55 +2817,73 @@ const handsPerMatch = 10;
 function planTourney() {
     const hands = Array.from({length: handsPerMatch}, () => []);
     const points = [payoffGrid.valueAA, payoffGrid.valueAB, payoffGrid.valueBA, payoffGrid.valueBB];
+    const saved = plannedCells;
+    let offset = 0;
     for (let game = 0; game < rounds; game++) {
-        const [row, col] = pickStrats(game);
+        const [row, col] = pickStrats(game, Math.sqrt(rounds));
         for (const hand of hands) {
             hMovePrev = hMove;
             vMovePrev = vMove;
-            hMove = hStrat.pickMove();
-            vMove = vStrat.pickMove();
+            if (saved) {
+                const move = Number(saved[offset++]);
+                hMove = (move >> 1) + 1;
+                vMove = (move & 1) + 1;
+            } else {
+                hMove = hStrat.pickMove();
+                vMove = vStrat.pickMove();
+            }
             const cell = (hMove - 1) * 2 + vMove - 1;
             const opposite = (vMove - 1) * 2 + hMove - 1;
+            if (!saved) plannedCells += cell;
             hand.push({row, col, cell, x: points[cell], y: points[opposite]});
         }
     }
     return hands;
 }
 
-function runTourney(){
+function runTourney(resumeAt = 0, count = strats.length) {
     if (!tourneyInProg || rCounter > 0) return;
     pick = Number(stratPickerElement.value);
-    if (pick >= strats.length) return;
-    btnRunTournamentElement.disabled = true;
-    const entrants = strats.slice();
+    if (!strats[pick] || pick >= count) return;
+    const entrants = strats.slice(0, count);
+    rounds = count * count;
     const schedule = planTourney();
     const interval = Math.min(300, 100 * rounds);
-    tournamentBoard.start(entrants);
+    btnRunTournamentElement.disabled = true;
+    stratPickerElement.disabled = true;
+    drawTournament('start', entrants);
     nextHand();
+    saveTournament();
 
     function nextHand() {
         if (!tourneyInProg) return;
-        if (rCounter < handsPerMatch) {
+        // On reload, rebuild already-scored hands in the same frame.
+        while (rCounter < handsPerMatch) {
             const hand = schedule[rCounter++];
             for (const {row, col, x, y} of hand) {
                 // A self-match awards both sides to the same strategy.
                 entrants[row].currentScore += x;
                 entrants[col].currentScore += y;
             }
-            tournamentBoard.score(hand, rCounter);
-            setTimeout(nextHand, interval);
-            return;
+            drawTournament('score', hand, rCounter);
+            if (rCounter >= resumeAt) {
+                tournamentTimer = setTimeout(nextHand, interval);
+                return;
+            }
         }
         currentRound = rounds;
         tourneyInProg = 0;
-        pickWinner();
+        plannedCells = '';
+        stratPickerElement.disabled = false;
+        pickWinner(entrants);
         calculatePlaceScore();
         calculateShowScore();
         declareWinner();
+        saveTournament();
     }
 }
 
-function pickWinner(){
+function pickWinner(entrants){
 
     results = [];
 
@@ -2820,11 +2893,11 @@ function pickWinner(){
 
     // 1. Make a temp copy of the strats array
 
-    for(i=0; i<strats.length; i++){
-        temp[i] = strats[i];
+    for(i=0; i<entrants.length; i++){
+        temp[i] = entrants[i];
     }
 
-    for(n=0; n<strats.length; n++){
+    for(n=0; n<entrants.length; n++){
 
         tempHigh = 0;
         tempWinnerPtr = 0;
@@ -2847,10 +2920,10 @@ function pickWinner(){
     }
 
 
-    for(i=0; i<strats.length; i++){
-        if(strats[i].currentScore > high){
+    for(i=0; i<entrants.length; i++){
+        if(entrants[i].currentScore > high){
             winnerPtr = i;
-            high = strats[i].currentScore;
+            high = entrants[i].currentScore;
         }
     }
 }
@@ -2941,7 +3014,7 @@ function declareWinner(){
             }
 
     resultsFlag = 1;
-    tournamentBoard.finish(yomi - priorYomi);
+    drawTournament('finish', yomi - priorYomi);
 
     }
 
@@ -2959,10 +3032,10 @@ function calculateStratsBeat(){
 }
 
 function synchroniseStratPicker(){
-  pick = Number(stratPickerElement.value);
-  if (tourneyInProg && currentRound === 0 && rCounter === 0) {
-    btnRunTournamentElement.disabled = pick >= strats.length;
-  }
+  if (tourneyInProg && rCounter > 0) return;
+  pick = stratPickerElement.value === '' ? 10 : Number(stratPickerElement.value);
+  const disabled = !tourneyInProg || !strats[pick];
+  if (btnRunTournamentElement.disabled !== disabled) btnRunTournamentElement.disabled = disabled;
 }
 
 

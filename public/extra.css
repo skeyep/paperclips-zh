@@ -293,7 +293,8 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 #tourneyButton .trade { min-height: 46px; margin-top: 2px; padding-top: 10px; }
 #tournamentManagement .row { margin-top: 6px; }
 #btnRunTournament { min-width:27%; }
-#btnRunTournament:enabled:not(:hover) { background:var(--ink); color:white; }
+#strategyEngine:has(#tournamentStuff:not([hidden])) #stratPicker:enabled:has(option[value="10"]:checked) { border-color: var(--ink); box-shadow: inset 3px 0 var(--ink); }
+#btnNewTournament:enabled:not(:hover), #btnRunTournament:enabled:not(:hover) { background:var(--ink); color:white; }
 .match {
   display:flex; align-items:baseline; justify-content:space-between; gap:8px;
   font-size:14px; padding:15px 0 8px;
