@@ -43,23 +43,33 @@
     await request('hit');
   }
 
+  const input = new AbortController();
   async function play(event) {
-    if (busy || !event.isTrusted || !(window.clips > 0) ||
-        !event.target.closest('main button[onclick], main .projectButton')) return;
+    if (busy || !event.isTrusted || !(window.clips > 0)) return;
+    const button = event.target.closest('main button[onclick], main .projectButton');
+    // Repeated clicks are synthetic. A completed hold has one trusted release.
+    if (!button || (event.type !== 'click' && !button.hasAttribute('data-repeating'))) return;
+    if (event.type === 'pointerup' && (!event.isPrimary || event.button !== 0)) return;
+    if (event.type === 'keyup' && event.key !== ' ' && event.key !== 'Enter') return;
     busy = true;
     try {
       if (navigator.locks) await navigator.locks.request(marker, register);
       else await register();
-      if (localStorage.getItem(marker)) document.removeEventListener('click', play);
+      if (localStorage.getItem(marker)) input.abort();
     } catch {
       // No persistent storage means no reliable way to count this browser once.
-      document.removeEventListener('click', play);
+      input.abort();
     } finally {
       busy = false;
     }
   }
 
-  if (!navigator.webdriver) document.addEventListener('click', play);
+  if (!navigator.webdriver) {
+    document.addEventListener('click', play, {signal:input.signal});
+    for (const name of ['pointerup','keyup']) {
+      document.addEventListener(name, play, {capture:true,signal:input.signal});
+    }
+  }
   window.addEventListener('storage', e => {
     if (e.key === marker && e.newValue) setTimeout(() => request('get'), 1500);
   });

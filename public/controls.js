@@ -39,9 +39,10 @@
     hold.y = e.clientY;
     if (!(e.buttons & 1) || !inside(hold)) cancel();
   }, true);
+  // Leave data-repeating in place through capture for trusted release listeners.
   window.addEventListener('pointerup', e => {
     if (hold?.id === e.pointerId) stop(!inside(hold));
-  }, true);
+  });
   for (const name of ['pointercancel','lostpointercapture']) {
     window.addEventListener(name, e => {
       if (hold?.id === e.pointerId) cancel();
