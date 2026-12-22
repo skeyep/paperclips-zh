@@ -828,8 +828,12 @@ function autoClipper() {
 
 function demandCurve() {
   marketing = (Math.pow(1.1,(marketingLvl-1)));
-  demand = (((.8/margin) * marketing * marketingEffectiveness)*demandBoost);
-  demand = demand + ((demand/10)*prestigeU);
+  demand = demandAtPrice(margin);
+}
+
+function demandAtPrice(price) {
+  const base = (.8/price) * marketing * marketingEffectiveness * demandBoost;
+  return base + (base/10)*prestigeU;
 }
 
 function dimQuantumChips() {

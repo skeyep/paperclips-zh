@@ -76,7 +76,9 @@
     return {low,high:max(low+2,Math.ceil(ref*2.38))};
   }
   let shownPrice=margin, lastPrice, lastFactor, drag=null, overKnob=false;
-  let {low,high}=priceRange(margin);
+  const edge=9, cents=()=>Math.round(margin*100);
+  let range=priceRange(margin);
+  let {low,high}=range;
   const knob=document.createElement('span');
   knob.className='price-knob';
   knob.tabIndex=0;
@@ -85,8 +87,9 @@
   knob.setAttribute('aria-valuemin','0.01');
   const curve=instrument('price-curve',get('demand').closest('.row'),(view,dt)=>{
     const {ctx:c,width:w,height:h,pointer}=view;
-    const factor=8*marketing*marketingEffectiveness*demandBoost*(1+prestigeU/10);
-    const range=priceRange(margin);
+    if (!drag && (cents()>=range.high || (range.low>1 && cents()<=range.low))) {
+      range=priceRange(margin);
+    }
     const ease=reduced.matches ? 1 : 1-Math.exp(-dt*16);
     const approach=(a,b)=>Math.abs(a-b)<.0001 ? b : a+(b-a)*ease;
     shownPrice=drag ? margin : approach(shownPrice,margin);
@@ -94,7 +97,7 @@
       low=approach(low,range.low);
       high=approach(high,range.high);
     }
-    const left=9, right=w-9, top=9, bottom=h-10;
+    const left=edge, right=w-edge, top=9, bottom=h-10;
     const minimum=low/100, maximum=high/100;
     const px=price=>left+(right-left)*clamp((price-minimum)/(maximum-minimum));
     const py=price=>bottom-(bottom-top)*minimum/max(minimum,price);
@@ -135,12 +138,12 @@
       if (!contact) {
         line(c,u,top,u,bottom,'#63676a');disc(c,u,v,3.8,paper,dark);
       }
-      const percent=contact ? demand*10 : factor/price;
+      const percent=(contact ? demand : demandAtPrice(price))*10;
       const value='$'+price.toFixed(2)+'  /  '+formatWithCommas(percent,0)+'%';
       c.font='600 12px Consolas,monospace';c.textBaseline='middle';
-      const gap=contact ? 19:9;
+      const gap=drag?.touch ? 28 : contact ? 19 : 9;
       const width=min(c.measureText(value).width+16,max(u,w-u)-gap-2);
-      const tx= u+gap+width>w-2 ? u-width-gap:u+gap;
+      const tx=u>w/2 ? u-width-gap : u+gap;
       const ty=max(0,min(v-(drag ? 30:12),bottom-23));
       c.fillStyle=dark;c.fillRect(tx,ty,width,23);
       c.fillStyle=paper;c.fillText(value,tx+8,ty+12,width-16);
@@ -151,7 +154,6 @@
   control.className='price-control';
   curve.el.after(control);
   control.append(curve.el,knob);
-  const cents=()=>Math.round(margin*100);
   function announceChange(start) {
     if (cents()!==start) {
       document.dispatchEvent(new CustomEvent('paperclips:price',{detail:(cents()-start)/100}));
@@ -170,18 +172,21 @@
     if (!drag) return;
     const {id,start}=drag;
     drag=null;
+    shownPrice=margin;
     knob.removeAttribute('data-dragging');
     if (knob.hasPointerCapture(id)) knob.releasePointerCapture(id);
     announceChange(start);
     wake(curve);
   }
   knob.addEventListener('pointerdown',e=>{
-    if (drag || !e.isPrimary || e.button!==0 || curve.width<=18) return;
+    if (drag || !e.isPrimary || e.button!==0 || curve.width<=2*edge) return;
     e.preventDefault();
     knob.focus({preventScroll:true});
     knob.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,start:cents(),low:min(cents(),Math.round(low)),
-      high:max(cents(),Math.round(high)),step:(high-low)/(curve.width-18)};
+    const start=cents();
+    drag={id:e.pointerId,x:e.clientX,start,touch:e.pointerType==='touch',
+      low:min(start,Math.round(low)),high:max(start,Math.round(high)),
+      step:(high-low)/(curve.width-2*edge)};
     knob.setAttribute('data-dragging','');
     wake(curve);
   });

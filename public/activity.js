@@ -53,6 +53,7 @@
     if (!delta || !Number.isFinite(delta) || document.hidden) return;
     const now=performance.now();
     const key=id+(delta>0?'+':'-');
+    if (id==='margin') remove(id+(delta>0?'-':'+'));
     let tag=tags.get(key);
     const burst=tag && now-tag.time<570;
     if (!burst) {

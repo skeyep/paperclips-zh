@@ -40,7 +40,8 @@
   }
   document.addEventListener('click', e=>{
     const button=e.target.closest('button');
-    if (!button || button.disabled) return;
+    // The progress strip and merged delta give continuous feedback during a hold.
+    if (!button || button.disabled || button.hasAttribute('data-repeating')) return;
     for(const id of feedback.get(button.id)||[]) {
       if(id!=='clips') flash(get(id));
     }
