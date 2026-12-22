@@ -173,10 +173,18 @@ td:first-child, th:first-child { text-align: left; }
 }
 
 /* The price tape belongs to the selected holding. Unobserved intervals stay empty. */
-.tape { grid-column: 1 / -1; min-width: 0; margin: 0; }
-.tape figcaption { display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: 14px; }
-.tape small { margin-left: auto; }
-.tape canvas { display: block; height: 82px; width: 100%; }
+.returns, .tape { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.returns { border-top: 1px solid var(--line); padding-top: 13px; }
+.returns figcaption, .tape figcaption {
+  display: flex; align-items: baseline; gap: 9px;
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.returns span { font: 700 18px/1.3 var(--mono); letter-spacing: -.04em; }
+.tape figcaption { font: 13px var(--mono); }
+.returns small, .tape small { margin-left: auto; white-space: nowrap; }
+.returns canvas, .tape canvas { display: block; width: 100%; cursor: crosshair; touch-action: pan-y; }
+.returns canvas { height: 105px; }
+.tape canvas { height: 62px; }
 .table1 tbody tr:not([tabindex="-1"]) { cursor: crosshair; }
 .table1 tbody tr.selected { background: #e9ebec; box-shadow: inset 3px 0 #18191b; }
 .table1 tbody tr:focus-visible { outline-offset: -2px; }

@@ -1,70 +1,164 @@
-// Read-only, per-position OHLC tape. No network feed or extra save data.
+// Derived only from the game's ledger, cash and held securities. The view keeps
+// a small, in-memory price history. It never places an order or saves a quote.
 (() => {
   'use strict';
   const panel = document.getElementById('investmentEngine');
-  const rows = Array.from(panel.querySelectorAll('tbody tr'));
-  const chart = document.createElement('figure');
-  chart.className = 'tape';
-  chart.hidden = true;
-  chart.innerHTML = '<figcaption><b></b><span></span><small>5 s</small></figcaption><canvas role="img"></canvas>';
-  panel.querySelector('.stocks').before(chart);
-  const canvas = chart.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-  const code = chart.querySelector('b');
-  const quote = chart.querySelector('span');
+  const rows = [...panel.querySelectorAll('tbody tr')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tapes = new Map();
-  const capacity = 28;
-  let selected = null;
-  let dirty = false;
-  let visible = false;
-  let width = 0;
-  const height = 82;
-  const money = n => '$' + formatWithCommas(n);
+  const history = [];
+  let selected = null, visible = false, invested = false;
+  let lastTotal, lastTick, oldSelection;
+  const money = n => (n < 0 ? '−' : '') + '$' +
+    (Math.abs(n) >= 1e7 ? spellf(Math.abs(n)) : formatWithCommas(Math.abs(n)));
+  const signed = n => (n > 0 ? '+' : '') + money(n);
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi,n));
 
-  function paint() {
-    const tape = tapes.get(selected);
-    if (!visible || !width || !tape || document.hidden) return;
-    const bars = tape.bars;
-    const price = bars.at(-1).close;
-    const top = Math.max(...bars.map(b=>b.high));
-    const floor = Math.min(...bars.map(b=>b.low));
-    code.textContent = tape.symbol;
-    quote.textContent = money(price);
-    canvas.setAttribute('aria-label',tape.symbol+'，每根 K 线 5 秒，最高 '+money(top)+'，最低 '+money(floor)+'，当前 '+money(price));
-    ctx.clearRect(0,0,width,height);
-    const end = width-60;
-    const dx = end/capacity;
-    const y = n => floor===top ? height/2 : 9+(top-n)*(height-18)/(top-floor);
-    ctx.font = '11px Consolas,monospace';
-    ctx.fillStyle='#525659';
-    ctx.textAlign='right';
-    ctx.textBaseline='middle';
-    ctx.fillText(money(top),width-2,y(top),54);
-    if(top!==floor) ctx.fillText(money(floor),width-2,y(floor),54);
-    ctx.strokeStyle='#c7cacc';
-    ctx.setLineDash([2,4]);
-    ctx.beginPath();
-    for(const value of [floor,top,price]) {
-      ctx.moveTo(0,Math.round(y(value))+.5);
-      ctx.lineTo(end,Math.round(y(value))+.5);
+  function figure(name, label, height) {
+    const el = document.createElement('figure');
+    el.className = name;
+    el.hidden = true;
+    el.innerHTML = '<figcaption><b></b><span></span><small></small></figcaption><canvas role="img"></canvas>';
+    panel.querySelector('.stocks').before(el);
+    const canvas = el.querySelector('canvas');
+    const chart = {
+      el, canvas, ctx:canvas.getContext('2d'), width:0, height,
+      caption:el.querySelector('b'), value:el.querySelector('span'),
+      axis:el.querySelector('small'), cursor:null
+    };
+    chart.caption.textContent = label;
+    if (!chart.ctx) return chart;
+    new ResizeObserver(([entry]) => {
+      const width = chart.width = Math.round(entry.contentRect.width);
+      if (!width) return;
+      const ratio = Math.min(2,devicePixelRatio);
+      canvas.width = Math.round(width*ratio);
+      canvas.height = Math.round(height*ratio);
+      chart.ctx.setTransform(ratio,0,0,ratio,0,0);
+      paint();
+    }).observe(canvas);
+    function inspect(e) {
+      chart.cursor = e.clientX-canvas.getBoundingClientRect().left;
+      paint();
     }
-    ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle='#161719';
-    for (let i=0; i<bars.length; ++i) {
-      const b=bars[i], cx=Math.floor(end-(bars.length-i-.5)*dx)+.5;
-      const body=Math.max(2,Math.floor(dx*.67));
-      const a=y(b.open), z=y(b.close);
-      ctx.beginPath();ctx.moveTo(cx,y(b.high));ctx.lineTo(cx,y(b.low));ctx.stroke();
-      const x=cx-Math.floor(body/2), y0=Math.round(Math.min(a,z))+.5;
-      const h=Math.max(1,Math.round(Math.abs(z-a)));
-      ctx.fillStyle=b.close>b.open?'#fafafa':'#17181a';
-      ctx.fillRect(x,y0,body,h);
-      ctx.strokeRect(x,y0,body,h);
+    function reset() {
+      if (chart.cursor === null) return;
+      chart.cursor = null;
+      paint();
     }
-    dirty=false;
+    canvas.addEventListener('pointermove',inspect,{passive:true});
+    canvas.addEventListener('pointerdown',inspect,{passive:true});
+    canvas.addEventListener('pointerleave',reset);
+    canvas.addEventListener('pointercancel',reset);
+    return chart;
   }
 
+  const returns = figure('returns','累计投资收益',105);
+  const candle = figure('tape','',62);
+  const drawable = c => c.ctx && !c.el.hidden && c.width > 65;
+  const line = (ctx,x1,y1,x2,y2) => {
+    ctx.beginPath();
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  };
+  function scale(c, lo, hi, zero) {
+    const {ctx,width,height} = c;
+    ctx.clearRect(0,0,width,height);
+    ctx.font = '11px Consolas,monospace';
+    ctx.fillStyle = '#53575a';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const high = money(hi), low = money(lo);
+    const gutter = clamp(Math.max(ctx.measureText(high).width,ctx.measureText(low).width)+10,44,width*.36);
+    const end = Math.floor(width-gutter);
+    const y = n => hi === lo ? height/2 : 10+(hi-n)*(height-20)/(hi-lo);
+    ctx.strokeStyle = '#c9cbcd';
+    ctx.setLineDash([2,4]);
+    for (const v of new Set([lo,hi])) {
+      const py = Math.round(y(v))+.5;
+      ctx.fillText(money(v),width-2,py,gutter-6);
+      line(ctx,0,py,end,py);
+    }
+    if (zero && lo < 0 && hi > 0) {
+      const py = Math.round(y(0))+.5;
+      ctx.strokeStyle = '#81868a';
+      line(ctx,0,py,end,py);
+      if (py > 21 && py < height-21) ctx.fillText('$0',width-2,py);
+    }
+    ctx.setLineDash([]);
+    return {end,y};
+  }
+
+  function drawReturns() {
+    if (!drawable(returns) || !history.length) return;
+    const {ctx,height,cursor} = returns;
+    const values = history.map(p=>p.value);
+    const latest = history.at(-1);
+    const {end,y} = scale(returns,Math.min(0,...values),Math.max(0,...values),true);
+    const span = Math.max(3,latest.time-history[0].time);
+    const x = p => end-5-(latest.time-p.time)*(end-8)/span;
+    const at = cursor === null ? latest : history.reduce((a,b) =>
+      Math.abs(x(a)-cursor) < Math.abs(x(b)-cursor) ? a : b);
+    ctx.beginPath();
+    for (const p of history) ctx.lineTo(x(p),y(p.value));
+    ctx.strokeStyle='#17191a';
+    ctx.lineJoin='round'; ctx.lineWidth=1.85;
+    ctx.stroke();
+    ctx.lineTo(x(latest),y(0));ctx.lineTo(x(history[0]),y(0));ctx.closePath();
+    ctx.fillStyle='#636a7318';ctx.fill();ctx.lineWidth=1;
+    if (cursor !== null) {
+      ctx.strokeStyle='#8b8d90';line(ctx,x(at),4,x(at),height-4);
+    }
+    ctx.fillStyle='#17191a';
+    ctx.beginPath();ctx.arc(x(at),y(at.value),3.8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e5d891';
+    ctx.beginPath();ctx.arc(x(at),y(at.value),1.85,0,Math.PI*2);ctx.fill();
+    setReadout(returns.value,signed(at.value));
+    const seconds = latest.time-(cursor === null ? history[0].time : at.time);
+    setReadout(returns.axis, (cursor !== null && seconds ? '−' : '')+seconds+' s');
+    returns.canvas.setAttribute('aria-label','累计投资收益 '+signed(latest.value)+'，最低 '+
+      signed(Math.min(...values))+'，最高 '+signed(Math.max(...values)));
+  }
+
+  function drawPrice() {
+    const tape = tapes.get(selected);
+    if (!drawable(candle) || !tape) return;
+    const {ctx,cursor,height} = candle;
+    const bars = tape.bars;
+    const top = Math.max(...bars.map(b=>b.high));
+    const floor = Math.min(...bars.map(b=>b.low));
+    const {end,y} = scale(candle,floor,top,false);
+    const dx = end / Math.max(8,bars.length);
+    const index = cursor === null ? bars.length-1 :
+      clamp(Math.floor((cursor-end)/dx)+bars.length,0,bars.length-1);
+    const bar = bars[index];
+    setReadout(candle.caption,tape.symbol);
+    setReadout(candle.value,money(bar.close));
+    setReadout(candle.axis,'5 s');
+    candle.canvas.setAttribute('aria-label',tape.symbol+'，每根 K 线 5 秒，最高 '+money(top)+
+      '，最低 '+money(floor)+'，当前 '+money(bars.at(-1).close));
+    for (let i=0; i<bars.length; ++i) {
+      const b=bars[i], x=Math.floor(end-(bars.length-i-.5)*dx)+.5;
+      if (cursor!==null && i===index) {
+        ctx.fillStyle='#e5d89155';ctx.fillRect(x-dx/2,0,dx,height);
+      }
+      const half=clamp(Math.floor(dx*.3),1,8);
+      const a=y(b.open), z=y(b.close);
+      ctx.strokeStyle='#35383b';
+      line(ctx,x,y(b.high),x,y(b.low));
+      const y0=Math.round(Math.min(a,z))+.5;
+      const h=Math.round(Math.abs(z-a));
+      if (!h) { line(ctx,x-half,y0,x+half,y0);continue; }
+      ctx.fillStyle=b.close>b.open?'#fafafa':'#35383b';
+      ctx.fillRect(x-half,y0,2*half,h);
+      ctx.strokeRect(x-half,y0,2*half,h);
+    }
+  }
+
+  function paint() {
+    if (!visible || document.hidden) return;
+    drawReturns();
+    drawPrice();
+  }
   function markSelection() {
     rows.forEach((row,i)=>{
       const s=stocks[i];
@@ -73,35 +167,43 @@
       if (s) row.setAttribute('aria-label',s.symbol+'，价格 '+money(s.price)+'，盈亏 '+s.profit);
       else row.removeAttribute('aria-label');
     });
+    oldSelection=selected;
   }
   function select(i) {
     const stock=stocks[i];
     if (!stock || stock.id===selected) return;
-    selected=stock.id; markSelection(); paint();
+    selected=stock.id;
+    markSelection();
+    paint();
   }
   rows.forEach((row,i)=>{
     row.addEventListener('pointerenter',e=>{ if (e.pointerType==='mouse') select(i); });
-    row.addEventListener('focus',()=>select(i));
+    row.addEventListener('focusin',()=>select(i));
     row.addEventListener('click',()=>select(i));
   });
   function trade(el, side) {
-    if (!visible || reduced.matches) return;
+    if (!visible || reduced.matches || !el || document.hidden) return;
     el.animate([
       {backgroundColor:'#e5d891',transform:'translateX('+side*4+'px)'},
       {backgroundColor:'transparent',transform:'none'}
     ],{duration:650,easing:'ease-out'});
   }
+
   function sample() {
     if (!investmentEngineFlag) return;
-    const slot=Math.floor(performance.now()/5000);
+    const time=Math.floor(performance.now()/1000);
+    const slot=Math.floor(time/5);
+    let changed=false;
+    let total=ledger+bankroll;
     for (const id of tapes.keys()) {
       if (!stocks.some(s=>s.id===id)) {
         tapes.delete(id);
         trade(document.getElementById('investmentBankroll'),-1);
-        dirty=true;
+        changed=true;
       }
     }
     stocks.forEach((s,i)=>{
+      total+=s.total;
       let tape=tapes.get(s.id);
       if (!tape) {
         tape={symbol:s.symbol,bars:[]};
@@ -112,29 +214,33 @@
       if (!b || b.slot!==slot) {
         b={slot,open:s.price,high:s.price,low:s.price,close:s.price};
         tape.bars.push(b);
-        if(tape.bars.length>capacity) tape.bars.shift();
-        dirty=true;
+        if(tape.bars.length>28) tape.bars.shift();
+        changed=true;
       } else if (b.close!==s.price) {
         b.high=Math.max(b.high,s.price);b.low=Math.min(b.low,s.price);b.close=s.price;
-        dirty=true;
+        changed=true;
       }
     });
     if (!tapes.has(selected)) selected=stocks[0]?.id ?? null;
-    if(chart.hidden!==!stocks.length) chart.hidden=!stocks.length;
-    if (dirty) { markSelection(); paint(); }
+    if (changed || oldSelection!==selected) markSelection();
+    if (candle.el.hidden !== !stocks.length) candle.el.hidden=!stocks.length;
+    // Identical to ledger + portTotal, computed here from the same tick. Cash
+    // transfers cancel out, and realised gains survive selling the last share.
+    invested ||= Boolean(bankroll || ledger || stocks.length);
+    if (invested && (time!==lastTick || total!==lastTotal)) {
+      if (time===lastTick) history.pop();
+      history.push({time,value:total});
+      while (history[0].time < time-120) history.shift();
+      lastTick=time; lastTotal=total;
+      if (returns.el.hidden) returns.el.hidden=false;
+      changed=true;
+    }
+    if (changed) paint();
   }
-  new ResizeObserver(([entry])=>{
-    width=Math.round(entry.contentRect.width);
-    if(!width) return;
-    const ratio=Math.min(2,devicePixelRatio);
-    canvas.width=width*ratio;canvas.height=height*ratio;
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    paint();
-  }).observe(canvas);
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
-    if(visible)paint();
+    if (visible) paint();
   }).observe(panel);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint();});
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) paint(); });
   Paperclips.game.onSlow(sample);
 })();
