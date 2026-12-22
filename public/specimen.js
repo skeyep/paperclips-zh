@@ -125,14 +125,33 @@
     return item;
   }
   const bright = makeMiniature(true);
-  const distant = makeMiniature(false);
-  // Golden-angle spacing makes the first few clips distinct. Later production
-  // fills successively smaller orbits, independently of the game's RNG.
-  const fleet = Array.from({length:860},(_,i)=>({
-    phase:i*2.39996323+.07, radius:random(), depth:random(), spin:random()*TAU,
+  function defocus(source, amount) {
+    const blur = sheet(154,78);
+    const c = blur.getContext('2d');
+    c.filter = 'blur('+amount+'px)';
+    c.drawImage(source,13,13);
+    return blur;
+  }
+  const foreground = defocus(bright,2.3);
+  const background = defocus(makeMiniature(false),3.8);
+
+  // Two loose diagonals frame the specimen. The third coordinate selects
+  // back focus, the intermediate focal plane or the soft foreground.
+  const stations = [
+    [.144,.32,1],[.84,.69,1],[.087,.66,2],[.934,.38,2],
+    [.211,.14,0],[.737,.864,0],[.274,.385,1],[.779,.558,1],
+    [.062,.22,0],[.927,.811,0],[.182,.79,1],[.882,.209,1],
+    [.247,.244,0],[.817,.81,0],[.065,.49,0],[.945,.58,0],
+    [.313,.158,0],[.688,.76,0],[.214,.53,0],[.862,.478,0],
+    [.119,.125,0],[.86,.914,0],[.152,.536,0],[.889,.627,0],
+    [.36,.236,0],[.637,.872,0],[.108,.858,0],[.949,.133,0],
+    [.057,.373,0],[.945,.68,0],[.263,.692,0],[.762,.305,0]
+  ];
+  const fleet = stations.map(([u,v,plane],i)=>({
+    u,v,plane,phase:i*2.39996323+.07, depth:random(), spin:random()*TAU,
     speed:(.75+random()*.5)*(i%3===1 ? -1:1), offset:random()-.5
   }));
-  const points = Array.from({length:245},()=>({
+  const points = Array.from({length:136},()=>({
     id:Math.floor(random()*(wire.length-1)), seed:random(), speed:random(),
     radius:random()**2, direction:random()*TAU
   }));
@@ -208,7 +227,7 @@
     const time=still?0:elapsed;
     const amount=Math.log10(count+1);
     const fullness=clamp(amount/5);
-    const scale=baseScale*(1-fullness*(compact ? .19:.09));
+    const scale=baseScale*(1-fullness*(compact ? .10:.035));
     if (count!==lastCount && dt && count>lastCount && lastCount>=0 && !still) {
       pulse=max(pulse, Math.min(.15, .045*Math.log2(1+count-lastCount)));
     }
@@ -228,8 +247,8 @@
     ctx.clearRect(0,0,w,h);
     ctx.save();
     ctx.translate(cx,cy);
-    const budget=compact ? 184 : fleet.length;
-    const density=compact ? 16*amount**1.34 : 17*amount**1.75 + amount*9;
+    const budget=compact ? 10 : fleet.length;
+    const density=compact ? 1+2*amount : 2+Math.min(amount,5)*3.2+Math.max(0,amount-5)*1.6;
     const total=min(budget,max(0,count-1),Math.ceil(density));
     if(total!==previousTotal) {
       if (previousTotal>=0 && total>previousTotal && !still) {
@@ -239,38 +258,41 @@
       }
       previousTotal=total;
     }
-    // A tilted orbital plane and depth-dependent parallax. Fade at every edge
-    // before the silhouette can intersect the canvas boundary.
-    ctx.imageSmoothingQuality='low';
+    // Preserve clear space around the metal, including when the pointer
+    // crosses the image. Most distant clips sit behind the focal plane.
+    ctx.imageSmoothingQuality='medium';
     for(let i=total-1;i>=0;i--) {
-      const item=fleet[i];
+      const item=fleet[i], plane=item.plane;
       const age=still?2:time-item.born;
       if (age<0) continue;
-      const flight=clamp(1-age/.84)**3;
-      const t=item.phase+time*.086*item.speed;
-      const a=cos(t), b=sin(t);
-      const z=.5+.5*sin(2*t+item.spin+time*.17);
-      const depth=.76*item.depth+.24*z;
-      const rx=i<10 ? .354+.036*item.radius : .265+.205*item.radius;
-      const ry=i<10 ? .31+.032*item.radius : .225+.196*item.radius;
-      const size=(compact ? .6:1)*(i<12 ? 41+depth*31 : i<64 ? 19+depth*33 : i<195 ? 10+depth*22 : 7+depth*14)*(1+flight*.78);
-      const x=a*rx*w+item.offset*14-cursor*(depth-.4)*62 + pulse*12*a;
-      const y=(b*ry-a*(compact ? .195:.115)+item.offset*.17)*h
-        + 5*sin(time*.65+item.spin)-28*pitch*(depth-.4)+pulse*8*b;
-      if (!still) physics(item,x+cx,y+cy,dt,compact?60:121,.72+depth*.78);
-      const u=x+(still?0:item.x)+flight*(scale*.55-x);
-      const v=y+(still?0:item.y)-flight*(scale*.28+y)-sin(PI*flight)*h*.19;
-      const angle=-.36-.6*b+item.offset*1.45+sin(time*.35+item.spin)*.44+(still?0:item.spinOffset)+flight*item.speed*2.9;
+      const flight=clamp(1-age/.96)**3;
+      const t=time*item.speed;
+      const depth=plane===2 ? 1 : plane ? .48 : .13;
+      const z=.5+.5*sin(item.spin+t*.35);
+      const size=(compact ? .52:1)*(plane===2 ? 99 : plane ? 44+item.depth*22 : 36+item.depth*30);
+      const side=item.u<.5?-1:1;
+      const x=(item.u-.5)*w+cos(item.phase+t*.31)*w*.022
+        -cursor*(depth-.36)*w*.064+side*pulse*9;
+      const y=(item.v-.48)*h+sin(item.spin+t*.32)*h*.04
+        -pitch*(depth-.36)*h*.1+side*pulse*6;
+      if (!still) physics(item,x+cx,y+cy,dt,compact?56:115,.57+depth*.55);
+      const u=x+(still?0:item.x)+flight*(scale*.27-x);
+      const v=y+(still?0:item.y)-flight*(scale*.32+y)-sin(PI*flight)*h*.17;
+      const angle=-.5+item.offset*1.05+sin(t*.31+item.spin)*.27+
+        (still?0:item.spinOffset)+flight*item.speed*1.65;
       const theta=cos(angle), phi=sin(angle);
-      const edge=min(w/2-abs(u)-size*(.21+.27*abs(theta)), h/2-abs(v-.02*h)-size*(.21+.27*abs(phi)));
-      const fade=clamp(edge/18);
+      const edge=min(w/2-abs(u)-size*(.16+.28*abs(theta)), h/2-abs(v-.02*h)-size*(.14+.27*abs(phi)));
+      const fade=clamp(edge/(compact?9:22));
       if(!fade) continue;
-      const back=clamp((Math.hypot(u/(2.7*scale),(v+u*(compact ? .61:.34))/(.91*scale))-.77)*3,.08,1);
-      const alpha=(i<12 ? .60+depth*.37:.23+depth*.62)*fade*max(back,flight)*(1-flight**6);
-      const thick=.42+.56*z;
+      const slope=compact ? .61 : .34;
+      const boundary=Math.hypot(u/(2.85*scale),(v+u*slope)/(1.20*scale));
+      const clear=clamp((boundary-.91)*3.6);
+      const thick=.65+.33*z;
+      const opacity=plane===2 ? .31 : plane ? .34+.26*item.depth : .097+item.depth*.112;
       ctx.setTransform(ratio*theta,ratio*phi,-ratio*phi*thick,ratio*theta*thick,ratio*(cx+u),ratio*(cy+v));
-      ctx.globalAlpha=alpha;
-      ctx.drawImage(size>27 ? bright : distant,-size*.5,-size*.203,size,size*.406);
+      ctx.globalAlpha=opacity*fade*max(clear,flight)*(1-flight**6);
+      if (plane===1) ctx.drawImage(bright,-size*.5,-size*.203,size,size*.406);
+      else ctx.drawImage(plane===2 ? foreground : background,-size*.602,-size*.305,size*1.204,size*.61);
     }
     ctx.setTransform(ratio,0,0,ratio,cx*ratio,cy*ratio);
     ctx.globalAlpha=1;
@@ -286,7 +308,7 @@
     ctx.rotate(tilt);
     const path=model.path;
     // A sparse exploded profile, gathered back into the wire after a press.
-    const n=min(points.length, (compact?36:60)+Math.floor(amount*9));
+    const n=min(points.length, (compact?20:42)+Math.floor(amount*5));
     for(let i=0;i<n;i++) {
       const p=points[i];
       const [x,y,z]=path[p.id];
@@ -353,6 +375,6 @@
   new ResizeObserver(layout).observe(host);
   // Keep the still illustration in step with orders of magnitude.
   Paperclips.game.onSlow(() => {
-    if (reduced.matches && Math.floor(Math.log2(lastCount+1))!==Math.floor(Math.log2(clips+1))) wake();
+    if (reduced.matches && lastCount !== Math.ceil(clips) && (lastCount < 32 || Math.floor(Math.log2(lastCount+1))!==Math.floor(Math.log2(clips+1)))) wake();
   });
 })();
