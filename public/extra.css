@@ -104,7 +104,6 @@ td:first-child, th:first-child { text-align: left; }
   .mark { width: 27px; transform: scale(.8) skew(-24deg); margin-inline: 2px; }
   .brand { gap: 9px; }
   .wordmark { font-size: 13px; margin-right: 6px; }
-  h1 { display: none; }
   #saveManagerDiv { gap: 5px; }
   #saveManagerDiv button { padding: 7px 10px; font-size: 12px; min-height: 38px; }
   #saveManagerDiv button::before { display: none; }
@@ -393,7 +392,19 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   .sources { gap:10px; }
   #topDiv:has(#prestigeDiv:not([style*="display: none"])) h1 { display:none; }
 }
+@media (710px < width <= 780px) {
+  #topDiv, .brand { gap:10px; }
+  .wordmark { font-size:16px; margin-right:9px; }
+  #saveManagerDiv { gap:6px; }
+  #saveManagerDiv button { padding-inline:10px; white-space:nowrap; }
+  #saveManagerDiv button::before { display:none; }
+}
 @media (max-width: 710px) {
+  /* Keep the Chinese page heading available to screen readers beside the compact logo. */
+  #topDiv h1 {
+    position:absolute; width:1px; height:1px; padding:0; border:0;
+    white-space:nowrap; overflow:hidden; clip-path:inset(50%);
+  }
   .sources { margin-left:0; gap:13px; }
   .source { min-height:38px; font-size:12px; gap:2px; white-space:nowrap; }
   #saveManagerDiv { margin-left:auto; }
