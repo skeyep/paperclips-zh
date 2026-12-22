@@ -451,10 +451,10 @@ button[data-repeat], .price-knob {
   from { background-size:12% 3px; }
   to { background-size:100% 3px; }
 }
-.price-control { position:relative; margin-bottom:13px; }
+.price-control { position:relative; margin-bottom:13px; user-select:none; -webkit-user-select:none; }
 .price-curve { height:66px; cursor:crosshair; touch-action:pan-y; }
 .price-knob {
-  position:absolute; left:-22px; top:-22px; width:44px; height:44px;
+  position:absolute; margin:-22px 0 0 -22px; width:44px; height:44px;
   display:grid; place-items:center; touch-action:none; cursor:grab;
   outline:none;
 }
@@ -471,7 +471,7 @@ button[data-repeat], .price-knob {
 @media (hover:hover) {
   .price-knob:hover::before { transform:scale(1.15); box-shadow:0 0 0 5px #1516171a; }
 }
-.price-knob[data-dragging] { cursor:grabbing; }
+.price-knob[data-dragging], .price-control:has([data-dragging]) { cursor:grabbing; }
 .price-knob[data-dragging]::before {
   transform:scale(1.2); box-shadow:0 0 0 4px #e5d89169,0 0 0 5px #15161744;
 }

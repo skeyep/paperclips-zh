@@ -26,8 +26,8 @@
       if (ctx && !view.active) view.draw(view,0);
       wake(view);
     }).observe(el);
-    new IntersectionObserver(([entry])=>{
-      view.active=entry.isIntersecting;
+    new IntersectionObserver(entries=>{
+      view.active=entries[entries.length-1].isIntersecting;
       if (view.active) wake(view);
     }).observe(el);
     el.addEventListener('pointermove',e=>{
@@ -42,16 +42,19 @@
     view.dirty=true;
     if (view.ctx && view.active && !frame && !document.hidden) frame=requestAnimationFrame(render);
   }
+  function paint(view,dt=0) {
+    if (!view.ctx || !view.width) return;
+    view.dirty=false;
+    view.ctx.clearRect(0,0,view.width,view.height);
+    if (view.draw(view,dt) && !reduced.matches) wake(view);
+  }
   function render(t) {
     frame=0;
     if (document.hidden) return;
     const dt=min(.06,(t-previous)/1000);
     previous=t;
     for (const view of instruments) {
-      if (!view.ctx || !view.active || !view.width || !view.dirty) continue;
-      view.dirty=false;
-      view.ctx.clearRect(0,0,view.width,view.height);
-      if (view.draw(view,dt) && !reduced.matches) wake(view);
+      if (view.active && view.dirty) paint(view,dt);
     }
   }
   const refresh = () => instruments.forEach(wake);
@@ -73,7 +76,8 @@
   function priceRange(price) {
     const ref = max(1,25 * 2**Math.round(Math.log2(price/.25)));
     const low = max(1,Math.floor(ref*.38));
-    return {low,high:max(low+2,Math.ceil(ref*2.38))};
+    // Low-price saves still need enough cent steps for a short drag.
+    return {low,high:max(low+24,Math.ceil(ref*2.38))};
   }
   let shownPrice=margin, lastPrice, lastFactor, drag=null, overKnob=false;
   const edge=9, cents=()=>Math.round(margin*100);
@@ -92,7 +96,8 @@
     }
     const ease=reduced.matches ? 1 : 1-Math.exp(-dt*16);
     const approach=(a,b)=>Math.abs(a-b)<.0001 ? b : a+(b-a)*ease;
-    shownPrice=drag ? margin : approach(shownPrice,margin);
+    // The handle follows sub-cent motion. The price itself stays in whole cents.
+    shownPrice=drag ? drag.position/100 : approach(shownPrice,margin);
     if (!drag) {
       low=approach(low,range.low);
       high=approach(high,range.high);
@@ -102,7 +107,8 @@
     const px=price=>left+(right-left)*clamp((price-minimum)/(maximum-minimum));
     const py=price=>bottom-(bottom-top)*minimum/max(minimum,price);
     const x=px(shownPrice), y=py(shownPrice);
-    knob.style.transform='translate('+x+'px,'+y+'px)';
+    knob.style.left=x+'px';
+    knob.style.top=y+'px';
     const priceText=margin.toFixed(2);
     const valueText='$'+priceText+'，市场需求 '+formatWithCommas(demand*10,0)+'%';
     const limit=max(margin,(drag ? drag.high:range.high)/100).toFixed(2);
@@ -130,13 +136,13 @@
     fill.addColorStop(0,'#1a1d2125');fill.addColorStop(1,'#1a1d2102');
     c.fillStyle=fill;c.fill();
     line(c,x,y,x,bottom,dark);
-    const contact=drag || overKnob || knob.matches(':focus-visible');
+    const contact=(drag && !drag.pending) || overKnob || knob.matches(':focus-visible');
     if (contact || pointer!==null) {
       const price=contact ? margin :
         Math.round(low+(high-low)*clamp((w*pointer-left)/(right-left)))/100;
       const u=contact ? x : px(price), v=contact ? y : py(price);
       if (!contact) {
-        line(c,u,top,u,bottom,'#63676a');disc(c,u,v,3.8,paper,dark);
+        line(c,u,top,u,bottom,'#63676a');line(c,u-4,v,u+4,v,dark,1.5);
       }
       const percent=(contact ? demand : demandAtPrice(price))*10;
       const value='$'+price.toFixed(2)+'  /  '+formatWithCommas(percent,0)+'%';
@@ -159,45 +165,60 @@
       document.dispatchEvent(new CustomEvent('paperclips:price',{detail:(cents()-start)/100}));
     }
   }
+  // The stable chart owns capture. Update the actual handle in this input
+  // event, even when an observer or an animation frame has not fired yet.
   function movePrice(e) {
     if (drag?.id!==e.pointerId) return;
-    const offset=Math.round((e.clientX-drag.x)*drag.step);
-    const next=max(drag.low,min(drag.high,drag.start+offset));
-    if (next!==cents()) {
-      setUnitPrice(next);
-      wake(curve);
+    const dx=e.clientX-drag.x;
+    if (drag.pending) {
+      if (Math.abs(dx)<(drag.touch ? 7:3)) return;
+      drag.pending=false;
+      knob.setAttribute('data-dragging','');
     }
+    const position=max(drag.low,min(drag.high,drag.origin+dx*drag.step));
+    if (position===drag.position) return;
+    drag.position=position;
+    const next=Math.round(position);
+    if (next!==cents()) setUnitPrice(next);
+    paint(curve);
   }
   function releasePrice() {
     if (!drag) return;
     const {id,start}=drag;
     drag=null;
-    shownPrice=margin;
+    curve.pointer=null;
     knob.removeAttribute('data-dragging');
-    if (knob.hasPointerCapture(id)) knob.releasePointerCapture(id);
+    if (control.hasPointerCapture(id)) control.releasePointerCapture(id);
+    shownPrice=margin;
+    paint(curve);
     announceChange(start);
-    wake(curve);
   }
-  knob.addEventListener('pointerdown',e=>{
+  control.addEventListener('pointerdown',e=>{
     if (drag || !e.isPrimary || e.button!==0 || curve.width<=2*edge) return;
+    const onKnob=knob.contains(e.target);
+    const rect=curve.el.getBoundingClientRect();
+    const scale=curve.width/rect.width;
+    const step=(high-low)/(curve.width-2*edge);
+    const start=cents();
+    const origin=onKnob ? start : low+((e.clientX-rect.left)*scale-edge)*step;
     e.preventDefault();
     knob.focus({preventScroll:true});
-    knob.setPointerCapture(e.pointerId);
-    const start=cents();
+    control.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,start,touch:e.pointerType==='touch',
-      low:min(start,Math.round(low)),high:max(start,Math.round(high)),
-      step:(high-low)/(curve.width-2*edge)};
-    knob.setAttribute('data-dragging','');
-    wake(curve);
+      low:min(start,low),high:max(start,high),origin,position:start,
+      step:step*scale,pending:!onKnob};
+    curve.pointer=null;
+    if (onKnob) knob.setAttribute('data-dragging','');
+    paint(curve);
   });
-  knob.addEventListener('pointermove',movePrice);
-  knob.addEventListener('pointerup',e=>{
+  control.addEventListener('pointermove',movePrice);
+  control.addEventListener('pointerup',e=>{
     if (drag?.id!==e.pointerId) return;
     movePrice(e);
     releasePrice();
   });
   for (const name of ['pointercancel','lostpointercapture']) {
-    knob.addEventListener(name,e=>{if (drag?.id===e.pointerId) releasePrice();});
+    control.addEventListener(name,e=>{if (drag?.id===e.pointerId) releasePrice();});
   }
   window.addEventListener('blur',releasePrice);
   window.addEventListener('pagehide',releasePrice);
@@ -207,7 +228,7 @@
   knob.addEventListener('pointerleave',()=>{overKnob=false;wake(curve);});
   knob.addEventListener('focus',()=>wake(curve));
   knob.addEventListener('blur',()=>{releasePrice();wake(curve);});
-  knob.addEventListener('contextmenu',e=>e.preventDefault());
+  control.addEventListener('contextmenu',e=>{if (drag || e.target===knob) e.preventDefault();});
   knob.addEventListener('keydown',e=>{
     if (e.key==='Escape') return releasePrice();
     if (drag || e.altKey || e.metaKey || e.ctrlKey) return;
@@ -217,11 +238,15 @@
     if (next===undefined) return;
     e.preventDefault();
     setUnitPrice(next);
+    showCurrentPrice();
     announceChange(start);
-    wake(curve);
   });
-  get('btnLowerPrice').addEventListener('click',()=>wake(curve));
-  get('btnRaisePrice').addEventListener('click',()=>wake(curve));
+  function showCurrentPrice() {
+    shownPrice=margin;
+    paint(curve);
+  }
+  get('btnLowerPrice').addEventListener('click',showCurrentPrice);
+  get('btnRaisePrice').addEventListener('click',showCurrentPrice);
 
   // Form one continuous piece of wire. A single click advances one step.
   // At factory speeds the conveyor shows a bounded sample of the flow.
