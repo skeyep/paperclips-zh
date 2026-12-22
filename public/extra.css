@@ -491,3 +491,13 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   .workspace h2:hover::after { opacity: 1; }
   .row:has(.indicator):hover .indicator i { background:#575c60; }
 }
+
+#playerCount { white-space:nowrap; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+#playerCount b { font-weight:600; margin-left:.3em; letter-spacing:.02em; }
+@media (max-width:710px) {
+  #playerCount { margin-left:auto; text-align:right; }
+  #playerCount:not([hidden]) + span { display:none; }
+}
+@media (max-width:360px) {
+  #playerCount b { display:block; margin:3px 0 0; }
+}
