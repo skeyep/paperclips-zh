@@ -1800,7 +1800,15 @@ function setReadout(element, value) {
     const raw = String(value);
     if (element.textContent === raw && !element.hasAttribute('data-full-number')) return;
     const next = window.Paperclips?.fitNumber ? Paperclips.fitNumber(element, raw) : raw;
-    if (element.textContent !== next) element.textContent = next;
+    if (element.textContent === next) return;
+    if (element.id === 'clips' && next.length > 40 && next.includes(',')) {
+        // Allow precise endgame output to wrap at thousands separators without
+        // adding characters to the copied or spoken number.
+        element.replaceChildren(...next.split(/(?<=,)/).flatMap((group, i) =>
+            i ? [document.createElement('wbr'), group] : [group]));
+    } else {
+        element.textContent = next;
+    }
 }
 
 function buttonUpdate(){

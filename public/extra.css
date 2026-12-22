@@ -100,8 +100,8 @@ td:first-child, th:first-child { text-align: left; }
   #leftColumn > section:not(:has(~ section:not([style*="display: none"]))),
   #middleColumn > section:last-child, #rightColumn > .panel:last-child { margin-bottom: 0; }
   .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) #leftColumn { display:block; }
-  #topDiv { min-height: 61px; flex-wrap: wrap; gap: 6px; padding-block: 10px; }
-  #prestigeDiv { order: 3; flex-basis: 100%; }
+  #topDiv { min-height: 58px; gap: 12px; padding-block: 8px; }
+  #prestigeDiv { font-size: 11px; margin-bottom: 5px; }
   .mark { width: 27px; transform: scale(.8) skew(-24deg); margin-inline: 2px; }
   .brand { gap: 9px; }
   .wordmark { font-size: 13px; margin-right: 6px; }
@@ -349,47 +349,37 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   font: 700 clamp(18px,1.82vw,33px)/1.1 Arial, sans-serif; padding:3px 8px;
   clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);
 }
-@media (max-width: 710px) {
-  .source { font-size: 12px; margin-right: 5px; gap: 1px; }
-  [data-folded] > h2 .summary { font-size: 13px; }
-}
-@media (max-width: 413px) {
-  .brand .wordmark { font-size:12px; }
-  #saveManagerDiv button { padding-inline:7px; }
-  .source { margin-right: 2px; }
-}
-@media (max-width: 372px) {
-  .brand { gap: 5px; }
-  .brand .wordmark { font-size: 10px; }
-  #saveManagerDiv { gap: 4px; }
-  .source { margin: 0; }
-  .source::after { display:none; }
-  #saveManagerDiv button { padding-inline: 5px; }
-}
-@media (max-width: 335px) {
-  .mark { width:26px; transform: scale(.68) skew(-24deg); margin-inline: -2px; }
-  .brand .wordmark { font-size: 9px; }
-  #probeDesignDiv[data-folded] > h2 { font-size: 15px; gap: 4px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .delta { transition:none; }
-}
-
 .sources { display:flex; gap:16px; margin-left:auto; align-items:center; }
 #saveManagerDiv { margin-left:0; }
 @media (max-width: 920px) {
   .sources { gap:10px; }
   #topDiv:has(#prestigeDiv:not([style*="display: none"])) h1 { display:none; }
 }
-@media (max-width: 480px) {
-  #topDiv { display:grid; grid-template-columns:auto 1fr; gap: 3px 9px; padding-block:9px 7px; }
-  .brand { grid-area:1/1; }
-  #saveManagerDiv { grid-area:1/2; justify-self:end; }
-  #prestigeDiv { grid-area:2/1; font-size:11px; white-space: nowrap; }
-  .sources { grid-area:2/2; justify-self:end; gap:16px; }
-  .source { margin:0; min-height:27px; font-size:12px; }
-  .source::after { display: inline; }
-  .brand .wordmark { font-size:12px; }
+@media (max-width: 710px) {
+  .sources { margin-left:0; gap:13px; }
+  .source { min-height:38px; font-size:12px; gap:2px; white-space:nowrap; }
+  #saveManagerDiv { margin-left:auto; }
+  #saveManagerDiv button { white-space:nowrap; }
+  [data-folded] > h2 .summary { font-size:13px; }
+}
+@media (max-width: 505px) {
+  .brand .wordmark { display:none; }
+  #topDiv { gap:16px; }
+}
+@media (max-width: 385px) {
+  .sources { gap:10px; }
+  .source::after { display:none; }
+  #saveManagerDiv button { padding-inline:7px; }
+}
+@media (max-width: 335px) {
+  .mark { width:26px; transform:scale(.68) skew(-24deg); margin-inline:-2px; }
+  #topDiv { gap:10px; }
+  #saveManagerDiv { gap:4px; }
+  #saveManagerDiv button { padding-inline:5px; }
+  #probeDesignDiv[data-folded] > h2 { font-size:15px; gap:4px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .delta { transition:none; }
 }
 
 /* Mechanical and price readouts follow the actions in their own sections. */
@@ -420,8 +410,10 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .indicator.trait { right: 42%; height: 3px; }
 .probe.measured { margin-bottom:0; padding-block:5px; }
 .probe.measured .trait { bottom:5px; }
-.allocation { position:relative; }
-.allocation b { position:absolute; top:0;bottom:0; background:#c6b76a; opacity:0;transition:opacity .14s; }
+.allocation { position:relative; overflow:hidden; }
+.allocation b {
+  left:calc(var(--processors,50%) + var(--memory,50%)); width:var(--next-slot,0%);
+  position:absolute; top:0;bottom:0; background:#c6b76a; opacity:0;transition:opacity .14s; }
 .hardware:has(button:enabled:is(:hover,:focus-visible)) + .allocation b { opacity:1; }
 #swarmSliderDiv { position:relative; padding-bottom:6px; }
 #swarmSliderDiv::after {

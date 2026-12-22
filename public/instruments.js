@@ -274,19 +274,6 @@
       g.last=value;
     }
   });
-  const hardware=document.querySelector('.hardware');
-  const strip=document.querySelector('.allocation');
-  const slot=document.createElement('b');
-  strip.appendChild(slot);
-  function sizeSlot(){
-    const used=processors+memory;
-    const total=Math.max(used,humanFlag?trust:used+swarmGifts,1);
-    slot.style.left=(100*used/total)+'%';
-    slot.style.width=(100/total)+'%';
-  }
-  hardware.addEventListener('pointerover',sizeSlot);
-  hardware.addEventListener('focusin',sizeSlot);
-  hardware.addEventListener('click',sizeSlot);
   const slider=get('slider');
   function sliderState() {
     const think=Number(slider.value)/Number(slider.max);

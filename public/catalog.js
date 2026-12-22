@@ -5,6 +5,14 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const meter = document.querySelector('.meter');
+  // On narrow displays keep both links and saves on the same line.
+  const narrow = matchMedia('(max-width: 710px)');
+  function placePrestige() {
+    const target = document.querySelector(narrow.matches ? '.eyebrow' : '.sources');
+    target.before(get('prestigeDiv'));
+  }
+  narrow.addEventListener('change', placePrestige);
+  placePrestige();
   const slider = get('slider');
   function sliderPaint() {
     slider.style.setProperty('--position', 100 * Number(slider.value) / Number(slider.max) + '%');
@@ -165,6 +173,7 @@
     const total = Math.max(used, humanFlag ? trust : used + swarmGifts, 1);
     strip.style.setProperty('--processors', processors / total * 100 + '%');
     strip.style.setProperty('--memory', memory / total * 100 + '%');
+    strip.style.setProperty('--next-slot', (used < total ? 100 / total : 0) + '%');
     strip.style.setProperty('--slots', Math.min(36,total));
     strip.title = '处理器 '+ processors + ' ／ 内存 ' + memory + ' ／ 可分配 ' + (total-used);
   });
