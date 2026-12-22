@@ -5,15 +5,7 @@ Paperclips.game = new GameLoop();
 Paperclips.ViewManager = new ViewManager();
 Paperclips.PluginManager = new PluginManager();
 
-// If there is save data then load it
-if (hasExistingSave()) {
-  load();
-
-  if(hasPresige()) {
-    loadPrestige();
-    refresh();
-  }
-}
+progressStore.start();
 
 Paperclips.game.onSlow([
   adjustWirePrice,

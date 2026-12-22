@@ -796,6 +796,48 @@ function createBattle(){
     
     }
 
+// The battle canvas advances on its own clock. Retain the live fleet and
+// the original team sizes so a reload cannot erase a fight or pay twice.
+function snapshotBattle() {
+    if (!battles.length) return null;
+    return {
+        left: battleLEFTSHIPS, right: battleRIGHTSHIPS,
+        fleet: ships.map(s => [s.team, s.alive, s.framesDead, s.x, s.y, s.vx, s.vy])
+    };
+}
+
+function restoreBattle(snapshot) {
+    if (!battles.length) return;
+    document.getElementById('battleName').textContent = battleName;
+    document.getElementById('battleScale').textContent = numberCruncher(unitSize, 0);
+    const fleet = snapshot?.fleet;
+    if (Array.isArray(fleet) && fleet.length <= 400 &&
+        [snapshot.left, snapshot.right].every(n => Number.isInteger(n) && n > 0 && n <= 200) &&
+        fleet.length === snapshot.left + snapshot.right &&
+        fleet.every(a => Array.isArray(a) && a.length === 7 && (a[0] === 0 || a[0] === 1) &&
+            typeof a[1] === 'boolean' && a.slice(2).every(Number.isFinite)) &&
+        fleet.filter(a => a[0] === 0).length === snapshot.left) {
+        battleLEFTSHIPS = snapshot.left;
+        battleRIGHTSHIPS = snapshot.right;
+        ships = fleet.map(([team,alive,framesDead,x,y,vx,vy]) => ({
+            team, alive, framesDead, x, y, vx, vy, gx:0, gy:0,
+            color:team ? battleRIGHTCOLOR : battleLEFTCOLOR
+        }));
+        numShips = ships.length;
+        numLeftShips = ships.filter(s => s.alive && !s.team).length;
+        numRightShips = ships.filter(s => s.alive && s.team).length;
+    } else {
+        // Legacy saves only recorded aggregate probe counts.
+        const size = n => Math.min(200, Math.max(1, Math.ceil(n / 1000000) || 1));
+        battleLEFTSHIPS = size(battles[0].clipProbes);
+        battleRIGHTSHIPS = size(battles[0].drifterProbes);
+        Battle();
+    }
+    if (honorCount) {
+        document.getElementById('honorAmount').textContent = numLeftShips ? honorReward : battleLEFTSHIPS;
+    }
+}
+
 var app = new Battle();
 app.initialize();
     

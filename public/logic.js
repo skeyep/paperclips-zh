@@ -20,10 +20,6 @@ function defineProjects(projectsByName) {
   }
 }
 
-function hasExistingSave() {
-  return localStorage.getItem('saveGame') != null;
-}
-
 function hasPresige() {
   return localStorage.getItem('savePrestige') != null;
 }
@@ -33,6 +29,11 @@ function refresh() {
   setReadout(availableMatterDisplayElement, spellf(availableMatter));
   setReadout(honorDisplayElement, formatWithCommas(Math.round(honor)));
   setReadout(clipmakerLevel2Element, clipmakerLevel);
+  setReadout(wireBuyerStatusElement, wireBuyerStatus == 1 ? '开启' : '关闭');
+  setReadout(autoTourneyStatusElement, autoTourneyStatus == 1 ? '开启' : '关闭');
+  setReadout(avgSalesElement, formatWithCommas(Math.round(avgSales)));
+  setReadout(avgRevElement, formatWithCommas(avgRev, 2));
+  setReadout(probeTrustUsedDisplayElement, probeUsedTrust);
   setReadout(clipperCostElement, formatWithCommas(clipperCost, 2));
   setReadout(acquiredMatterDisplayElement, spellf(acquiredMatter));
   setReadout(nanoWireElement, spellf(wire));
@@ -73,7 +74,7 @@ function refresh() {
   setReadout(prestigeScounterElement, prestigeS+1);
   setReadout(newTourneyCostElement, formatWithCommas(tourneyCost));
   setReadout(maxTrustDisplayElement, formatWithCommas(maxTrust));
-  victoryDivElement.style.visibility               = "hidden";
+  if (!battles.length) victoryDivElement.style.visibility = "hidden";
   setReadout(probeTrustCostDisplayElement, formatWithCommas(probeTrustCost));
   if (!tourneyInProg && !results.length) {
     tournamentStuffElement.hidden = true;
@@ -90,23 +91,9 @@ function refresh() {
   setReadout(wireDroneCostDisplayElement, spellf(wireDroneCost));
 
   updateUpgrades();
-  updatePower();
   updatePowPrices();
 
-  // HOT FIXES
-
-  if(project46.flag == 1)
-  {
-      loadThrenody();
-  }
-
-  project218.uses = 1;
-  project219.uses = 1;
-
-  // DEBUG
-  if (battles.length>0){
-      battles.splice(0,1);
-  }
+  if (project46.flag == 1) loadThrenody();
 }
 
 
@@ -114,8 +101,8 @@ function refresh() {
 // their simulation plugin is disabled. Nothing is activated or re-indexed.
 const dormantProjects = { uses: [], flags: [], active: [] };
 
-function save( slotNumber = 0 ) {
-  var slot = slotNumber ? slotNumber.toString() : '';
+function collectProgress(slotNumber = 0) {
+  const slot = slotNumber ? String(slotNumber) : '';
 
   var projectsUses = [];
   var projectsFlags = [];
@@ -162,6 +149,9 @@ function save( slotNumber = 0 ) {
         tempOps: tempOps,
         standardOps: standardOps,
         opFade: opFade,
+        opFadeTimer: opFadeTimer,
+        quantumResult: qCompDisplayElement.textContent,
+        messages: Array.from(document.querySelectorAll('#consoleDiv [id^="readout"]'), el => el.textContent),
 
         entertainCost: entertainCost,
         boredomLevel: boredomLevel,
@@ -211,7 +201,8 @@ function save( slotNumber = 0 ) {
         swarmGifts: swarmGifts,
         nextGift: nextGift,
         giftPeriod: giftPeriod,
-        giftCountdown: giftCountdown,
+        giftCountdown: Number.isFinite(giftCountdown) ? giftCountdown : giftPeriod,
+        giftBits: giftBits,
         elapsedTime: elapsedTime,
 
         maxFactoryLevel: maxFactoryLevel,
@@ -225,6 +216,11 @@ function save( slotNumber = 0 ) {
         tothFlag: tothFlag,
 
         incomeTracker: incomeTracker.slice(0),
+        income: income,
+        incomeNow: incomeNow,
+        avgSales: avgSales,
+        marketView: Paperclips.marketSnapshot ? Paperclips.marketSnapshot() : Paperclips.marketView,
+        activeBattle: snapshotBattle(),
         qChips: qChips.slice(0),
         stocks: stocks.slice(0),
         battles: battles.slice(0),
@@ -367,6 +363,7 @@ function save( slotNumber = 0 ) {
         probesLostDrift: probesLostDrift,
         probesLostCombat: probesLostCombat,
         probeFac: probeFac,
+        probeHarv: probeHarv,
         probeWire: probeWire,
         probeCombat: probeCombat,
         attackSpeed: attackSpeed,
@@ -385,18 +382,24 @@ function save( slotNumber = 0 ) {
         outcomeTimer: outcomeTimer,
         drifterCombat: drifterCombat,
         probeTrust: probeTrust,
-        probeUsedTrust: probeUsedTrust,
+        probeUsedTrust: usedProbeTrust(),
         probeTrustCost: probeTrustCost,
         probeLaunchLevel: probeLaunchLevel,
         probeCost: probeCost
 
         }
 
-  localStorage.setItem(`saveGame${slot}`,JSON.stringify(saveGame));
-  localStorage.setItem(`saveProjectsUses${slot}`,JSON.stringify(projectsUses));
-  localStorage.setItem(`saveProjectsFlags${slot}`,JSON.stringify(projectsFlags));
-  localStorage.setItem(`saveProjectsActive${slot}`,JSON.stringify(projectsActive));
-  localStorage.setItem(`saveStratsActive${slot}`,JSON.stringify(stratsActive));
+  return {
+    ['saveGame' + slot]: JSON.stringify(saveGame),
+    ['saveProjectsUses' + slot]: JSON.stringify(projectsUses),
+    ['saveProjectsFlags' + slot]: JSON.stringify(projectsFlags),
+    ['saveProjectsActive' + slot]: JSON.stringify(projectsActive),
+    ['saveStratsActive' + slot]: JSON.stringify(stratsActive)
+  };
+}
+
+function save(slotNumber = 0) {
+  return progressStore.commit(slotNumber);
 }
 
 function save1() {
@@ -438,7 +441,7 @@ function load( slotNumber = 0 ) {
 
   }
 
-        resetFlag = loadGame.resetFlag;
+        resetFlag = loadGame.resetFlag ?? 2;
 
         dismantle = loadGame.dismantle;
         endTimer1 = loadGame.endTimer1;
@@ -462,6 +465,13 @@ function load( slotNumber = 0 ) {
         tempOps = loadGame.tempOps;
         standardOps = loadGame.standardOps;
         opFade = loadGame.opFade;
+        opFadeTimer = loadGame.opFadeTimer ?? 0;
+        qCompDisplayElement.textContent = loadGame.quantumResult || '';
+        if (Array.isArray(loadGame.messages)) {
+          document.querySelectorAll('#consoleDiv [id^="readout"]').forEach((el, i) => {
+            if (typeof loadGame.messages[i] === 'string') el.textContent = loadGame.messages[i];
+          });
+        }
 
         entertainCost = loadGame.entertainCost;
         boredomLevel = loadGame.boredomLevel;
@@ -523,7 +533,11 @@ function load( slotNumber = 0 ) {
         autoTourneyFlag = loadGame.autoTourneyFlag;
         tothFlag = loadGame.tothFlag;
 
-        incomeTracker = loadGame.incomeTracker.slice(0);
+        incomeTracker = loadGame.incomeTracker.filter(Number.isFinite).slice(-10);
+        income = loadGame.income ?? 0;
+        incomeNow = loadGame.incomeNow ?? income;
+        avgSales = loadGame.avgSales ?? 0;
+        Paperclips.marketView = loadGame.marketView ?? null;
         qChips = loadGame.qChips.slice(0);
         stocks = loadGame.stocks.slice(0);
         battles = loadGame.battles.slice(0);
@@ -546,7 +560,7 @@ function load( slotNumber = 0 ) {
         adCost = loadGame.adCost;
         demand = loadGame.demand;
         clipsSold = loadGame.clipsSold;
-        avgRev = loadGame.avgRev;
+        avgRev = loadGame.avgRev ?? 0;
         ticks = loadGame.ticks;
         marketing = loadGame.marketing;
         marketingLvl = loadGame.marketingLvl;
@@ -620,7 +634,7 @@ function load( slotNumber = 0 ) {
         bribe = loadGame.bribe;
         battleFlag = loadGame.battleFlag;
 
-        portfolioSize = loadGame.portfolioSize;
+        portfolioSize = stocks.length;
         stockID = loadGame.stockID;
         secTotal = loadGame.secTotal;
         portTotal = loadGame.portTotal;
@@ -685,32 +699,44 @@ function load( slotNumber = 0 ) {
         outcomeTimer = loadGame.outcomeTimer;
         drifterCombat = loadGame.drifterCombat;
         probeTrust = loadGame.probeTrust;
-        probeUsedTrust = loadGame.probeUsedTrust;
+        // Older saves included collection points in used trust but omitted
+        // the allocation itself. Recover the missing part when possible.
+        probeHarv = 0;
+        probeHarv = loadGame.probeHarv ?? Math.max(0, (loadGame.probeUsedTrust ?? 0) - usedProbeTrust());
+        probeUsedTrust = usedProbeTrust();
         probeTrustCost = loadGame.probeTrustCost;
         probeLaunchLevel = loadGame.probeLaunchLevel;
         probeCost = loadGame.probeCost;
 
-        project40b.priceTag = "($" + formatWithCommas(bribe)+")";
-    project51.priceTag =  "(" + qChipCost.toLocaleString() + " 运算量)";
-    updateThrenodyProject();
+  const drones = Math.floor(harvesterLevel + wireDroneLevel);
+  const rate = drones > 1 ? Math.log(drones) * sliderPos / 100 : 0;
+  if (!Number.isFinite(giftCountdown)) giftCountdown = giftPeriod;
+  const estimated = rate > 0 && giftCountdown < giftPeriod ? giftPeriod - giftCountdown * rate : 0;
+  giftBits = loadGame.giftBits ?? Math.max(0, Math.min(giftPeriod, estimated));
+  project40b.priceTag = "($" + formatWithCommas(bribe)+")";
+  project51.priceTag = "(" + qChipCost.toLocaleString() + " 运算量)";
+  updateThrenodyProject();
 
-  for(var i=0; i < projects.length; i++){
-    projects[i].uses = loadProjectsUses[i];
-    projects[i].flag = loadProjectsFlags[i];
+  // Loading a manual slot can also happen without a page navigation.
+  for (const project of activeProjects) project.element?.remove();
+  activeProjects.length = 0;
+  projects.forEach((project, i) => {
+    project.uses = loadProjectsUses[i] ?? project.uses;
+    project.flag = loadProjectsFlags[i] ?? 0;
+  });
+  const byId = new Map(projects.map(project => [project.id, project]));
+  for (const id of new Set(loadProjectsActive)) {
+    const project = byId.get(id);
+    if (!project) continue;
+    if (project === project218 || project === project219) project.uses = 0;
+    displayProjects(project);
+    activeProjects.push(project);
   }
-
-  for(var i=0; i < projects.length; i++){
-    if (loadProjectsActive.indexOf(projects[i].id)>=0){
-      displayProjects(projects[i]);
-      activeProjects.push(projects[i]);
-    }
-  }
+  restoreBattle(loadGame.activeBattle);
+  if (Paperclips.restoreMarket) Paperclips.restoreMarket(Paperclips.marketView);
 
   restoreTournament(loadGame);
   refresh();
-  if (slotNumber === 0 && resetFlag != 2){
-    reset();
-  }
 }
 
 function load1() {
@@ -722,6 +748,7 @@ function load2() {
 }
 
 function reset() {
+  progressStore.suspend();
   localStorage.removeItem("saveGame");
   localStorage.removeItem("saveProjectsUses");
   localStorage.removeItem("saveProjectsFlags");
@@ -1698,7 +1725,7 @@ function manageProjects(){
   for(var i = 0; i < projects.length; i++){
     let project = projects[i];
 
-    if (project.trigger() && project.uses > 0){
+    if (project.trigger() && project.uses > 0 && !activeProjects.includes(project)){
       displayProjects(project);
       project.uses -= 1;
       activeProjects.push(project);
@@ -2139,7 +2166,7 @@ if (qFlag === 0){
 
 // PROBE DESIGN
 
-probeUsedTrust = (probeSpeed+probeNav+probeRep+probeHaz+probeFac+probeHarv+probeWire+probeCombat);
+probeUsedTrust = usedProbeTrust();
 
 setReadout(probeTrustUsedDisplayElement, probeUsedTrust);
 
@@ -2396,7 +2423,7 @@ function updateStocks(){
 
 // Stock List Display Routine
 
-function renderStockList() {
+function readRisk() {
   if (investStratElement.value=="low"){
     riskiness = 7;
   } else if (investStratElement.value=="med"){
@@ -2404,7 +2431,13 @@ function renderStockList() {
   } else {
     riskiness = 1;
   }
+}
 
+investStratElement.addEventListener('change', readRisk);
+sliderElement.addEventListener('input', () => { sliderPos = sliderElement.value; });
+
+function renderStockList() {
+  readRisk();
   m = 0;
   for (let i = 0; i < portfolioSize; i++){
     m = m + stocks[i].total;
@@ -3467,6 +3500,7 @@ function updateSwarm(){
 
 //        THE NEW WAY
           giftBits = 0;
+          giftCountdown = giftPeriod;
 
     }
 
@@ -3510,7 +3544,7 @@ function updateSwarm(){
 //      THE NEW WAY
         giftBitGenerationRate = Math.log(d) * (sliderPos/100);
         giftBits = giftBits + giftBitGenerationRate;
-        giftCountdown = (giftPeriod - giftBits) / giftBitGenerationRate;
+        giftCountdown = giftBitGenerationRate ? (giftPeriod - giftBits) / giftBitGenerationRate : Infinity;
 
         setReadout(swarmStatusElement, "活跃");
         setReadout(giftCountdownElement, timeCruncher(giftCountdown));
@@ -3912,10 +3946,10 @@ function updateStats(){
     }
 
 var incomeThen;
-var incomeNow;
+var incomeNow = 0;
 var trueAvgRev;
 var revTimer = 0;
-var avgSales;
+var avgSales = 0;
 var incomeLastSecond;
 var sum;
 
@@ -4267,6 +4301,10 @@ var probeDescendents = 0;
 var drifterCount = 0;
 var probeTrust = 0;
 var probeUsedTrust = 0;
+
+function usedProbeTrust() {
+    return probeSpeed + probeNav + probeRep + probeHaz + probeFac + probeHarv + probeWire + probeCombat;
+}
 var probeDriftBaseRate = .000001;
 var probeLaunchLevel = 0;
 var probeCost = Math.pow(10, 17);

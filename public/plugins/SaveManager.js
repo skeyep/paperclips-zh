@@ -26,13 +26,15 @@
 
   function exportSave(slot) {
     // Exporting the current game must not overwrite manual backups.
-    if (typeof slot === 'number') {
-      save(slot);
-    } else {
-      save(0);
+    const number = typeof slot === 'number' ? slot : 0;
+    const saved = save(number);
+    let data;
+    try {
+      data = collectSaveData();
+    } catch {
+      data = {};
     }
-
-    var data = collectSaveData();
+    if (!saved) Object.assign(data, collectProgress(number));
     var count = Object.keys(data).length;
 
     if (count === 0) {
@@ -79,30 +81,25 @@
             displayMessage('存档格式无效');
             return;
           }
-          const game = JSON.parse(slots.saveGame);
-          if (!game || !Number.isFinite(game.clips) || !Array.isArray(game.stocks)) {
+          if (!progressStore.valid(slots)) {
             displayMessage('游戏数据无效');
             return;
           }
-          for (const key of ['saveProjectsUses','saveProjectsFlags','saveProjectsActive','saveStratsActive']) {
-            if (!Array.isArray(JSON.parse(slots[key]))) throw new Error();
+          for (const key of Object.keys(slots)) {
+            if (typeof slots[key] !== 'string') throw new Error();
+            JSON.parse(slots[key]);
+          }
+          for (const n of [1,2]) {
+            if (slots['saveGame' + n] && !progressStore.valid(slots, n)) throw new Error();
+          }
+          if (slots.savePrestige) {
+            const {prestigeU, prestigeS} = JSON.parse(slots.savePrestige);
+            if (![prestigeU, prestigeS].every(Number.isFinite)) throw new Error();
           }
           if (!confirm('导入将覆盖当前进度，确定继续吗？')) return;
-          // A delayed reload leaves time for an autosave to undo the import.
-          const previous = collectSaveData();
-          try {
-            for (const [key, value] of Object.entries(slots)) {
-              JSON.parse(value);
-              localStorage.setItem(key, value);
-            }
-            if (!slots.savePrestige) localStorage.removeItem('savePrestige');
-          } catch (err) {
-            for (const key of SAVE_KEYS) {
-              if (key in previous) localStorage.setItem(key, previous[key]);
-              else localStorage.removeItem(key);
-            }
-            throw err;
-          }
+          progressStore.write({...slots, savePrestige: slots.savePrestige ?? null});
+          // The old page will receive pagehide while the new save is loading.
+          progressStore.suspend();
           location.reload();
         } catch (err) {
           displayMessage('存档导入失败，请检查文件和浏览器存储空间');
