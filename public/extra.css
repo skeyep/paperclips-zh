@@ -223,7 +223,6 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   #rightColumn:has(#investmentEngine:not([style*="display: none"])):has(#strategyEngine:not([style*="display: none"])) { display: contents; }
 }
 @media (max-width:710px) {
-  .fold { min-height: 32px; width: 36px; }
   .fold { min-height: 40px; width: 40px; margin-block: -4px; }
   .workspace #rightColumn section { margin-bottom: 28px; }
   .workspace #rightColumn .assembly section { margin-bottom: 4px; }
@@ -248,7 +247,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .hardware .row { flex-wrap: wrap; }
 .hardware .row strong { margin-left: auto; }
 .hardware button { min-width: 68px; }
-.probe strong { grid-template-columns: 35px minmax(36px, auto) 35px; }
+.probe strong { grid-template-columns: 38px minmax(36px, auto) 38px; }
 .probe strong span { padding-inline: 3px; }
 .probe .hint { overflow-wrap: normal; }
 .probe .popup { pointer-events: none; }
@@ -389,4 +388,61 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   .source { margin:0; min-height:25px; font-size:12px; }
   .source::after { display: inline; }
   .brand .wordmark { font-size:12px; }
+}
+
+/* Mechanical and price readouts follow the actions in their own sections. */
+.instrument { display:block; width:100%; min-width:0; margin:0; }
+.price-curve { height:66px; cursor:crosshair; margin-bottom:13px; touch-action:pan-y; }
+.wire-line { height:98px; border-bottom:1px solid var(--line); margin-bottom:8px; }
+@media (min-width:981px) and (max-height:815px) {
+  .hero { min-height:232px; }
+  .output { padding-block:22px; }
+  #topDiv { min-height:65px; }
+  .workspace { padding-top:27px; }
+  .price-curve { height:53px; }
+  .wire-line { height:78px; }
+}
+@media (max-width:710px) {
+  .price-curve { height:58px; }
+  .wire-line { height:82px; }
+}
+
+.measured { position: relative; padding-bottom: 11px; margin-bottom: 4px; }
+.indicator { position: absolute; inset: auto 0 0; height: 4px; background: #e1e2e3; overflow: hidden; }
+.indicator i,.indicator b { position:absolute;inset:0; transform-origin: 0 0; width: var(--value,0%); }
+.indicator i { background: #202224; transition:width .19s linear; z-index: 1; }
+.indicator b { background:#85888b; }
+.indicator.spent i { transition:width .13s ease; }
+.indicator.spent b { background: var(--signal); transition: width .65s .12s ease; }
+.indicator.full i { background: repeating-linear-gradient(-50deg,#282b2d 0 5px,#55585b 5px 8px); }
+.indicator.trait { right: 42%; height: 3px; }
+.probe.measured { margin-bottom:0; padding-block:5px; }
+.probe.measured .trait { bottom:5px; }
+.allocation { position:relative; }
+.allocation b { position:absolute; top:0;bottom:0; background:#c6b76a; opacity:0;transition:opacity .14s; }
+.hardware:has(button:enabled:is(:hover,:focus-visible)) + .allocation b { opacity:1; }
+#swarmSliderDiv { position:relative; padding-bottom:6px; }
+#swarmSliderDiv::after {
+  content:""; position:absolute; inset:auto 0 0; height:2px;
+  background:linear-gradient(to right,#303235 var(--work),#adb1b4 var(--work));
+}
+#swarmSliderDiv:focus-within::after { height: 3px; }
+#swarmSlider input[type=range] { display:block; }
+#swarmSlider input::-webkit-slider-runnable-track {
+  background:linear-gradient(90deg,#e2e3e4 var(--position),#5a5e61 var(--position));
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .workspace button:not(.fold):enabled:hover {
+    background-image:radial-gradient(ellipse 105px 90px at var(--contact,50%) 120%,#ffffff26,transparent);
+  }
+  .workspace .projectButton:enabled:hover .project-button__title { transform: translateX(4px); }
+  .project-button__title { transition: transform .19s; }
+  .workspace h2 { position:relative; }
+  .workspace h2::after {
+    content:""; position:absolute; left:0; bottom:-2px; pointer-events:none; width: 100%; height:2px;
+    background:linear-gradient(90deg,transparent calc(var(--contact,50%) - 52px),#d9c978 var(--contact,50%),transparent calc(var(--contact,50%) + 52px));
+    opacity:0; transition:opacity .17s;
+  }
+  .workspace h2:hover::after { opacity: 1; }
+  .row:has(.indicator):hover .indicator i { background:#575c60; }
 }
