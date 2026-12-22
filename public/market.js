@@ -7,7 +7,7 @@
   chart.className = 'tape';
   chart.hidden = true;
   chart.innerHTML = '<figcaption><b></b><span></span><small>5 s</small></figcaption><canvas role="img"></canvas>';
-  panel.insertBefore(chart, panel.querySelector('.stocks'));
+  panel.querySelector('.stocks').before(chart);
   const canvas = chart.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const code = chart.querySelector('b');

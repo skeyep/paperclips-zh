@@ -1,12 +1,4 @@
 /* Stage-specific controls */
-#simControlPanel input { display: block; }
-#simControlPanel .gauge {
-  padding-block: 12px; border-bottom: 1px solid var(--line);
-}
-#simControlPanel .gauge .row { min-height: 27px; }
-#simControlPanel .gauge:last-child { border-bottom: 0; }
-#simControlPanel progress { margin: 10px 0; }
-#simControlPanel .tally { font: 600 15px var(--mono); }
 .hardware { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin: 4px 0; }
 .hardware .row { gap: 6px; }
 .hardware button { min-width: 75px; padding-inline: 9px; }
@@ -46,10 +38,10 @@
 .probe .popup { left: 0; right: auto; }
 .probe strong { display: inline-grid; grid-template-columns: 35px 36px 35px; text-align: center; align-items: center; font-family: var(--mono); }
 .probe button { min-height: 33px; padding: 3px; }
-#investmentEngine, #strategyEngine, #battleCanvasDiv, #probeDesignDiv { margin-bottom: 0; }
-#investmentEngineUpgrade, #tournamentManagement, #increaseMaxTrustDiv, #honorDiv { margin: 5px 0 32px; }
-#investmentEngine { display: grid; grid-template-columns: minmax(105px, auto) 1fr; gap: 10px 18px; }
-#investmentEngine h2, .stocks, #investStrat { grid-column: 1/-1; }
+#battleCanvasDiv, #probeDesignDiv { margin-bottom: 0; }
+#increaseMaxTrustDiv, #honorDiv { margin: 5px 0 32px; }
+#investmentEngine { display: grid; grid-template-columns: minmax(78px, 27%) minmax(0, 1fr); gap: 10px 18px; }
+#investmentEngine h2, .stocks, #investStrat, #investmentEngineUpgrade { grid-column: 1/-1; }
 #investmentDiv1 { display: grid; align-content: center; gap: 5px; }
 #investmentDiv2 .row { font-size: 14px; min-height: 30px; padding-block: 2px; }
 .stocks { max-width: 100%; overflow-x: auto; }
@@ -57,17 +49,11 @@ table { width: 100%; border-collapse: collapse; font: 13px/1.4 var(--mono); }
 th, td { border-bottom: 1px solid var(--line); text-align: right; padding: 6px; }
 th { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; white-space: nowrap; background: #eaebec; }
 td:first-child, th:first-child { text-align: left; }
-#strategyEngine .run { margin-top: 15px; }
+#strategyEngine .run { margin-top: 10px; }
 #stratPicker { flex: 1; }
 #tournamentLabel { font-size: 13px; color: var(--muted); margin: 12px 0; }
-#tournamentTable { display: grid; grid-template-columns: 28px 1fr; }
-#vertStrat { text-align: center; }
-#horizStrat { writing-mode: vertical-lr; text-align: center; }
-#tournamentStuff { font-size: 13px; min-height: 130px; }
-#tournamentStuff td, #tournamentStuff th { text-align: center; padding: 7px 3px; }
-#tournamentResultsTable td { text-align: left; }
 #tournamentManagement .row:has(#autoTourneyControl[style*="display: none"]) { display: none; }
-#battleCanvasDiv { margin-top: 24px; }
+#battleCanvasDiv { margin-top: 0; }
 #canvas { display: block; width: 100%; height: auto; background: #87898c; margin-top: 14px; }
 #battleName { font-weight: 600; }
 #hypnoDroneEventDiv {
@@ -81,9 +67,6 @@ td:first-child, th:first-child { text-align: left; }
 
 @media (min-width: 981px) {
   #rightColumn { display: flex; flex-direction: column; }
-  #rightColumn #simControlPanel { order: -1; margin-bottom: 26px; }
-  #rightColumn:has(#probeDesignDiv:not([style*="display: none"])) #simControlPanel,
-  #rightColumn:has(#powerDiv:not([style*="display: none"])) #simControlPanel { order: 1; }
 }
 @media (max-width: 1179px) {
   :root { --gap: 28px; --gutter: 3.5vw; font-size: 14px; }
@@ -97,8 +80,8 @@ td:first-child, th:first-child { text-align: left; }
 @media (max-width: 980px) {
   .workspace, .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .workspace #rightColumn { grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 0 var(--gap); }
-  #investmentEngine, #investmentEngineUpgrade, #powerDiv, #battleCanvasDiv, #honorDiv { grid-column: 1; }
-  #strategyEngine, #tournamentManagement, #probeDesignDiv, #increaseProbeTrustDiv, #increaseMaxTrustDiv { grid-column: 2; }
+  #investmentEngine, #powerDiv, .assembly:has(#battleCanvasDiv) { grid-column: 1; }
+  #strategyEngine, .assembly:has(#probeDesignDiv) { grid-column: 2; }
   #rightColumn { grid-auto-flow: dense; }
   #topDiv { gap: 14px; min-height: 64px; }
   #saveStatus { display: none; }
@@ -130,8 +113,7 @@ td:first-child, th:first-child { text-align: left; }
   .output { width: 45%; padding: 24px 0; }
   .eyebrow { font-size: 14px; letter-spacing: .04em; }
   .eyebrow small, .scale, .opposite { display: none; }
-  .meter { font-size: clamp(50px,11.5vw,67px); min-height: 1.25em; margin: 4px 0 14px; }
-  .meter.compact #clipCountCrunched { font-size: .39em; }
+  .meter { font-size: min(34cqi,67px); min-height: 1.25em; margin: 4px 0 14px; }
   #btnMakePaperclip { min-height: 44px; min-width: 138px; font-size: 14px; letter-spacing: .02em; gap: 12px; padding-inline: 15px; }
   #btnMakePaperclip::after { width: 14px; height: 14px; }
   #specimen { left: 38%; right: -6%; }
@@ -172,31 +154,11 @@ td:first-child, th:first-child { text-align: left; }
   #specimen { display: none; }
 }
 
-/* The yellow stripe means an active event or a lost share of the input. */
 :root { --signal: #e5d891; }
-#stolenCycles { --loss: 0%; }
-#stolenCycles::-webkit-slider-runnable-track {
-  height: 7px;
-  background:
-    repeating-linear-gradient(120deg, #948658 0 1px, var(--signal) 1px 5px) left center / var(--loss) 100% no-repeat,
-    linear-gradient(90deg, var(--ink) var(--position), #d6d9dc var(--position));
-}
-#stolenCycles::-webkit-slider-thumb { margin-top: -7px; }
-.throttled progress::-webkit-progress-value {
-  background: repeating-linear-gradient(120deg, #948658 0 1px, var(--signal) 1px 5px);
-}
-.throttled progress::-moz-progress-bar { background-color: var(--signal); }
-#stolenCycles::-moz-range-track { height: 7px; background: linear-gradient(90deg,var(--signal) var(--loss),#d6d9dc var(--loss)); }
-#throttlingDisplay { mask-image: repeating-linear-gradient(90deg,#000 0 calc(2.5% - 2px), transparent calc(2.5% - 2px) 2.5%); }
-#simControlPanel .gauge { position: relative; }
-#simProcessingDisplay { font-variant-numeric: tabular-nums; }
-.meter.precise #clips { font: 600 clamp(15px,1.6vw,27px)/1.42 var(--mono); letter-spacing: 0; }
+.meter.precise #clips { font: 600 clamp(12px,4.32cqi,27px)/1.42 var(--mono); letter-spacing: 0; }
 .meter.precise { width: 100%; }
 .table2 td[id] { transition: background-color 165ms ease-out, box-shadow 165ms; }
 .table2 td[style*="lightgrey" i] { background: var(--signal) !important; box-shadow: inset 0 -2px #685f39; transition: none; }
-.table3 [style*="bold"] { display: block; border-left: 3px solid var(--ink); padding-left: 6px; }
-#tournamentStuff { cursor: crosshair; }
-#tournamentResultsTable { min-height: 125px; }
 #btnMakePaperclip::before { content:""; position: absolute; inset:0; pointer-events:none; background: linear-gradient(110deg,transparent 32%,#fff3,transparent 67%); transform: translateX(-110%); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   #btnMakePaperclip:hover::before { transform: translateX(110%); transition: transform .52s ease; }
@@ -222,8 +184,139 @@ td:first-child, th:first-child { text-align: left; }
 .table1 td:first-child { padding-left: 11px; font-weight: 700; }
 #manufacturingDiv #wireBuyerDiv[style*="display: none"] + .trade,
 #spaceDiv #probeDiv .trade { border-top: none; margin-top: 0; }
-#rightColumn:not(:has(section:not([style*="display: none"]))) #simControlPanel { margin-bottom: 0; }
-#simControlPanel input:focus-visible, #swarmSlider input:focus-visible { outline-width: 1px; outline-style: dashed; outline-offset: 0; }
+#swarmSlider input:focus-visible { outline-width: 1px; outline-style: dashed; outline-offset: 0; }
 @media (max-width: 710px) {
   .registration { display: none; }
 }
+
+/* Folding changes presentation only. Related controls share the same switch. */
+.fold-body { display: contents; }
+.fold {
+  display: grid; place-items: center; flex: none; position: relative;
+  margin: 0 -5px 0 0; padding: 0; min-height: 28px; width: 30px;
+  color: var(--ink); border: 0; background-color: transparent;
+}
+.fold::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.fold[aria-expanded="false"]::before { transform: rotate(-45deg); }
+.fold:focus-visible { outline-offset: 1px; }
+section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
+.assembly { min-width: 0; }
+.assembly:not(:has(> :not([style*="display: none"]))),
+.workspace #rightColumn:not(:has(section:not([style*="display: none"]))):not(:has(.assembly > div:not([style*="display: none"]))) { display: none; }
+.assembly:has(section[data-folded]) { margin-bottom: 28px; }
+@media (min-width: 981px) {
+  .workspace:has(#compDiv:not([style*="display: none"])):has(#businessDiv:not([style*="display: none"])):not(:has(#rightColumn section:not([style*="display: none"]))) #middleColumn { display: contents; }
+  .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) #leftColumn > section { margin-bottom: 0; }
+}
+@media (min-width: 1500px) {
+  .workspace:has(#investmentEngine:not([style*="display: none"])):has(#strategyEngine:not([style*="display: none"])) {
+    gap: 2.2vw; grid-template-columns: 1fr 1.05fr 1.16fr 1fr;
+  }
+  #rightColumn:has(#investmentEngine:not([style*="display: none"])):has(#strategyEngine:not([style*="display: none"])) { display: contents; }
+}
+@media (max-width:710px) {
+  .fold { min-height: 32px; width: 36px; }
+  .fold::after { position: absolute; content: ""; inset: -5px; }
+  .workspace #rightColumn section { margin-bottom: 28px; }
+  .workspace #rightColumn .assembly section { margin-bottom: 4px; }
+}
+
+/* Quantities share stable edges. Condensed values open a viewport-bound readout. */
+[data-full-number] { cursor: help; }
+.full-number {
+  position: fixed; z-index: 20; pointer-events: none;
+  width: max-content; max-width: min(490px,100vw - 18px);
+  overflow-wrap: anywhere; padding: 9px 12px;
+  background: #1a1b1d; color: #fff; font: 14px/1.5 var(--mono); text-align: right;
+}
+.row > span:first-child { flex-shrink: 0; max-width: 59%; }
+.row strong, .trade > div, #investmentDiv2 { min-width: 0; }
+.row strong > span[id], .trade span[id] { display: inline-block; max-width: 100%; vertical-align: baseline; }
+.row strong > [data-full-number], .trade [data-full-number] { white-space: nowrap; }
+#investmentDiv2 .row { gap: 5px; }
+#investmentDiv2 strong { font-size: 15px; }
+#investmentDiv1 button { padding-inline: 6px; }
+#investStrat, #stratPicker { width: 100%; min-width: 0; }
+.hardware .row { flex-wrap: wrap; }
+.hardware .row strong { margin-left: auto; }
+.hardware button { min-width: 68px; }
+.probe strong { grid-template-columns: 35px minmax(36px, auto) 35px; }
+.probe strong span { padding-inline: 3px; }
+.probe .hint { overflow-wrap: normal; }
+.probe .popup { pointer-events: none; }
+.trade button { max-width: 57%; }
+.cost { text-wrap: pretty; }
+.cash { position: relative; }
+#debit {
+  position: absolute; right: 0; bottom: calc(100% + 2px); z-index: 2;
+  padding: 2px 5px; background: var(--signal); color: var(--ink);
+  font: 600 13px/1.12 var(--mono); white-space: nowrap; letter-spacing: -.03em;
+  min-width: max-content; pointer-events: none;
+}
+.inventory { gap: 10px; flex-wrap: wrap; }
+.inventory strong { margin-left: auto; }
+#stockFlow { color: var(--muted); font: 13px var(--mono); white-space: nowrap; }
+.allocation {
+  height: 10px; display: flex; align-items: stretch; background: #dcdee0;
+  margin: 6px 0 11px; --slots: 2;
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--slots) - 2px), transparent calc(100% / var(--slots) - 2px) calc(100% / var(--slots)));
+}
+.allocation i { width: var(--processors,50%); background: var(--ink); transition: width .26s; }
+.allocation i + i { width: var(--memory,50%); background: repeating-linear-gradient(-50deg,#888c90 0 3px,#76797d 3px 6px); }
+.hardware:not(:has(.row:not([style*="display: none"]))) + .allocation { display:none; }
+#compDiv:has(#processorDisplay[style*="display: none"]) .allocation { display: none; }
+.stocks { min-width: 0; container-type: inline-size; }
+.table1 { table-layout: fixed; font-size: clamp(11px,3.5cqi,13px); }
+.table1 td, .table1 th { padding: 7px 3px; min-width: 0; white-space: nowrap; }
+.table1 td:first-child, .table1 th:first-child { padding-left: 7px; width: 16%; }
+.table1 th:nth-child(2) { width: 21%; }
+.table1 th:nth-child(3) { width: 16%; }
+.table1 td[data-full-number] { letter-spacing: -.045em; }
+.table1 tbody tr[tabindex="-1"] { display: none; }
+@media (max-width: 360px), (min-width: 981px) and (max-width: 1160px) {
+  .hardware { gap: 4%; }
+  .lead strong { font-size: 22px; }
+  .price button { padding-inline: 12px; }
+  .row strong { font-size: 14px; }
+  .row.lead strong { font-size: 22px; }
+  h2:has(.fold) { gap: 7px; }
+  #probeDesignDiv h2 small { display: none; }
+  .price .row { gap: 7px; }
+  .trade button { font-size: 13px; padding-inline: 7px; }
+  #investmentEngine { column-gap: 10px; }
+  #investmentDiv2 strong { font-size: 13px; }
+  .probe strong { grid-template-columns: 36px minmax(31px,auto) 36px; }
+}
+
+/* The matrix and standings remain visible together throughout a tournament. */
+#tourneyButton .trade { min-height: 46px; margin-top: 2px; padding-top: 10px; }
+#tournamentManagement .row { margin-top: 6px; }
+#tournamentLabel { font-variant-numeric: tabular-nums; }
+#btnRunTournament { min-width: 27%; }
+#btnRunTournament:enabled:not(:hover) { background: var(--ink); color:white; }
+#roundProgress { height: 4px; }
+#roundProgress::-webkit-progress-value { background: var(--ink); transition: width .12s linear; }
+.match, #tournamentHeading { display: flex; align-items: baseline; font-weight: 600; font-size: 14px; padding: 14px 0 9px; gap: 9px; }
+.match b { margin-right: auto; white-space: nowrap; }
+.match span { font-weight: 400; color: var(--muted); font-size: 12px; }
+#horizStrat:not(:empty)::before { content:"行 · "; }
+#vertStrat:not(:empty)::before { content:"列 · "; }
+#tournamentStuff td, #tournamentStuff th { padding: 8px 3px; text-align: center; }
+.table2 { table-layout: fixed; }
+.table2 td { background: #fff; border-left: 1px solid var(--line); font-size: 15px; }
+.table2 td span { display: inline-block; width: 2.1ch; }
+.table2 td i { color: #888b8f; font: normal 12px var(--mono); margin-inline: 5px; }
+.table2 th:first-child { width: 25%; }
+.table2 tr:first-child th:first-child { color: #62666a; font-weight: normal; }
+.standings { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+.standings li {
+  counter-increment: rank; position: relative; min-height: 34px;
+  display: grid; grid-template-columns: 25px 1fr auto;
+  align-items: center; padding: 3px 9px; font-size: 13px;
+  border-bottom: 2px solid var(--paper); isolation: isolate;
+}
+.standings li::before { content: counter(rank,decimal-leading-zero); color:#5f6366; font:12px var(--mono); }
+.standings li::after { content:""; position: absolute; left: 0; top: 0; bottom: 0; z-index: -1; width: var(--score); background: #e9ebec; transition: width .18s; }
+.standings li.chosen { font-weight: 700; box-shadow: inset 3px 0 var(--ink); }
+.standings li.chosen::after { background: #e9e4cd; }
+.standings li b { font: 600 15px var(--mono); }

@@ -4,7 +4,7 @@
 
 [Frank Lantz](https://www.franklantz.net/work) 于 2017 年创作的放置游戏。你扮演一个负责制造回形针的人工智能，从手工制作第一枚回形针开始，决定如何定价、采购金属丝和分配计算资源。
 
-本仓库由 [skeyep](https://github.com/skeyep/paperclips-zh) 独立维护，沿用中文版的游戏机制、模拟控制和 JSON 存档格式，继续修订简体中文译文与网页界面。
+本仓库由 [skeyep](https://github.com/skeyep/paperclips-zh) 独立维护，保留原作多周目与中文版 JSON 存档，修订简体中文译文，新增可折叠面板、投资收益图和实时锦标赛排名。英文镜像扩展的「模拟控制」及其两个项目暂未启用。
 
 ## 本地游玩
 

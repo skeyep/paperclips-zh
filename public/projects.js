@@ -925,7 +925,7 @@ var project37 = {
         demandBoost = demandBoost*5;
         trust = trust + 1;
         document.getElementById("demand").innerHTML = demand;
-        funds = funds - 1000000;
+        debitFunds(1000000);
         project37.element.parentNode.removeChild(project37.element);
         var index = activeProjects.indexOf(project37);
         activeProjects.splice(index, 1);
@@ -950,7 +950,7 @@ var project38 = {
         displayMessage("已垄断整个市场，市场需求增至原来的 10 倍");
         demandBoost = demandBoost*10;
         document.getElementById("demand").innerHTML = demand;
-        funds = funds - 10000000;
+        debitFunds(10000000);
         trust = trust + 1;
         yomi = yomi -3000;
         document.getElementById("yomiDisplay").innerHTML=yomi.toLocaleString();
@@ -1072,7 +1072,7 @@ var project40 = {
     element: null,
     effect: function(){
         project40.flag = 1;
-        funds = funds-500000;
+        debitFunds(500000);
         trust = trust + 1;
         displayMessage("对方收下了礼物，信任度提高");
         project40.element.parentNode.removeChild(project40.element);
@@ -1095,7 +1095,7 @@ var project40b = {
     element: null,
     effect: function(){
         project40b.flag = 1;
-        funds = funds-bribe;
+        debitFunds(bribe);
         bribe = bribe*2;
         project40b.priceTag = "($"+bribe.toLocaleString()+")";
         trust = trust + 1;

@@ -76,7 +76,10 @@ function refresh() {
   setReadout(maxTrustDisplayElement, formatWithCommas(maxTrust));
   victoryDivElement.style.visibility               = "hidden";
   setReadout(probeTrustCostDisplayElement, formatWithCommas(probeTrustCost));
-  tournamentResultsTableElement.style.display      = "none";
+  if (!results.length) {
+    tournamentStuffElement.hidden = true;
+    tournamentResultsTableElement.style.display = "none";
+  }
   setReadout(farmCostElement, spellf(farmCost));
   setReadout(batteryCostElement, spellf(batteryCost));
   setReadout(farmLevelElement, formatWithCommas(farmLevel));
@@ -108,6 +111,10 @@ function refresh() {
 }
 
 
+// Preserve the two trailing extension entries in imported Chinese saves while
+// their simulation plugin is disabled. Nothing is activated or re-indexed.
+const dormantProjects = { uses: [], flags: [], active: [] };
+
 function save( slotNumber = 0 ) {
   var slot = slotNumber ? slotNumber.toString() : '';
 
@@ -124,6 +131,10 @@ function save( slotNumber = 0 ) {
   for(var i=0; i < activeProjects.length; i++){
     projectsActive[i] = activeProjects[i].id;
   }
+
+  projectsUses.push(...dormantProjects.uses);
+  projectsFlags.push(...dormantProjects.flags);
+  projectsActive.push(...dormantProjects.active);
 
   for(var i=0; i < allStrats.length; i++){
     stratsActive[i] = allStrats[i].active;
@@ -403,6 +414,10 @@ function load( slotNumber = 0 ) {
   var loadProjectsFlags = JSON.parse(localStorage.getItem(`saveProjectsFlags${slot}`));
   var loadProjectsActive = JSON.parse(localStorage.getItem(`saveProjectsActive${slot}`));
   var loadStratsActive = JSON.parse(localStorage.getItem(`saveStratsActive${slot}`));
+
+  dormantProjects.uses = loadProjectsUses.slice(projects.length, projects.length + 2);
+  dormantProjects.flags = loadProjectsFlags.slice(projects.length, projects.length + 2);
+  dormantProjects.active = loadProjectsActive.filter(id => id === 'projectButton300' || id === 'projectButton301');
 
   for(var i=0; i < allStrats.length; i++){
     allStrats[i].active = loadStratsActive[i];
@@ -1509,11 +1524,16 @@ function toggleWireBuyer(){
     }
 }
 
+function debitFunds(amount) {
+    funds -= amount;
+    if (amount > 0) document.dispatchEvent(new CustomEvent('paperclips:debit', {detail:amount}));
+}
+
 function buyWire(){
     if(funds >= wireCost){
         wirePriceTimer = 0;
         wire = wire + wireSupply;
-        funds = funds - wireCost;
+        debitFunds(wireCost);
         wirePurchase = wirePurchase + 1;
         wireBasePrice = wireBasePrice + .05;
         setReadout(wireElement, formatWithCommas(Math.floor(wire)));
@@ -1771,7 +1791,9 @@ function displayMessage(msg) {
 
 // The fast loop can visit an unchanged readout hundreds of times per second.
 function setReadout(element, value) {
-    const next = String(value);
+    const raw = String(value);
+    if (element.textContent === raw && !element.hasAttribute('data-full-number')) return;
+    const next = window.Paperclips?.fitNumber ? Paperclips.fitNumber(element, raw) : raw;
     if (element.textContent !== next) element.textContent = next;
 }
 
@@ -1829,7 +1851,7 @@ if (wireBuyerFlag==1) {
     wireBuyerDivElement.style.display="none";
     }
 
-if (resultsFlag == 1 && autoTourneyFlag == 1 && autoTourneyStatus ==1 && tournamentResultsTableElement.style.display == "") {
+if (resultsFlag == 1 && autoTourneyFlag == 1 && autoTourneyStatus ==1 && pick < strats.length) {
     resultsTimer++;
 
     if (resultsTimer>=300 && operations>=tourneyCost){
@@ -2217,7 +2239,7 @@ function investUpgrade(){
 function investDeposit(){
     ledger = ledger - Math.floor(funds);
     bankroll = Math.floor(bankroll + funds);
-    funds = 0;
+    debitFunds(funds);
     setReadout(investmentBankrollElement, formatWithCommas(bankroll));
     setReadout(fundsElement, formatWithCommas(funds,2));
     setReadout(portValueElement, formatWithCommas(portTotal));
@@ -2717,9 +2739,13 @@ function toggleAutoTourney(){
 function newTourney(){
 
     resultsFlag = 0;
+    rCounter = 0;
 
-    tournamentTableElement.style.display = "";
+    tournamentStuffElement.hidden = false;
     tournamentResultsTableElement.style.display = "none";
+    document.getElementById("roundProgress").value = 0;
+    document.getElementById("tournamentHeading").textContent = "得分";
+    setReadout(tourneyDisplayElement, "选择策略并运行锦标赛，获得预判值");
 
     high = 0;
     tourneyInProg = 1;
@@ -2733,15 +2759,16 @@ function newTourney(){
     tourneyLvl++;
     generateGrid();
 
-    btnRunTournamentElement.disabled = false;
-    setReadout(vertStratElement, "\u00a0");
-    setReadout(horizStratElement, "\u00a0");
-    setReadout(tourneyDisplayElement, "选择策略并运行锦标赛，获得预判值");
+    btnRunTournamentElement.disabled = stratPickerElement.value == 10;
+    setReadout(horizStratElement, "");
+    setReadout(vertStratElement, "");
 
 
 }
 
 function runTourney(){
+    pick = Number(stratPickerElement.value);
+    if (pick >= strats.length) return;
     btnRunTournamentElement.disabled = true;
     if (currentRound < rounds){
     round(currentRound);
@@ -2852,7 +2879,7 @@ function declareWinner(){
            bB=beatBoost;
           }
 
-       tourneyReport("锦标赛结果（悬停或轻触查看收益矩阵）");
+       tourneyReport("第 " + rounds + " / " + rounds + " 回合");
        yomi = yomi + strats[pick].currentScore * yomiBoost * beatBoost;
        setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
@@ -2884,10 +2911,6 @@ function declareWinner(){
                 }
                 setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
-            } else {
-
-            tourneyReport("锦标赛结果（悬停或轻触查看收益矩阵）");
-
             }
 
     populateTourneyReport();
@@ -2908,59 +2931,31 @@ function calculateStratsBeat(){
 
 }
 
-function populateTourneyReport(){  //m@ make results array
-
-        for(i=0; i<results.length; i++){
-
-            setReadout(tourneyResultsElements[i], (i+1)+". "+results[i].name+": "+results[i].currentScore);
-
-        if (pick<10){
-
-        if (results[i].name == strats[pick].name) {
-            tourneyResultsElements[i].style.fontWeight = "bold";
-            } else {
-            tourneyResultsElements[i].style.fontWeight = "normal";
-            }
-
-        }
-
-        }
-
+// The live table sorts a copy. Only the original tournament determines rewards.
+function populateTourneyReport(ranking = results) {
+    const best = Math.max(1, ranking[0].currentScore);
+    tourneyResultsElements.forEach((row, index) => {
+        const entry = ranking[index];
+        row.hidden = !entry;
+        if (!entry) return;
+        setReadout(row.firstElementChild, entry.name);
+        setReadout(row.lastElementChild, formatWithCommas(entry.currentScore));
+        row.classList.toggle("chosen", entry === strats[pick]);
+        row.style.setProperty("--score", 100 * entry.currentScore / best + "%");
+    });
 }
 
 function displayTourneyReport(){
-
-        resultsFlag = 1;
-
-        setReadout(vertStratElement, "\u00a0");
-        setReadout(horizStratElement, "\u00a0");
-        tournamentTableElement.style.display = "none";
-        tournamentResultsTableElement.style.display = "";
-
-
-}
-
-function tourneyReport($){
-    setReadout(tourneyDisplayElement, $);
-}
-
-function revealGrid(){
-
-    if (resultsFlag == 1){
-    resultsTimer = 0;
-    tournamentTableElement.style.display = "";
-    tournamentResultsTableElement.style.display = "none";
-    }
-}
-
-function revealResults(){
-
-    if (resultsFlag == 1){
-    tournamentTableElement.style.display = "none";
+    resultsFlag = 1;
+    setReadout(vertStratElement, "");
+    setReadout(horizStratElement, "");
+    document.getElementById("tournamentHeading").textContent = "锦标赛结果";
     tournamentResultsTableElement.style.display = "";
-    }
 }
 
+function tourneyReport(message){
+    setReadout(tourneyDisplayElement, message);
+}
 
 function calcPayoff(hm, vm){
     if (hm==1 && vm==1){
@@ -3003,8 +2998,8 @@ function round(roundNum){
     function roundSetup(){
         rCounter = 0;
         pickStrats(roundNum);
-        var $ = ("第 "+(roundNum+1)+" 回合");
-        tourneyReport($);
+        tourneyReport("第 " + (roundNum+1) + " / " + rounds + " 回合");
+        tournamentResultsTableElement.style.display = "";
     }
 
 
@@ -3041,11 +3036,20 @@ function round(roundNum){
         vMove = vStrat.pickMove();
 
         calcPayoff(hMove, vMove);
+        const progress = document.getElementById("roundProgress");
+        progress.max = 10 * rounds;
+        progress.value = 10 * roundNum + rCounter;
+        if (rCounter === 1 || rCounter % 2 === 0) {
+            populateTourneyReport(strats.slice().sort((a,b) => b.currentScore - a.currentScore));
+        }
     }
     }
 
 function synchroniseStratPicker(){
-  pick = stratPickerElement.value;
+  pick = Number(stratPickerElement.value);
+  if (tourneyInProg && currentRound === 0 && rCounter === 0) {
+    btnRunTournamentElement.disabled = pick >= strats.length;
+  }
 }
 
 
@@ -3093,7 +3097,7 @@ function clipClick(number){
 function makeClipper(){
     if(funds >= clipperCost){ // thank you @luzi82
         clipmakerLevel = clipmakerLevel + 1;
-        funds = funds - clipperCost;
+        debitFunds(clipperCost);
         setReadout(clipmakerLevel2Element, clipmakerLevel);
     }
 
@@ -3105,7 +3109,7 @@ function makeClipper(){
 function makeMegaClipper(){
     if(funds >= megaClipperCost){
         megaClipperLevel = megaClipperLevel + 1;
-        funds = funds - megaClipperCost;
+        debitFunds(megaClipperCost);
         setReadout(megaClipperLevelElement, megaClipperLevel);
         setReadout(fundsElement, formatWithCommas(funds, 2));
     }
@@ -3791,7 +3795,7 @@ function updatePower(){
 function buyAds(){
     if(funds >= adCost){
         marketingLvl = marketingLvl +1;
-        funds = funds - adCost;
+        debitFunds(adCost);
         adCost = Math.floor(adCost * 2);
         setReadout(adCostElement, formatWithCommas(adCost, 2));
         setReadout(fundsElement, formatWithCommas(funds, 2));

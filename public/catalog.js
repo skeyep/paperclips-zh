@@ -5,57 +5,12 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const meter = document.querySelector('.meter');
-  const clipsText = get('clips');
-  let previousLength = -1;
-  function resizeCount() {
-    const digits = clipsText.textContent.length;
-    if (digits === previousLength) return;
-    previousLength = digits;
-    const limit = innerWidth <= 710 ? 5 : 8;
-    const exact = milestoneFlag >= 15;
-    meter.classList.toggle('compact', digits > limit + 3 && !exact);
-    meter.classList.toggle('precise', exact);
-    meter.style.setProperty('--digits', Math.min(1, limit / Math.max(1, digits)) + 'em');
-  }
-  function resetCount() { previousLength=-1; resizeCount(); }
-  new ResizeObserver(resetCount).observe(meter.parentElement);
-  Paperclips.game.onRender(resizeCount);
-
-  // Both bars use the same 0–100 scale; the striped part is the actual penalty.
-  const cycles = get('stolenCycles');
-  const chip = get('cycleLevel');
   const slider = get('slider');
-  function sliderPaint(range) {
-    const fraction = Number(range.value)/Number(range.max);
-    range.style.setProperty('--position', fraction*100+'%');
-    if (range===cycles) chip.textContent = range.value;
+  function sliderPaint() {
+    slider.style.setProperty('--position', 100 * Number(slider.value) / Number(slider.max) + '%');
   }
-  for (const range of [cycles,slider]) {
-    sliderPaint(range);
-    range.addEventListener('input', () => sliderPaint(range));
-  }
-  let lastPenalty=-1;
-  Paperclips.game.onSlow(() => {
-    const penalty = Math.max(0,Math.min(100,simThrottling));
-    if (penalty===lastPenalty) return;
-    lastPenalty=penalty;
-    cycles.style.setProperty('--loss',penalty+'%');
-    get('simControlPanel').classList.toggle('throttled',penalty>0);
-  });
-
-  const grid = get('tournamentStuff');
-  grid.addEventListener('pointerenter', event => { if(event.pointerType==='mouse') revealGrid(); });
-  grid.addEventListener('pointerleave', event => { if(event.pointerType==='mouse') revealResults(); });
-  grid.addEventListener('focus', () => { if (grid.matches(':focus-visible')) revealGrid(); });
-  grid.addEventListener('blur', revealResults);
-  function flipGrid() {
-    if (get('tournamentResultsTable').style.display==='none') revealResults();
-    else revealGrid();
-  }
-  grid.addEventListener('pointerup', event => { if(event.pointerType!=='mouse') flipGrid(); });
-  grid.addEventListener('keydown', event => {
-    if (event.key==='Enter'||event.key===' ') { event.preventDefault(); flipGrid(); }
-  });
+  sliderPaint();
+  slider.addEventListener('input', sliderPaint);
 
   const feedback = new Map([
     ['btnMakePaperclip',['clips','wire']],['btnLowerPrice',['margin','demand']],
@@ -105,4 +60,96 @@
     c.fillRect(16,21,7,1.5); c.fillRect(19,18,1.5,7);
     document.documentElement.style.setProperty('--instrument','url('+tile.toDataURL()+') 3 3, auto');
   }
+})();
+
+// Fold view content independently of the simulation's unlock/display flags.
+(() => {
+  const get = id => document.getElementById(id);
+  const extra = {
+    probeDesignDiv: ['increaseProbeTrustDiv','increaseMaxTrustDiv'],
+    battleCanvasDiv: ['honorDiv'],
+    swarmEngine: ['swarmSliderDiv']
+  };
+  for (const title of document.querySelectorAll('.workspace h2')) {
+    const section = title.parentElement;
+    const label = title.firstChild.textContent.trim();
+    const body = document.createElement('div');
+    body.id = section.id + '-body';
+    body.className = 'fold-body';
+    while (title.nextSibling) body.appendChild(title.nextSibling);
+    section.appendChild(body);
+    const regions = [body, ...(extra[section.id] || []).map(get)];
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'fold';
+    toggle.setAttribute('aria-controls', regions.map(el=>el.id).join(' '));
+    function fold(closed) {
+      for (const region of regions) region.hidden = closed;
+      toggle.setAttribute('aria-expanded', String(!closed));
+      toggle.setAttribute('aria-label', (closed ? '展开' : '折叠') + label);
+      section.toggleAttribute('data-folded', closed);
+    }
+    title.appendChild(toggle);
+    const key = 'paperclips:fold:' + location.pathname + ':' + section.id;
+    let closed = false;
+    try { closed = sessionStorage.getItem(key) === 'true'; } catch {}
+    fold(closed);
+    toggle.addEventListener('click', () => {
+      fold(!body.hidden);
+      try { sessionStorage.setItem(key, String(body.hidden)); } catch {}
+    });
+  }
+
+  const flow = get('stockFlow');
+  const strip = document.querySelector('.allocation');
+  let last = '';
+  Paperclips.game.onSlow(() => {
+    const ready = revPerSecFlag === 1 && Number.isFinite(avgSales);
+    if (flow.hidden === ready) flow.hidden = !ready;
+    if (ready) {
+      const delta = Math.round(clipRate) - Math.round(avgSales);
+      const change = Math.abs(delta);
+      const sign = delta < 0 ? '−' : delta > 0 ? '+' : '±';
+      const quantity = change >= 1000000 ? spellf(change) : formatWithCommas(change);
+      setReadout(flow,sign + quantity + '/秒');
+      flow.title = '每秒产量 − 每秒平均销量';
+    }
+    const key = [processors,memory,trust,swarmGifts,humanFlag].join('/');
+    if (key === last) return;
+    last = key;
+    const used = processors + memory;
+    const total = Math.max(used, humanFlag ? trust : used + swarmGifts, 1);
+    strip.style.setProperty('--processors', processors / total * 100 + '%');
+    strip.style.setProperty('--memory', memory / total * 100 + '%');
+    strip.style.setProperty('--slots', Math.min(36,total));
+    strip.title = '处理器 '+ processors + ' ／ 内存 ' + memory + ' ／ 可分配 ' + (total-used);
+  });
+
+  const debit = get('debit');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let total = 0, lastCharge = -Infinity, timer, motion;
+  document.addEventListener('paperclips:debit', event => {
+    if (document.hidden || !get('funds').getClientRects().length) return;
+    const now = performance.now();
+    const burst = now - lastCharge < 580;
+    total = burst ? total + event.detail : event.detail;
+    lastCharge = now;
+    const cost = Math.round(total * 100) / 100;
+    const value = cost >= 1e7 ? spellf(cost) : formatWithCommas(cost, 2);
+    setReadout(debit, '−$' + value);
+    debit.hidden = false;
+    if (!burst) {
+      motion?.cancel();
+      if (!reduce.matches) motion = debit.animate(
+        [{transform:'translateY(6px)',opacity:0},{transform:'translateY(0)',opacity:1}],
+        {duration:155,easing:'ease-out'});
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (reduce.matches) { debit.hidden = true; return; }
+      motion = debit.animate([{opacity:1},{opacity:0,transform:'translateY(-9px)'}],
+        {duration:280,easing:'ease-in'});
+      motion.onfinish = () => { debit.hidden = true; };
+    },720);
+  });
 })();

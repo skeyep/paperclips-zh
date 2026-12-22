@@ -131,24 +131,18 @@ h1 { font-size: 17px; margin-left: 6px; padding-left: 19px; border-left: 1px sol
               linear-gradient(116deg, #f2f3f4 12%, #e9eaeb 44%, #d8dbdd);
 }
 .hero { position: relative; display: flex; align-items: center; min-height: clamp(260px, 33.5vh, 364px); }
-.output { position: relative; z-index: 1; width: 40%; padding-block: 35px 38px; }
+.output { container-type: inline-size; position: relative; z-index: 1; width: 40%; padding-block: 35px 38px; }
 .eyebrow { gap: 13px; font-size: 16px; font-weight: 700; letter-spacing: .08em; }
 .eyebrow small { font-weight: 500; letter-spacing: .14em; }
 .meter {
   width: fit-content; max-width: 100%; position: relative; display: flex; align-items: center;
-  font: 700 clamp(76px, 7.4vw, 122px)/1.1 Arial, sans-serif;
+  font: 700 min(21cqi, 122px)/1.1 Arial, sans-serif;
   letter-spacing: -.065em; min-height: 1.15em; margin: 2px 0 17px -.034em;
 }
 #clips, #clipCountCrunched { overflow-wrap: anywhere; font-size: var(--digits, 1em); }
 #clipCountCrunched { display: none; }
-.meter.compact #clipCountCrunched { display: inline; font-size: .52em; letter-spacing: -.035em; }
-.meter.compact #clips, .meter:not(.compact) #clipCountCrunched {
-  position: absolute; display: none; left: 0; top: 90%; z-index: 4; padding: 10px 13px;
-  font: normal 14px/1.5 var(--mono); letter-spacing: 0; width: max-content;
-  max-width: min(420px, 82vw); color: white; background: var(--ink); box-shadow: 0 6px 18px #0002;
-}
-.meter.compact:is(:hover,:focus) #clips,
-.meter:not(.compact):is(:hover,:focus) #clipCountCrunched { display: block; }
+.meter.compact #clipCountCrunched { display: inline; letter-spacing: -.035em; }
+.meter.compact #clips { display: none; }
 #btnMakePaperclip {
   display: flex; gap: 37px; align-items: center; justify-content: space-between;
   position: relative; background: var(--ink); color: white; border: 0; font-size: 16px; letter-spacing: .09em;
@@ -197,12 +191,12 @@ summary::-webkit-details-marker { display: none; }
 #consoleDiv[open] summary i { transform: rotate(225deg); }
 .history span:not(:empty) { display: block; padding: 8px 0; border-top: 1px solid #424446; font-size: 13px; color: #d6d7d8; }
 .workspace {
-  display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: var(--gap);
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.08fr); gap: var(--gap);
   padding: clamp(28px,4.4vh,54px) 0 30px; align-items: start;
 }
 .workspace > *, .workspace section { min-width: 0; }
 .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) {
-  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-columns: repeat(2, minmax(0,1fr));
 }
 .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) #leftColumn { display: contents; }
 .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) #middleColumn,
@@ -213,7 +207,7 @@ section, .panel { margin-bottom: 34px; }
 #middleColumn > :last-child, #rightColumn > :last-child { margin-bottom: 0; }
 h2 {
   display: flex; align-items: center; gap: 11px;
-  padding: 0 0 12px; margin-bottom: 5px; line-height: 1.28;
+  padding: 0 0 10px; margin-bottom: 5px; line-height: 1.28;
   border-bottom: 2px solid var(--ink); font-size: 21px; font-weight: 700; letter-spacing: .035em;
 }
 h2::before { content: ""; background: currentColor; width: 5px; height: 18px; flex: none; }
