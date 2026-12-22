@@ -53,7 +53,7 @@
     const pixels = c.createImageData(w,h);
     const data = pixels.data;
     const depth = new Float32Array(w*h).fill(-Infinity);
-    const r = quality * .078;
+    const r = quality * .083;
     const path = wire.map(p => project(...p, roll));
     const band = (x, width) => 1/(1+(x/width)**4);
     for (let k = 1; k < path.length; ++k) {
@@ -67,26 +67,30 @@
       const bottom = min(h,Math.ceil(ay+max(0,dy)+r+1));
       for (let y=top; y<bottom; ++y) for (let x=left; x<right; ++x) {
         const px=x+.5-ax, py=y+.5-ay;
-        const t=clamp((px*dx+py*dy)/ll);
-        const ux=px-dx*t, uy=py-dy*t, dd=ux*ux+uy*uy;
+        // Correct the point of tangency for the slope along the optical
+        // axis. Joining projected circles would leave a seam at each link.
+        const along=(px*dx+py*dy)/ll;
+        const across=(py*dx-px*dy)/l/r;
+        if (abs(across)*r>r+.5) continue;
+        let front=sqrt(max(0,1-across*across));
+        const t=clamp(along+front*r*dz/len3/ll);
+        const ux=px-dx*t, uy=py-dy*t;
+        const dd=ux*ux+uy*uy;
         if (dd>(r+.5)**2) continue;
-        const across=(uy*dx-ux*dy)/l/r;
-        const front=sqrt(max(0,1-dd/(r*r)));
-        const surface=z0*quality+t*dz+front*r;
+        const nx=ux/r, ny=uy/r;
+        const nz=sqrt(max(0,1-dd/(r*r)));
+        const surface=z0*quality+t*dz+nz*r;
         const i=y*w+x;
         if (surface<=depth[i]) continue;
         depth[i]=surface;
-
-        const nx=ux/r-front*dz*dx/l/len3;
-        const ny=uy/r-front*dz*dy/l/len3;
-        const nz=front*l/len3;
+        if ((k===1 && t===0) || (k===path.length-1 && t===1)) front=nz*len3/l;
         const rx=2*nz*nx, ry=2*nz*ny, rz=2*nz*nz-1;
         const field=ry+.18*rx-.24*rz+.14*x/w;
         const strip=sin(5*rx + 3*rz + 6*x/w);
         const soft=clamp(.5-field*1.3);
         const edge=band(front-.28,.114);
         const highlight=band(field+.42,.19)+.9*band(field-.77,.085);
-        const grain=(random()-.5)*8;
+        const grain=(random()-.5)*5;
         const lum=clamp(27+soft*119+highlight*145+edge*114+strip*(21+35*soft)
           +35*band(ry-.46,.27)-34*band(across,.31)+grain, 14, 255);
         const j=i*4;
@@ -133,10 +137,10 @@
     canvas.height=Math.round(h*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const narrow=w/h<1.85;
-    scale=min(w/(narrow?5.75:6.35),h/(narrow?4.45:3.22));
+    scale=min(w/(narrow?5.75:6.35),h/(narrow?4.58:3.54));
     if (!model || compact!==narrow) {
       compact=narrow;
-      model=renderMetal(compact?-.48:-.215,compact?105:194);
+      model=renderMetal(compact ? -.48 : -.22,compact?105:194);
     }
     lastCount=-1;
     repaint();
@@ -162,14 +166,14 @@
     elapsed+=dt;
     const time=still?0:elapsed;
     const amount=Math.log10(count+1);
-    if (count!==lastCount) lastCount=count;
+    lastCount=count;
     pulse=still?0:pulse*Math.exp(-dt*4.5);
     cursor+=(target-cursor)*(1-Math.exp(-dt*6));
     pitch+=(targetPitch-pitch)*(1-Math.exp(-dt*6));
     near+=(px0<0?-near:1-near)*(1-Math.exp(-dt*8));
     canvas.style.transform=still?'none':'perspective(1500px) rotateX('+(-pitch*6)+'deg) rotateY('+(cursor*10)+'deg)';
     const tilt=still?0:sin(time*.58)*.013+cursor*.032-pulse*.025;
-    const cx=w*.499,cy=h*(compact?.49:.475)+(still?0:sin(time*1.12)*2.8-pulse*5);
+    const cx=w*.499,cy=h*(compact ? .49 : .47)+(still?0:sin(time*1.12)*2.8-pulse*5);
     ctx.clearRect(0,0,w,h);
     ctx.save();
     ctx.translate(cx,cy);
@@ -197,8 +201,8 @@
     }
 
     ctx.save();
-    ctx.translate(-.24*scale,h*.405-3*sin(time));
-    ctx.scale(scale*2.32,scale*.145);
+    ctx.translate(-.52*scale,h*.404-2*sin(time));
+    ctx.scale(scale*2.68,scale*.16);
     const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
     shadow.addColorStop(0,'rgba(13,18,23,.22)');
     shadow.addColorStop(.45,'rgba(13,18,23,.10)');

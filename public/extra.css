@@ -84,7 +84,7 @@ td:first-child, th:first-child { text-align: left; }
 
 @media (min-width: 981px) {
   #rightColumn { display: flex; flex-direction: column; }
-  #rightColumn #simControlPanel { order: -1; margin-bottom: 34px; }
+  #rightColumn #simControlPanel { order: -1; margin-bottom: 26px; }
   #rightColumn:has(#probeDesignDiv:not([style*="display: none"])) #simControlPanel,
   #rightColumn:has(#powerDiv:not([style*="display: none"])) #simControlPanel { order: 1; }
 }
@@ -211,4 +211,22 @@ td:first-child, th:first-child { text-align: left; }
 }
 @media (prefers-reduced-motion:reduce) {
   #tournamentTable td[style*="lightgrey" i] { background: #eee !important; box-shadow: none; }
+}
+
+/* The price tape belongs to the selected holding. Unobserved intervals stay empty. */
+.tape { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.tape figcaption { display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: 14px; }
+.tape small { margin-left: auto; }
+.tape canvas { display: block; height: 82px; width: 100%; }
+.table1 tbody tr:not([tabindex="-1"]) { cursor: crosshair; }
+.table1 tbody tr.selected { background: #e9ebec; box-shadow: inset 3px 0 #18191b; }
+.table1 tbody tr:focus-visible { outline-offset: -2px; }
+.table1 td { min-width: 42px; }
+.table1 td:first-child { padding-left: 11px; font-weight: 700; }
+#manufacturingDiv #wireBuyerDiv[style*="display: none"] + .trade,
+#spaceDiv #probeDiv .trade { border-top: none; margin-top: 0; }
+#rightColumn:not(:has(section:not([style*="display: none"]))) #simControlPanel { margin-bottom: 0; }
+#simControlPanel input:focus-visible, #swarmSlider input:focus-visible { outline-width: 1px; outline-style: dashed; outline-offset: 0; }
+@media (max-width: 710px) {
+  .registration { display: none; }
 }

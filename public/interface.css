@@ -107,7 +107,7 @@ progress::-moz-progress-bar { background: #404245; }
   border-bottom: 0;
   border-radius: 7px 7px 0 0;
 }
-.mark::after { content: ""; position: absolute; width: 8px; height: 21px; left: 11px; bottom: 0; background: var(--paper); }
+.mark::after { content: ""; position: absolute; width: 8px; height: 22px; left: 10px; bottom: -2px; background: var(--paper); }
 .wordmark {
   font: 1000 18px/.85 "Arial Black", Arial, sans-serif;
   letter-spacing: -.065em; transform: scaleX(1.12); transform-origin: left;
@@ -198,7 +198,7 @@ summary::-webkit-details-marker { display: none; }
 .history span:not(:empty) { display: block; padding: 8px 0; border-top: 1px solid #424446; font-size: 13px; color: #d6d7d8; }
 .workspace {
   display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: var(--gap);
-  padding: clamp(28px,4.4vh,54px) 0 50px; align-items: start;
+  padding: clamp(28px,4.4vh,54px) 0 30px; align-items: start;
 }
 .workspace > *, .workspace section { min-width: 0; }
 .workspace:has(#compDiv[style*="display: none"]):has(#businessDiv:not([style*="display: none"])) {
