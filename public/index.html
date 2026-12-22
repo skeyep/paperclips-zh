@@ -242,43 +242,61 @@
             </div>
             <div id="tournamentLabel">
               <span id="tourneyDisplay">选择策略并运行锦标赛，获得预判值</span>
+              <span id="handNumber"></span>
             </div>
             <div id="tournamentStuff" hidden>
               <progress id="roundProgress" max="10" value="0" aria-label="锦标赛进度"></progress>
-              <div id="tournamentTable">
-                <div class="match">
-                  <b>收益矩阵</b>
-                  <span id="horizStrat"></span><span id="vertStrat"></span>
-                </div>
-              <table class="table2" aria-label="收益矩阵">
-              <tr>
-              <th>行／列</th>
-              <th><span id="vLabela">行动 A</span></th>
-              <th><span id="vLabelb">行动 B</span></th>
-              </tr>
-              <tr>
-              <th scope="row"><span id="hLabela">行动 A</span></th>
-              <td id="payoffCellAA"><span id=aaPayoffH>0</span><i>／</i><span id=aaPayoffV>0</span></td>
-              <td id="payoffCellAB"><span id=abPayoffH>0</span><i>／</i><span id=abPayoffV>0</span></td>
-              </tr>
-              <tr>
-              <th scope="row"><span id="hLabelb">行动 B</span></th>
-              <td id="payoffCellBA"><span id=baPayoffH>0</span><i>／</i><span id=baPayoffV>0</span></td>
-              <td id="payoffCellBB"><span id=bbPayoffH>0</span><i>／</i><span id=bbPayoffV>0</span></td>
-              </tr>
-              </table>
+              <div id="matchReview" hidden>
+                <label for="matchPicker">逐场回看</label>
+                <select id="matchPicker"></select>
               </div>
-              <div id="tournamentResultsTable" style="display: none">
+              <div id="tournamentTable">
+                <div class="match"><b>收益矩阵</b><span id="payoffKey">每手得分　行方 ／ 列方</span></div>
+                <table class="table2" aria-label="收益矩阵" aria-describedby="payoffKey">
+                  <thead>
+                    <tr>
+                      <th>行 ＼ 列</th>
+                      <th scope="col"><b>A</b> <span id="vLabela"></span></th>
+                      <th scope="col"><b>B</b> <span id="vLabelb"></span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row"><b>A</b> <span id="hLabela"></span></th>
+                      <td id="payoffCellAA"><span id="aaPayoffH"></span><i>／</i><span id="aaPayoffV"></span><small hidden></small></td>
+                      <td id="payoffCellAB"><span id="abPayoffH"></span><i>／</i><span id="abPayoffV"></span><small hidden></small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><b>B</b> <span id="hLabelb"></span></th>
+                      <td id="payoffCellBA"><span id="baPayoffH"></span><i>／</i><span id="baPayoffV"></span><small hidden></small></td>
+                      <td id="payoffCellBB"><span id="bbPayoffH"></span><i>／</i><span id="bbPayoffV"></span><small hidden></small></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div id="matchHands" hidden>
+                  <div class="sides">
+                    <span>行 <b id="horizStrat"></b> <strong id="rowGain"></strong></span>
+                    <span>列 <b id="vertStrat"></b> <strong id="colGain"></strong></span>
+                  </div>
+                  <div class="hand-strip">
+                    <div class="side-names" aria-hidden="true"><span>行</span><span>列</span></div>
+                    <div id="handHistory" role="group" aria-label="逐手记录"></div>
+                  </div>
+                  <div id="handDetail"></div>
+                </div>
+              </div>
+              <div id="tournamentResultsTable" style="display:none">
                 <h3 id="tournamentHeading">锦标赛结果</h3>
-                <ol class="standings">
-                  <li id="results0" hidden><span></span><b></b></li>
-                  <li id="results1" hidden><span></span><b></b></li>
-                  <li id="results2" hidden><span></span><b></b></li>
-                  <li id="results3" hidden><span></span><b></b></li>
-                  <li id="results4" hidden><span></span><b></b></li>
-                  <li id="results5" hidden><span></span><b></b></li>
-                  <li id="results6" hidden><span></span><b></b></li>
-                  <li id="results7" hidden><span></span><b></b></li>
+                <div class="score-head"><span>策略</span><span>本手</span><span>出手</span><span>均分</span><span>总分</span></div>
+                <ol class="standings" aria-labelledby="tournamentHeading">
+                  <li id="results0" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results1" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results2" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results3" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results4" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results5" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results6" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
+                  <li id="results7" hidden><span></span><span class="gained"></span><span class="played"></span><span class="average"></span><b></b></li>
                 </ol>
               </div>
             </div>
@@ -358,6 +376,7 @@
   <script type="text/javascript" src="combat.js"></script>
   <script type="text/javascript" src="globals.js"></script>
   <script type="text/javascript" src="projects.js"></script>
+  <script src="scoreboard.js"></script>
   <script type="text/javascript" src="logic.js"></script>
   <script type="text/javascript" src="plugins/AutoSaveNotice.js"></script>
   <script type="text/javascript" src="Loop.js"></script>

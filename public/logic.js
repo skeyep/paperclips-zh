@@ -1023,8 +1023,6 @@ function cacheDOMElements(){
     portValueElement =                  document.getElementById('portValue');
     investStratElement =                document.getElementById("investStrat");
     btnRunTournamentElement =           document.getElementById("btnRunTournament");
-    vertStratElement =                  document.getElementById("vertStrat");
-    horizStratElement =                 document.getElementById("horizStrat");
     vLabelaElement =                    document.getElementById("vLabela");
     vLabelbElement =                    document.getElementById("vLabelb");
     hLabelaElement =                    document.getElementById("hLabela");
@@ -1041,10 +1039,6 @@ function cacheDOMElements(){
     tournamentTableElement =            document.getElementById("tournamentTable");
     tournamentResultsTableElement =     document.getElementById("tournamentResultsTable");
     tourneyDisplayElement =             document.getElementById("tourneyDisplay");
-    payoffCellAAElement =               document.getElementById("payoffCellAA");
-    payoffCellABElement =               document.getElementById("payoffCellAB");
-    payoffCellBAElement =               document.getElementById("payoffCellBA");
-    payoffCellBBElement =               document.getElementById("payoffCellBB");
     clipmakerLevel2Element =            document.getElementById('clipmakerLevel2');
     clipperCostElement =                document.getElementById('clipperCost');
     megaClipperLevelElement =           document.getElementById('megaClipperLevel');
@@ -1216,8 +1210,6 @@ var secValueElement;
 var portValueElement;
 var investStratElement;
 var btnRunTournamentElement;
-var vertStratElement;
-var horizStratElement;
 var vLabelaElement;
 var vLabelbElement;
 var hLabelaElement;
@@ -1234,10 +1226,6 @@ var autoTourneyStatusElement;
 var tournamentTableElement;
 var tournamentResultsTableElement;
 var tourneyDisplayElement;
-var payoffCellAAElement;
-var payoffCellABElement;
-var payoffCellBAElement;
-var payoffCellBBElement;
 var clipmakerLevel2Element;
 var clipperCostElement;
 var megaClipperLevelElement;
@@ -2706,8 +2694,7 @@ function pickStrats(roundNum) {
     strats[h].currentPos = 1;
     strats[v].currentPos = 2;
 
-    setReadout(vertStratElement, vStrat.name);
-    setReadout(horizStratElement, hStrat.name);
+    tournamentBoard.start(hStrat, vStrat);
 
 }
 
@@ -2756,15 +2743,12 @@ function newTourney(){
     rCounter = 0;
 
     tournamentStuffElement.hidden = false;
-    tournamentResultsTableElement.style.display = "none";
-    document.getElementById("roundProgress").value = 0;
-    document.getElementById("tournamentHeading").textContent = "得分";
-    setReadout(tourneyDisplayElement, "选择策略并运行锦标赛，获得预判值");
-
     high = 0;
     tourneyInProg = 1;
     currentRound = 0;
     rounds = strats.length * strats.length;
+    tournamentBoard.reset();
+    setReadout(tourneyDisplayElement, rounds + " 场　每场 " + tournamentBoard.perMatch + " 手");
     for (i=0; i<strats.length; i++){
         strats[i].currentScore = 0;
     }
@@ -2775,8 +2759,6 @@ function newTourney(){
     generateGrid();
 
     btnRunTournamentElement.disabled = stratPickerElement.value == 10;
-    setReadout(horizStratElement, "");
-    setReadout(vertStratElement, "");
 
 
 }
@@ -2894,7 +2876,7 @@ function declareWinner(){
            bB=beatBoost;
           }
 
-       tourneyReport("第 " + rounds + " / " + rounds + " 回合");
+       const priorYomi = yomi;
        yomi = yomi + strats[pick].currentScore * yomiBoost * beatBoost;
        setReadout(yomiDisplayElement, formatWithCommas(yomi));
 
@@ -2928,8 +2910,8 @@ function declareWinner(){
 
             }
 
-    populateTourneyReport();
-    displayTourneyReport();
+    resultsFlag = 1;
+    tournamentBoard.finish(yomiBoost * beatBoost, yomi - priorYomi);
 
     }
 
@@ -2946,119 +2928,38 @@ function calculateStratsBeat(){
 
 }
 
-// The live table sorts a copy. Only the original tournament determines rewards.
-function populateTourneyReport(ranking = results) {
-    const best = Math.max(1, ranking[0].currentScore);
-    tourneyResultsElements.forEach((row, index) => {
-        const entry = ranking[index];
-        row.hidden = !entry;
-        if (!entry) return;
-        setReadout(row.firstElementChild, entry.name);
-        setReadout(row.lastElementChild, formatWithCommas(entry.currentScore));
-        row.classList.toggle("chosen", entry === strats[pick]);
-        row.style.setProperty("--score", 100 * entry.currentScore / best + "%");
-    });
-}
-
-function displayTourneyReport(){
-    resultsFlag = 1;
-    setReadout(vertStratElement, "");
-    setReadout(horizStratElement, "");
-    document.getElementById("tournamentHeading").textContent = "锦标赛结果";
-    tournamentResultsTableElement.style.display = "";
-}
-
-function tourneyReport(message){
-    setReadout(tourneyDisplayElement, message);
-}
-
+// The two sides use transposed entries. When both are the same strategy
+// both additions still apply, including when the strategy plays two moves.
 function calcPayoff(hm, vm){
-    if (hm==1 && vm==1){
-
-        payoffCellAAElement.style.backgroundColor = "LightGrey";
-
-        strats[h].currentScore = strats[h].currentScore + payoffGrid.valueAA;
-        strats[v].currentScore = strats[v].currentScore + payoffGrid.valueAA;
-
-    } else if (hm==1 && vm==2){
-
-        payoffCellABElement.style.backgroundColor = "LightGrey";
-
-        strats[h].currentScore = strats[h].currentScore + payoffGrid.valueAB;
-        strats[v].currentScore = strats[v].currentScore + payoffGrid.valueBA;
-
-    } else if (hm==2 && vm==1){
-
-        payoffCellBAElement.style.backgroundColor = "LightGrey";
-
-        strats[h].currentScore = strats[h].currentScore + payoffGrid.valueBA;
-        strats[v].currentScore = strats[v].currentScore + payoffGrid.valueAB;
-
-    } else if (hm==2 && vm==2){
-
-        payoffCellBBElement.style.backgroundColor = "LightGrey";
-
-        strats[h].currentScore = strats[h].currentScore + payoffGrid.valueBB;
-        strats[v].currentScore = strats[v].currentScore + payoffGrid.valueBB;
-
-    }
-
+    const {valueAA, valueAB, valueBA, valueBB} = payoffGrid;
+    const rowPoints = hm === 1 ? (vm === 1 ? valueAA : valueAB) : (vm === 1 ? valueBA : valueBB);
+    const colPoints = vm === 1 ? (hm === 1 ? valueAA : valueAB) : (hm === 1 ? valueBA : valueBB);
+    hStrat.currentScore += rowPoints;
+    vStrat.currentScore += colPoints;
+    tournamentBoard.record(hm, vm, rowPoints, colPoints);
 }
-
 
 function round(roundNum){
-    roundSetup();
-    roundLoop();
+    rCounter = 0;
+    pickStrats(roundNum);
+    setReadout(tourneyDisplayElement, "第 " + (roundNum+1) + " / " + rounds + " 场");
+    runHand();
 
-    function roundSetup(){
-        rCounter = 0;
-        pickStrats(roundNum);
-        tourneyReport("第 " + (roundNum+1) + " / " + rounds + " 回合");
-        tournamentResultsTableElement.style.display = "";
-    }
-
-
-    function roundLoop(){
-    if (rCounter<10){
-        runRound();
-        setTimeout(function(){clearGrid();}, 50);
-        } else {
-        currentRound++;
-        runTourney();
+    function runHand() {
+        if (rCounter >= tournamentBoard.perMatch) {
+            currentRound++;
+            runTourney();
+            return;
         }
-    }
-
-
-    function clearGrid() {
-
-        payoffCellAAElement.style.backgroundColor = "white";
-        payoffCellABElement.style.backgroundColor = "white";
-        payoffCellBAElement.style.backgroundColor = "white";
-        payoffCellBBElement.style.backgroundColor = "white";
-
-
-        setTimeout(function(){roundLoop();}, 50);
-
-    }
-
-    function runRound() {
-
         rCounter++;
-
         hMovePrev = hMove;
         vMovePrev = vMove;
         hMove = hStrat.pickMove();
         vMove = vStrat.pickMove();
-
         calcPayoff(hMove, vMove);
-        const progress = document.getElementById("roundProgress");
-        progress.max = 10 * rounds;
-        progress.value = 10 * roundNum + rCounter;
-        if (rCounter === 1 || rCounter % 2 === 0) {
-            populateTourneyReport(strats.slice().sort((a,b) => b.currentScore - a.currentScore));
-        }
+        setTimeout(runHand, 100);
     }
-    }
+}
 
 function synchroniseStratPicker(){
   pick = Number(stratPickerElement.value);
