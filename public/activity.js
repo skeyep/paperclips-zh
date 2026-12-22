@@ -97,6 +97,7 @@
   window.addEventListener('resize',syncPositions);
   document.addEventListener('scroll',syncPositions,{passive:true,capture:true});
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) for(const key of tags.keys()) remove(key); });
+  document.addEventListener('paperclips:price',e=>show('margin',e.detail,{currency:true,precision:2}));
   document.addEventListener('paperclips:debit',e=>show('funds',-e.detail,{currency:true,precision:2}));
   document.addEventListener('paperclips:tournament',e=>show('operations',e.detail,{tournament:true}));
 

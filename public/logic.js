@@ -3876,18 +3876,22 @@ function sellClips(clipsDemanded){
     }
 }
 
-function raisePrice(){
-    margin = (Math.round((margin + .01)*100))/100;
-    setReadout(demandElement, demand.toFixed(2));
+// All price controls settle in whole cents, including a drag across many ticks.
+function setUnitPrice(cents){
+    if (!Number.isSafeInteger(cents)) return;
+    margin = Math.max(1, cents) / 100;
+    demandCurve();
     setReadout(marginElement, margin.toFixed(2));
+    setReadout(demandElement, formatWithCommas(demand * 10, 0));
+    btnLowerPriceElement.disabled = margin <= .01;
+}
+
+function raisePrice(){
+    setUnitPrice(Math.round(margin * 100) + 1);
 }
 
 function lowerPrice(){
-    if (margin >= .01){
-    margin = (Math.round((margin - .01)*100))/100;
-    setReadout(demandElement, demand.toFixed(2));
-    setReadout(marginElement, margin.toFixed(2));
-    }
+    setUnitPrice(Math.round(margin * 100) - 1);
 }
 
 function updateStats(){

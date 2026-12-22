@@ -68,22 +68,46 @@
   }
   const dark='#222427', mid='#858a8f', light='#d5d8da', paper='#fafafa', signal='#e5d891';
 
-  // The same inverse price/demand relation as demandCurve(). The crosshair
-  // previews an alternative cent price without changing it.
-  let shownPrice=margin, lastPrice, lastFactor;
+  // Keep the visible cent scale fixed under a held pointer. Outside a drag,
+  // ease to the next scale when the price reaches the edge of the chart.
+  function priceRange(price) {
+    const ref = max(1,25 * 2**Math.round(Math.log2(price/.25)));
+    const low = max(1,Math.floor(ref*.38));
+    return {low,high:max(low+2,Math.ceil(ref*2.38))};
+  }
+  let shownPrice=margin, lastPrice, lastFactor, drag=null, overKnob=false;
+  let {low,high}=priceRange(margin);
+  const knob=document.createElement('span');
+  knob.className='price-knob';
+  knob.tabIndex=0;
+  knob.setAttribute('role','slider');
+  knob.setAttribute('aria-label','单价');
+  knob.setAttribute('aria-valuemin','0.01');
   const curve=instrument('price-curve',get('demand').closest('.row'),(view,dt)=>{
     const {ctx:c,width:w,height:h,pointer}=view;
     const factor=8*marketing*marketingEffectiveness*demandBoost*(1+prestigeU/10);
-    if (reduced.matches) shownPrice=margin;
-    else shownPrice+=(margin-shownPrice)*(1-Math.exp(-dt*13));
-    const left=6, right=w-9, top=8, bottom=h-10;
-    const reference=max(.01, .25 * 2**Math.round(Math.log2(margin/.25)));
-    const minimum=max(.01,Math.floor(reference*.38*100)/100);
-    const maximum=max(minimum+.02,Math.ceil(reference*2.38*100)/100);
+    const range=priceRange(margin);
+    const ease=reduced.matches ? 1 : 1-Math.exp(-dt*16);
+    const approach=(a,b)=>Math.abs(a-b)<.0001 ? b : a+(b-a)*ease;
+    shownPrice=drag ? margin : approach(shownPrice,margin);
+    if (!drag) {
+      low=approach(low,range.low);
+      high=approach(high,range.high);
+    }
+    const left=9, right=w-9, top=9, bottom=h-10;
+    const minimum=low/100, maximum=high/100;
     const px=price=>left+(right-left)*clamp((price-minimum)/(maximum-minimum));
-    const ceiling=max(10,Math.ceil(factor/minimum/10)*10);
-    const py=price=>bottom-(bottom-top)*factor/(ceiling*max(minimum,price));
+    const py=price=>bottom-(bottom-top)*minimum/max(minimum,price);
     const x=px(shownPrice), y=py(shownPrice);
+    knob.style.transform='translate('+x+'px,'+y+'px)';
+    const priceText=margin.toFixed(2);
+    const valueText='$'+priceText+'，市场需求 '+formatWithCommas(demand*10,0)+'%';
+    const limit=max(margin,(drag ? drag.high:range.high)/100).toFixed(2);
+    if (knob.getAttribute('aria-valuemax')!==limit) knob.setAttribute('aria-valuemax',limit);
+    if (knob.getAttribute('aria-valuetext')!==valueText) {
+      knob.setAttribute('aria-valuenow',priceText);
+      knob.setAttribute('aria-valuetext',valueText);
+    }
     c.setLineDash([2,5]);
     for (const v of [.25,.5,.75]) line(c,left,bottom-(bottom-top)*v,right,bottom-(bottom-top)*v,light);
     c.setLineDash([]);
@@ -103,20 +127,93 @@
     fill.addColorStop(0,'#1a1d2125');fill.addColorStop(1,'#1a1d2102');
     c.fillStyle=fill;c.fill();
     line(c,x,y,x,bottom,dark);
-    disc(c,x,y,5,signal,dark);disc(c,x,y,1.75,dark);
-    if (pointer!==null){
-      const price=Math.round((minimum+(maximum-minimum)*clamp((w*pointer-left)/(right-left)))*100)/100;
-      const u=px(price),v=py(price);
-      line(c,u,top,u,bottom,'#63676a');disc(c,u,v,3.8,paper,dark);
-      const value='$'+price.toFixed(2)+'  /  '+formatWithCommas(factor/price,0)+'%';
+    const contact=drag || overKnob || knob.matches(':focus-visible');
+    if (contact || pointer!==null) {
+      const price=contact ? margin :
+        Math.round(low+(high-low)*clamp((w*pointer-left)/(right-left)))/100;
+      const u=contact ? x : px(price), v=contact ? y : py(price);
+      if (!contact) {
+        line(c,u,top,u,bottom,'#63676a');disc(c,u,v,3.8,paper,dark);
+      }
+      const percent=contact ? demand*10 : factor/price;
+      const value='$'+price.toFixed(2)+'  /  '+formatWithCommas(percent,0)+'%';
       c.font='600 12px Consolas,monospace';c.textBaseline='middle';
-      const width=min(c.measureText(value).width+16,w-8);
-      const tx= u+w*.03+width>right ? max(0,u-width-9):u+9;
-      const ty=max(0,min(v-12,bottom-23));
+      const gap=contact ? 19:9;
+      const width=min(c.measureText(value).width+16,max(u,w-u)-gap-2);
+      const tx= u+gap+width>w-2 ? u-width-gap:u+gap;
+      const ty=max(0,min(v-(drag ? 30:12),bottom-23));
       c.fillStyle=dark;c.fillRect(tx,ty,width,23);
       c.fillStyle=paper;c.fillText(value,tx+8,ty+12,width-16);
     }
-    return Math.abs(shownPrice-margin)>.00002;
+    return !drag && (shownPrice!==margin || low!==range.low || high!==range.high);
+  });
+  const control=document.createElement('div');
+  control.className='price-control';
+  curve.el.after(control);
+  control.append(curve.el,knob);
+  const cents=()=>Math.round(margin*100);
+  function announceChange(start) {
+    if (cents()!==start) {
+      document.dispatchEvent(new CustomEvent('paperclips:price',{detail:(cents()-start)/100}));
+    }
+  }
+  function movePrice(e) {
+    if (drag?.id!==e.pointerId) return;
+    const offset=Math.round((e.clientX-drag.x)*drag.step);
+    const next=max(drag.low,min(drag.high,drag.start+offset));
+    if (next!==cents()) {
+      setUnitPrice(next);
+      wake(curve);
+    }
+  }
+  function releasePrice() {
+    if (!drag) return;
+    const {id,start}=drag;
+    drag=null;
+    knob.removeAttribute('data-dragging');
+    if (knob.hasPointerCapture(id)) knob.releasePointerCapture(id);
+    announceChange(start);
+    wake(curve);
+  }
+  knob.addEventListener('pointerdown',e=>{
+    if (drag || !e.isPrimary || e.button!==0 || curve.width<=18) return;
+    e.preventDefault();
+    knob.focus({preventScroll:true});
+    knob.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,start:cents(),low:min(cents(),Math.round(low)),
+      high:max(cents(),Math.round(high)),step:(high-low)/(curve.width-18)};
+    knob.setAttribute('data-dragging','');
+    wake(curve);
+  });
+  knob.addEventListener('pointermove',movePrice);
+  knob.addEventListener('pointerup',e=>{
+    if (drag?.id!==e.pointerId) return;
+    movePrice(e);
+    releasePrice();
+  });
+  for (const name of ['pointercancel','lostpointercapture']) {
+    knob.addEventListener(name,e=>{if (drag?.id===e.pointerId) releasePrice();});
+  }
+  window.addEventListener('blur',releasePrice);
+  window.addEventListener('pagehide',releasePrice);
+  window.addEventListener('resize',releasePrice);
+  document.addEventListener('visibilitychange',releasePrice);
+  knob.addEventListener('pointerenter',e=>{overKnob=e.pointerType!=='touch';wake(curve);});
+  knob.addEventListener('pointerleave',()=>{overKnob=false;wake(curve);});
+  knob.addEventListener('focus',()=>wake(curve));
+  knob.addEventListener('blur',()=>{releasePrice();wake(curve);});
+  knob.addEventListener('contextmenu',e=>e.preventDefault());
+  knob.addEventListener('keydown',e=>{
+    if (e.key==='Escape') return releasePrice();
+    if (drag || e.altKey || e.metaKey || e.ctrlKey) return;
+    const start=cents();
+    const next={ArrowLeft:start-1,ArrowDown:start-1,ArrowRight:start+1,ArrowUp:start+1,
+      PageDown:start-10,PageUp:start+10,Home:1,End:Math.round(high)}[e.key];
+    if (next===undefined) return;
+    e.preventDefault();
+    setUnitPrice(next);
+    announceChange(start);
+    wake(curve);
   });
   get('btnLowerPrice').addEventListener('click',()=>wake(curve));
   get('btnRaisePrice').addEventListener('click',()=>wake(curve));

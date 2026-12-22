@@ -436,7 +436,53 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 
 /* Mechanical and price readouts follow the actions in their own sections. */
 .instrument { display:block; width:100%; min-width:0; margin:0; }
-.price-curve { height:66px; cursor:crosshair; margin-bottom:13px; touch-action:pan-y; }
+button[data-repeat], .price-knob {
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+/* The strip fills as the interval between clicks shortens. */
+:is(#btnMakePaperclip,.workspace button):enabled[data-repeating] {
+  background-image:linear-gradient(var(--signal),var(--signal));
+  background-repeat:no-repeat; background-position:left bottom;
+  background-size:100% 3px; box-shadow:none;
+  animation:repeat-speed 2.9s cubic-bezier(.2,.6,.4,1) both;
+}
+@keyframes repeat-speed {
+  from { background-size:12% 3px; }
+  to { background-size:100% 3px; }
+}
+.price-control { position:relative; margin-bottom:13px; }
+.price-curve { height:66px; cursor:crosshair; touch-action:pan-y; }
+.price-knob {
+  position:absolute; left:-22px; top:-22px; width:44px; height:44px;
+  display:grid; place-items:center; touch-action:none; cursor:grab;
+  outline:none;
+}
+.price-knob::before, .price-knob::after {
+  content:""; grid-area:1/1; border-radius:50%; background:var(--ink);
+}
+.price-knob::before {
+  width:10px; height:10px; border:1px solid var(--ink); background:var(--signal);
+  box-shadow:0 0 0 3px #15161712;
+  transition:box-shadow .16s, transform .16s;
+}
+.price-knob::after { width:4px; height:4px; }
+.price-knob:focus-visible::before { outline:2px solid var(--ink); outline-offset:4px; }
+@media (hover:hover) {
+  .price-knob:hover::before { transform:scale(1.15); box-shadow:0 0 0 5px #1516171a; }
+}
+.price-knob[data-dragging] { cursor:grabbing; }
+.price-knob[data-dragging]::before {
+  transform:scale(1.2); box-shadow:0 0 0 4px #e5d89169,0 0 0 5px #15161744;
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(#btnMakePaperclip,.workspace button):enabled[data-repeating] { animation:none; }
+  .price-knob::before { transition:none; }
+}
+@media (forced-colors:active) {
+  .price-knob::before { border-color:ButtonText; background:Canvas; }
+  .price-knob::after { background:ButtonText; }
+}
 .wire-line { height:98px; border-bottom:1px solid var(--line); margin-bottom:8px; }
 @media (min-width:981px) and (max-height:815px) {
   .hero { min-height:232px; }
