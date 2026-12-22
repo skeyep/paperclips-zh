@@ -121,7 +121,10 @@ const tournamentBoard = (() => {
     if (payout) {
       const {selected, scores, multiplier, boost, bonus} = payout;
       const parts = [formatWithCommas(scores[selected])];
-      if (multiplier > 1) parts.push(' × ' + multiplier + '（击败 ' + multiplier + ' 种）');
+      if (multiplier > 1) {
+        const position = tiedBehind(strats[selected]) ? '其后 ' + multiplier + ' 种，含同分' : '击败 ' + multiplier + ' 种';
+        parts.push(' × ' + multiplier + '（' + position + '）');
+      }
       if (boost > 1) parts.push(' × ' + boost + '（心智理论）');
       if (bonus) parts.push(' + ' + formatWithCommas(bonus) + '（名次奖励）');
       if (parts.length > 1) {
@@ -136,7 +139,7 @@ const tournamentBoard = (() => {
     entrants.forEach((entry,i) => {
       const row = tourneyResultsElements[i];
       player(row, entry);
-      row.classList.toggle('chosen', i === payout.selected);
+      row.classList.toggle('chosen', i === (payout?.selected ?? pick));
       row.querySelector('.lanes').style.setProperty('--total', entry.currentScore / best);
     });
     tracks = [];

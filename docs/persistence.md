@@ -1,90 +1,32 @@
-# Universal Paperclips
-## Persistence
-Universal Paperclips is a simple web game implemented in HTML and Javascript and uses client side storage to persist the state of the users game. The game state during runtime is held in a large quantity of global variables, some of these global variables are declared in [globals.js](../public/globals.js) but most are scattered around each of the Javascript files.
+# 存档与恢复
 
-A collection of functions at [main.js:4700](../public/main.js) read and write the global state into the browsers local storage. The persistence functions are;
+玩家操作见 [存档与迁移](../README.md#存档与迁移)。本页说明浏览器存储和 JSON 备份如何对应。
 
-- `save()`, `save1()` and `save2()`
-- `load()`, `load1()` and `load2()`
-- `reset()`
-- `loadPrestige()`
+## 存储位置
 
-### Saving
-The `save()` function is called in the slow game loop ([main.js:4594](../public/main.js)) so progress is saved automatically. The save is throttled to be called once every 250 iterations (slow game loop runs every 100ms) or once every 25 seconds. The `save()` function creates a `saveGame` object which contains the values of each of the global variables mapped by their names. Arrays are also built up from the `projects`, `activeProjects` and `allStrats` arrays. The arrays and objects created are then JSON encoded and saved into local storage;
+[游戏循环](../public/main.js)在启动时读取同源的 `localStorage`，正常运行时约每 25 秒保存一次。页面转入后台或正常离开时会补存，新建锦标赛、开始运行和完成结算也会保存。浏览器崩溃或被系统强行终止时，恢复点取决于最近一次成功保存。
 
-```javascript
-localStorage.setItem("saveGame",JSON.stringify(saveGame));
-localStorage.setItem("saveProjectsUses",JSON.stringify(projectsUses));
-localStorage.setItem("saveProjectsFlags",JSON.stringify(projectsFlags));
-localStorage.setItem("saveProjectsActive",JSON.stringify(projectsActive));
-localStorage.setItem("saveStratsActive",JSON.stringify(stratsActive));
-```
+| 键名 | 内容 |
+| --- | --- |
+| `saveGame` | 生产、资金、投资、计算资源、锦标赛、蜂群、探测器和战斗等运行状态 |
+| `saveProjectsUses` | 按项目定义顺序保存的剩余触发次数 |
+| `saveProjectsFlags` | 按相同顺序保存的项目完成标记 |
+| `saveProjectsActive` | 当前项目列表中的项目 ID，保留显示顺序 |
+| `saveStratsActive` | 已解锁的策略标记 |
+| `savePrestige` | 原作的宇宙与模拟周目加成，各槽位共用 |
 
-The other save functions (`save1()` and `save2()`) do the exact same thing but suffix the local storage keys with a number which looks like it provides multiple save slots. The save slots can be used by the disabled cheat buttons in [index.html:300](../public/index.html).
+前五个键组成自动存档。键名末尾加 `1` 或 `2` 对应原有的手动槽位。游戏内重开会清除自动存档，保留手动备份和周目加成。面板折叠状态保存在当前标签页的 `sessionStorage` 中，页脚去重标记保存在浏览器本地，两者都不随 JSON 迁移。
 
-### Loading
-The load functions follow a similar pattern to the save functions but in reverse. The JSON save state is loaded and decoded from the browsers local storage and then set on the global state objects. Just like the save functions the load ones are duplicated to support multiple save states.
+## 读写和兼容
 
-```javascript
-var loadGame = JSON.parse(localStorage.getItem("saveGame"));
-var loadProjectsUses = JSON.parse(localStorage.getItem("saveProjectsUses"));
-var loadProjectsFlags = JSON.parse(localStorage.getItem("saveProjectsFlags"));
-var loadProjectsActive = JSON.parse(localStorage.getItem("saveProjectsActive"));
-var loadStratsActive = JSON.parse(localStorage.getItem("saveStratsActive"));
-```
+- [logic.js](../public/logic.js) 中的 `collectProgress` 和 `load` 负责收集和恢复游戏数据。读档会保留中文版扩展的项目字段，已停用的扩展保持关闭。
+- [progress.js](../public/progress.js) 会检查存档结构，在一次写入失败时恢复原值。如果其他标签页已改写自动存档，当前页会暂停保存。可先从当前页导出，刷新后再决定是否恢复备份。
+- [SaveManager.js](../public/plugins/SaveManager.js) 把各槽位和周目数据打包为 JSON。文件内的 `slots` 保存各键原有的 JSON 字符串。导入完成后原页面停止写入，再重新加载。换设备前请保留原始备份。
 
-The game checks for a save on load of [main.js:300](../public/main.js), local storage is checked only for the presence of the item `saveGame`. If the save is present then the `load()` function is called;
+## 恢复中的对局和图表
 
-```javascript
-if (localStorage.getItem("saveGame") != null) {
-    load();
-}
-```
+- 新锦标赛只在创建时扣费。运行中保存的是出招序列和已完成手数，读档时据此重建分数。已结算的比赛恢复榜单，预判值只发放一次。
+- [投资图表](../public/market.js)保留最多 120 秒的收益采样，以及每只持仓最近 28 根 5 秒 K 线。离线期间不生成行情。
+- [太空战斗](../public/combat.js)保存当前编队、位置、存活状态和荣誉结算进度。
 
-### Resetting
-The game allows the first save slot to be erased allowing a new game to be started. This functionality is exposed though the "RESET ALL PROGRESS" debug button and also through a couple of in-game actions;
-
-- The "The Universe Next Door" project where you can escape to a new universe incrementing your universe prestige
-- The "The Universe Within" project where you can escape to a simulated universe incrementing your simulation prestige
-- The "Quantum Temporal Reversion" project where you can return to the start of the game
-
-There is also a `resetFlag` variable in the game state which is initialised to the value `2`. This flag is included within the save data on all slots however is only checked when loading from the first slot. If it's value is not 2 on load then the save data is reset. Nothing in the game actually sets this however so this can't be used without save hacking.
-
-The `reset()` function is responsible for restarting the game. It simply removes the local storage items for the first save slot leaving all other save slots intact. The only way to clear the other save slots is to reset the first slot and then subsequently copy the first slot into the slot you want to clear.
-
-**NOTE: Resetting will not remove the `savePrestige` local storage item so prestige levels cannot be reset this way.**
-
-### Load Prestige
-Prestige is a way to reset the game state while keeping benefits from previous play throughs. Players can prestige by activating one of two end-game projects, "The Universe Next Door" or "The Universe Within". These will set a `savePrestige` local storage item with the new prestige level and reset the game state by calling `reset()`. There are two prestige types, universe and simulation. The prestige level of each type is used to modify a stat with the universe level buffing the market `demand` value and the simulation level buffing the `creativity` value.
-
-The prestige levels are loaded after the main game state in [main:300](../public/main.js);
-
-```javascript
-if (localStorage.getItem("savePrestige") != null) {
-    loadPrestige();
-    refresh();
-}
-```
-
-There is only a single `savePrestige` local storage item, which means it is shared among all save slots. So if a single save slot prestiges then they all do. The prestige level can only be reset using the "Reset Prestige" debug button, which will reset prestige for all save slots since it is shared.
-
-### Local Storage
-The game uses local storage within the browser to store its data. Local storage is a key-value store which the game uses to store JSON data within. The following local storage keys are used by the game;
-
-- `saveGame` - Stores the currency values in the game
-- `saveProjectsUses` - Stores the number of times each project can be used
-- `saveProjectsFlags` - Stores the completion state of each project
-- `saveProjectsActive` - Stores the active state for each project, active projects are available to do
-- `saveStratsActive` - Stores the available strategies
-- `savePrestige` - Stores the number of times the game has been reset
-
-All of the above items are duplicated twice with a numeric suffix except from `savePrestige`.
-
-### Refactoring Ideas
-Both persistence and state management could do with a refactor as neither are very expandable or maintainable. The `save()` function is 288 lines long and each new item being persisted increases that by a line as each state entry is added to the `saveGame` variables individually. This makes the persistence system hard to extend for the plugins.
-
-Ideally the state management would be refactored so that the game state isn't held as global variables. But this would be hard due to the monolithic nature of the whole game implementation. If the game was implemented as a collection of independent modules then the game state could be drastically simplified, but this would be a very large refactor. Instead I think it would be better to refactor from the storage end first.
-
-A `StorageManager` could be implemented which would take away some of the responsibility from `save()`, specifically the interaction with LocalStorage. It would also make it easier to migrate storage from LocalStorage to other things like IndexedDB or even server-side storage. The core game could still generate it's JSON encoded save states but hand them off for `StorageManager` to store. The `StorageManager` could also expose `StorageManager.onSave()` to allow plugins to hook into the save and even loading events.
-
-A `StateManager` could also be implemented which sits on top of `StorageManager`, modules/plugins could register themselves with the state manager which could return an object which is managed for them and serialised into JSON on save without the module needing to do anything. The state manager would aggregate all of game logic together from scoped modules into a single state which can be handed to the storage manager.
+旧版存档中没有记录的出招、图表历史或飞船位置无法精确还原。旧档如仍标记为已开赛，可沿用已有收益矩阵继续运行。只有探测器信任度总用量可用时，系统会从总用量中减去其他分配，恢复采集无人机生产点数。

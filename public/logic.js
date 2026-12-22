@@ -846,18 +846,16 @@ function threnodyLoaded()
     threnodyLoadedBool = true;
 }
 
-var threnodyAudio;
-
 function loadThrenody() {
-    threnodyAudio.src = "test.mp3";
-    threnodyAudio.addEventListener('canplaythrough', threnodyLoaded);
+    // The upstream archive does not include a recording. A deployment with
+    // its own licensed audio can give the Audio object a source in globals.js.
+    if (!threnodyAudio.getAttribute('src') || threnodyLoadedBool) return;
+    if (threnodyAudio.readyState >= 4) threnodyLoaded();
+    else threnodyAudio.addEventListener('canplaythrough', threnodyLoaded, {once:true});
 }
 
-function playThrenody(){
-    if(threnodyLoadedBool)
-    {
-        threnodyAudio.play();
-    }
+function playThrenody() {
+    if (threnodyLoadedBool) threnodyAudio.play().catch(() => {});
 }
 
 // Cache all DOM elements
@@ -3022,6 +3020,13 @@ function calculateShowScore(){
 
 
 
+// The base multiplier counts rows below the selection in the final sort.
+// A tie can be included even though neither side outscored the other.
+function tiedBehind(strategy) {
+    const next = results[results.indexOf(strategy) + 1];
+    return next && next.currentScore === strategy.currentScore;
+}
+
 function declareWinner(){
 
     if (pick<10){
@@ -3041,7 +3046,8 @@ function declareWinner(){
 
     if (milestoneFlag < 15){
 
-       displayMessage("「"+strats[pick].name+"」得 "+strats[pick].currentScore+" 分，击败 "+bB+" 种策略，预判值 +"+formatWithCommas(strats[pick].currentScore * yomiBoost * beatBoost));
+       const placement = tiedBehind(strats[pick]) ? "其后有 "+bB+" 种策略（含同分）" : "击败 "+bB+" 种策略";
+       displayMessage("「"+strats[pick].name+"」得 "+strats[pick].currentScore+" 分，"+placement+"，预判值 +"+formatWithCommas(strats[pick].currentScore * yomiBoost * beatBoost));
 
         }
 
