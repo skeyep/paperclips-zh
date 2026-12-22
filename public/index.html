@@ -35,7 +35,7 @@
           <div class="output">
             <div class="eyebrow">回形针总产量 <small lang="en">TOTAL OUTPUT</small></div>
             <div class="meter" tabindex="0">
-              <span id="clips">0</span><span id="clipCountCrunched">0</span>
+              <span id="clips">0</span><span id="clipCountCrunched">0</span><span id="clipTail" aria-hidden="true" hidden></span>
             </div>
             <button id="btnMakePaperclip" onclick="clipClick(1)">制作回形针</button>
           </div>
@@ -341,7 +341,7 @@
               <div class="row"><span>信任度</span><strong><span id="probeTrustUsedDisplay">0</span> / <span id="probeTrustDisplay">0</span>（上限 <span id="maxTrustDisplay">0</span>）</strong></div>
               <div class="row probe"><span><span class="hint" tabindex="0">速度<span class="popup">影响探索速度</span></span></span><strong><button id="btnLowerProbeSpeed" onclick="lowerProbeSpeed()" aria-label="降低速度">&lt;</button><span id="probeSpeedDisplay">0</span><button id="btnRaiseProbeSpeed" onclick="raiseProbeSpeed()" aria-label="提高速度">&gt;</button></strong></div>
               <div class="row probe"><span><span class="hint" tabindex="0">探索<span class="popup">探测器发现新物质的速度</span></span></span><strong><button id="btnLowerProbeNav" onclick="lowerProbeNav()" aria-label="降低探索">&lt;</button><span id="probeNavDisplay">0</span><button id="btnRaiseProbeNav" onclick="raiseProbeNav()" aria-label="提高探索">&gt;</button></strong></div>
-              <div class="row probe"><span><span class="hint" tabindex="0">自我复制<span class="popup">探测器复制自身的速度。每台新探测器消耗 1 × 10¹⁷ 枚回形针。</span></span></span><strong><button id="btnLowerProbeRep" onclick="lowerProbeRep()" aria-label="降低自我复制">&lt;</button><span id="probeRepDisplay">0</span><button id="btnRaiseProbeRep" onclick="raiseProbeRep()" aria-label="提高自我复制">&gt;</button></strong></div>
+              <div class="row probe"><span><span class="hint" tabindex="0">自我复制<span class="popup">探测器复制自身的速度。每台新探测器消耗 10 京枚回形针。</span></span></span><strong><button id="btnLowerProbeRep" onclick="lowerProbeRep()" aria-label="降低自我复制">&lt;</button><span id="probeRepDisplay">0</span><button id="btnRaiseProbeRep" onclick="raiseProbeRep()" aria-label="提高自我复制">&gt;</button></strong></div>
               <div class="row probe"><span><span class="hint" tabindex="0">环境防护<span class="popup">减轻尘埃、碎片、辐射和熵增造成的损伤。</span></span></span><strong><button id="btnLowerProbeHaz" onclick="lowerProbeHaz()" aria-label="降低环境防护">&lt;</button><span id="probeHazDisplay">0</span><button id="btnRaiseProbeHaz" onclick="raiseProbeHaz()" aria-label="提高环境防护">&gt;</button></strong></div>
               <div class="row probe"><span><span class="hint" tabindex="0">建造工厂<span class="popup">探测器建造工厂的速度。每座工厂消耗 1 亿枚回形针。</span></span></span><strong><button id="btnLowerProbeFac" onclick="lowerProbeFac()" aria-label="降低建造工厂">&lt;</button><span id="probeFacDisplay">0</span><button id="btnRaiseProbeFac" onclick="raiseProbeFac()" aria-label="提高建造工厂">&gt;</button></strong></div>
               <div class="row probe"><span><span class="hint" tabindex="0">生产采集无人机<span class="popup">生产采集无人机的速度。每架消耗 200 万枚回形针。</span></span></span><strong><button id="btnLowerProbeHarv" onclick="lowerProbeHarv()" aria-label="降低生产采集无人机">&lt;</button><span id="probeHarvDisplay">0</span><button id="btnRaiseProbeHarv" onclick="raiseProbeHarv()" aria-label="提高生产采集无人机">&gt;</button></strong></div>

@@ -155,8 +155,9 @@ td:first-child, th:first-child { text-align: left; }
 }
 
 :root { --signal: #e5d891; }
-.meter.precise #clips { font: 600 clamp(12px,4.32cqi,27px)/1.42 var(--mono); letter-spacing: 0; }
-.meter.precise { width: 100%; }
+.meter.compact { flex-direction:column; align-items:flex-start; justify-content:center; }
+.meter.compact #clipCountCrunched { white-space:nowrap; }
+#clipTail { color:var(--muted); font:600 clamp(14px,5cqi,23px)/1.15 var(--mono); letter-spacing:.03em; }
 #btnMakePaperclip::before { content:""; position: absolute; inset:0; pointer-events:none; background: linear-gradient(110deg,transparent 32%,#fff3,transparent 67%); transform: translateX(-110%); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   #btnMakePaperclip:hover::before { transform: translateX(110%); transition: transform .52s ease; }

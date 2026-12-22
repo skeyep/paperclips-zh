@@ -691,6 +691,7 @@ function load( slotNumber = 0 ) {
 
         project40b.priceTag = "($" + formatWithCommas(bribe)+")";
     project51.priceTag =  "(" + qChipCost.toLocaleString() + " 运算量)";
+    updateThrenodyProject();
 
   for(var i=0; i < projects.length; i++){
     projects[i].uses = loadProjectsUses[i];
@@ -1718,7 +1719,7 @@ function getTemplate(template, newId, values) {
 
   if (values) {
     for (let selector in values) {
-      templateEl.querySelector(selector).innerHTML = values[selector];
+      templateEl.querySelector(selector).textContent = values[selector];
     }
   }
 
@@ -1788,15 +1789,7 @@ function setReadout(element, value) {
     const raw = String(value);
     if (element.textContent === raw && !element.hasAttribute('data-full-number')) return;
     const next = window.Paperclips?.fitNumber ? Paperclips.fitNumber(element, raw) : raw;
-    if (element.textContent === next) return;
-    if (element.id === 'clips' && next.length > 40 && next.includes(',')) {
-        // Allow precise endgame output to wrap at thousands separators without
-        // adding characters to the copied or spoken number.
-        element.replaceChildren(...next.split(/(?<=,)/).flatMap((group, i) =>
-            i ? [document.createElement('wbr'), group] : [group]));
-    } else {
-        element.textContent = next;
-    }
+    if (element.textContent !== next) element.textContent = next;
 }
 
 function buttonUpdate(){
@@ -3757,37 +3750,34 @@ function updateStats(){
         setReadout(clipsElement, formatWithCommas(Math.ceil(clips), 0));
         }
 
+    if (milestoneFlag >= 15) {
+        setReadout(clipCountCrunchedElement, (finalClips === 100 ? "" : "≈") + spellf(totalMatter));
+    }
+
     if (milestoneFlag === 15 && dismantle ==0){
         setReadout(clipsElement, "29,999,999,999,999,900,000,000,000,000,000,000,000,000,000,000,000,000,000");
-        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle === 1){
         setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000,000,000,000");
-        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle === 2){
         setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,000,000,000");
-        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle === 3){
         setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,900");
-        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         }
 
     if (dismantle >=4){
 
     if (finalClips<10){
         setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"90"+finalClips);
-        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         } else if (finalClips>9 && finalClips<100) {
         setReadout(clipsElement, "29,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,"+"9"+finalClips);
-        setReadout(clipCountCrunchedElement, "≈ 3 × 10⁵⁵");
         } else if (finalClips===100) {
         setReadout(clipsElement, "30,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000");
-        setReadout(clipCountCrunchedElement, "3 × 10⁵⁵");
         }
 
     }
@@ -4050,15 +4040,15 @@ function milestoneCheck(){
 
     if (milestoneFlag == 3 && Math.ceil(clips) >= 10000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 10,000 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 1 万 枚回形针，用时 " + timeCruncher(ticks));
     }
     if (milestoneFlag == 4 && Math.ceil(clips) >= 100000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 100,000 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 10 万 枚回形针，用时 " + timeCruncher(ticks));
     }
     if (milestoneFlag == 5 && Math.ceil(clips) >= 1000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 1,000,000 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 100 万 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 6 && project35.flag == 1){
@@ -4068,32 +4058,32 @@ function milestoneCheck(){
 
     if (milestoneFlag == 7 && Math.ceil(clips) >= 1000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 1 万亿 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 1 兆 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 8 && Math.ceil(clips) >= 1000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 1,000 万亿 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 1,000 兆 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 9 && Math.ceil(clips) >= 1000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 10¹⁸ 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 100 京 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 10 && Math.ceil(clips) >= 1000000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 10²¹ 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 10 垓 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 11 && Math.ceil(clips) >= 1000000000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 10²⁴ 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 1 秭 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 12 && Math.ceil(clips) >= 1000000000000000000000000000){
         milestoneFlag = milestoneFlag + 1;
-        displayMessage("已生产 10²⁷ 枚回形针，用时 " + timeCruncher(ticks));
+        displayMessage("已生产 1,000 秭 枚回形针，用时 " + timeCruncher(ticks));
     }
 
     if (milestoneFlag == 13 && spaceFlag == 1){
@@ -4122,25 +4112,25 @@ function timeCruncher(t) {
     return [h && h + ' 小时', m && m + ' 分钟', s && s + ' 秒'].filter(Boolean).join(' ') || '0 秒';
 }
 
-// The old three-digit English scale does not match four-digit Chinese units.
-// Use the same notation for resources, scientific costs and milestone messages.
+// Chinese myriad scale. A 兆 in these counters is 10^12. Physical
+// units such as 兆瓦 are independent of the counter's scale.
+const amountUnits = ['', '万', '亿', '兆', '京', '垓', '秭', '穰', '沟', '涧', '正', '载', '极', '恒河沙'];
 function numberCruncher(value, decimals = 2) {
     const number = Number(value);
     if (!Number.isFinite(number)) return '—';
     if (Math.abs(number) < 10000) return formatWithCommas(Math.trunc(number));
-    const parts = number.toExponential(decimals).split('e');
-    const exponent = Number(parts[1]);
-    if (exponent >= 16) {
-        const raised = String(exponent).replace(/\d/g, digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]);
-        return Number(parts[0]) + ' × 10' + raised;
-    }
-    let group = Math.floor(Math.log10(Math.abs(number)) / 4);
-    let mantissa = Number((number / Math.pow(10000, group)).toFixed(decimals));
+    // The exponent of the unrounded input keeps the unit stable near powers of 10.
+    const exponent = Number(number.toExponential().split('e')[1]);
+    let group = Math.floor(exponent / 4);
+    let mantissa = Number((number / (10 ** (group * 4))).toFixed(decimals));
     if (Math.abs(mantissa) >= 10000) {
         group++;
         mantissa /= 10000;
     }
-    return mantissa + ' ' + ['', '万', '亿', '万亿'][group];
+    if (group < amountUnits.length) return mantissa + ' ' + amountUnits[group];
+    const parts = number.toExponential(decimals).split('e+');
+    const raised = parts[1].replace(/\d/g, digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]);
+    return Number(parts[0]) + ' × 10' + raised;
 }
 
 function spellf(value) {

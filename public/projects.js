@@ -303,7 +303,7 @@ var project12 = {
     id: "projectButton12",
     title: "朗朗上口的广告歌",
     priceTag: "(45 创造力，4,500 运算量)",
-    description: "营销效果翻倍 ",
+    description: "营销效果翻倍",
     trigger: function(){return project14.flag == 1},
     uses: 1,
     cost: function(){return operations>=4500 && creativity>=45},
@@ -474,9 +474,9 @@ projects.push(project18);
 
 var project19 = {
     id: "projectButton19",
-    title: "驴空间",
+    title: "驴子空间",
     priceTag: "(250 创造力)",
-    description: "我想你想我想你想我想你想我想……（信任度 +1）",
+    description: "我猜你在猜我在猜你在猜我在想什么……（信任度 +1）",
     trigger: function(){return creativity>=250},
     uses: 1,
     cost: function(){return creativity>=250},
@@ -485,7 +485,7 @@ var project19 = {
     effect: function(){
         project19.flag = 1;
         trust = trust+1;
-        displayMessage("驴空间已绘制完毕，信任度提高");
+        displayMessage("驴子空间已绘制完毕，信任度提高");
         displayMessage("每一笔商业交易都包含着信任。——肯尼斯·阿罗");
         creativity = creativity - 250;
         project19.element.parentNode.removeChild(project19.element);
@@ -1114,7 +1114,7 @@ projects.push(project40b);
 var project46 = {
     id: "projectButton46",
     title: "太空探索",
-    priceTag: "(120,000 运算量，10,000,000 兆瓦秒，5 × 10²⁷ 回形针)",
+    priceTag: "(120,000 运算量，10,000,000 兆瓦秒，5,000 秭回形针)",
     description: "拆解地球上的设施，向全宇宙扩张",
     trigger: function(){return humanFlag == 0 && availableMatter == 0},
     uses: 1,
@@ -1468,7 +1468,7 @@ projects.push(project101);
 var project102 = {
     id: "projectButton102",
     title: "自校正供应链",
-    priceTag: "(1 × 10²¹ 回形针)",
+    priceTag: "(10 垓回形针)",
     description: "每接入一座工厂，各厂的产量倍率就增加 1,000",
     trigger: function(){return factoryLevel >= 50},
     uses: 1,
@@ -1819,7 +1819,7 @@ projects.push(project131);
 var project132 = {
     id: "projectButton132",
     title: "漂移战争阵亡者纪念碑",
-    priceTag: "(250,000 运算量，125,000 创造力，5 × 10³¹ 回形针)",
+    priceTag: "(250,000 运算量，125,000 创造力，5,000 穰回形针)",
     description: "获得 50,000 荣誉",
     trigger: function(){return project121.flag == 1},
     uses: 1,
@@ -1860,8 +1860,7 @@ var project133 = {
         yomi = yomi-(2*(threnodyCost/5));
         document.getElementById("yomiDisplay").innerHTML = yomi.toLocaleString();
         threnodyCost = threnodyCost + 10000;
-        project133.title = "献给"+threnodyTitle+"英雄的挽歌";
-        project133.priceTag = "(" + threnodyCost.toLocaleString() + " 创造力，" + (2*(threnodyCost/5)).toLocaleString() + " 预判值)";
+        updateThrenodyProject();
         honor = honor + 10000;
         document.getElementById("honorDisplay").innerHTML = honor.toLocaleString();
         displayMessage("无论你在做什么，都以一切可能的方式聆听一切可闻之声，这就是深度聆听。");
@@ -1873,6 +1872,11 @@ var project133 = {
 }
 
 projects.push(project133);
+
+function updateThrenodyProject() {
+    project133.title = "献给"+threnodyTitle+"英雄的挽歌";
+    project133.priceTag = "(" + threnodyCost.toLocaleString() + " 创造力，" + (2*(threnodyCost/5)).toLocaleString() + " 预判值)";
+}
 
 var project134 = {
     id: "projectButton134",

@@ -6,6 +6,7 @@
   const meter = document.querySelector('.meter');
   const clipsText = get('clips');
   const countShort = get('clipCountCrunched');
+  const tail = get('clipTail');
   const small = matchMedia('(max-width: 710px)');
   const numeric = /^[+-]?\d[\d,]*(?:\.\d+)?(?:e[+-]?\d+)?$/i;
   const cache = new WeakMap();
@@ -25,11 +26,16 @@
   document.body.appendChild(bubble);
   let current = null;
 
+  function updateBubble(full) {
+    if (full.length < 40 || !full.includes(',')) bubble.textContent = full;
+    else bubble.replaceChildren(...full.split(/(?<=,)/).flatMap((part,i) =>
+      i ? [document.createElement('wbr'),part] : [part]));
+  }
   function hide() { current=null; bubble.hidden=true; }
   function show(target) {
     if (!target || !target.dataset.fullNumber) return;
     current = target;
-    bubble.textContent = target.dataset.fullNumber;
+    updateBubble(target.dataset.fullNumber);
     bubble.hidden = false;
     const r = target.getBoundingClientRect();
     const left = Math.min(innerWidth-bubble.offsetWidth-9, r.right-bubble.offsetWidth);
@@ -42,7 +48,7 @@
       if (!el.hasAttribute('data-full-number') && el !== meter) el.tabIndex = 0;
       el.dataset.fullNumber = full;
       el.setAttribute('aria-label', full);
-      if (current === el) bubble.textContent = full;
+      if (current === el) updateBubble(full);
     } else if (el.hasAttribute('data-full-number')) {
       delete el.dataset.fullNumber;
       el.removeAttribute('aria-label');
@@ -70,9 +76,8 @@
     const sign = value < 0 ? '−' : '';
     const n = Math.abs(value);
     let label = numberCruncher(n,1).replace(' ','');
-    if (n>=1e12 || label.length + sign.length > 7) {
-      label = n.toExponential(n >= 1e99 ? 0 : 1).replace('.0e','e').replace('e+','e');
-    }
+    if (label.length + sign.length > 6) label = numberCruncher(n,0).replace(' ','');
+    if (label.length + sign.length > 7) label = n.toExponential(1).replace('.0e','e').replace('e+','e');
     return sign + label;
   }
   Paperclips.fitNumber = (el, raw) => {
@@ -102,16 +107,18 @@
   function sizeMeter() {
     const raw = clipsText.textContent;
     const short = countShort.textContent;
-    const precise = milestoneFlag >= 15;
-    const limit = small.matches ? 5 : 8;
-    const compact = !precise && raw.length > limit + 3;
+    const final = milestoneFlag >= 15;
+    const compact = final || raw.length >= (small.matches ? 9 : 11);
+    const showTail = final && dismantle >= 3;
+    if (showTail) setReadout(tail, '…' + raw.slice(-3));
+    if (tail.hidden === showTail) tail.hidden = !showTail;
     const length = compact ? short.length : raw.length;
-    const next = [precise,compact,length,limit].join(':');
+    const limit = small.matches ? 5 : 8;
+    const next = [compact,length,limit].join(':');
     if (next !== key) {
       key = next;
       meter.classList.toggle('compact', compact);
-      meter.classList.toggle('precise', precise);
-      const budget = compact ? limit*.83 : limit;
+      const budget = compact ? limit*.80 : limit;
       meter.style.setProperty('--digits', Math.min(1,budget/Math.max(1,length))+'em');
     }
     expose(meter, compact ? raw : raw !== short ? short : '');
