@@ -90,7 +90,7 @@
         const soft=clamp(.5-field*1.3);
         const edge=band(front-.28,.114);
         const highlight=band(field+.42,.19)+.9*band(field-.77,.085);
-        const grain=(random()-.5)*5;
+        const grain=(random()-.5)*1.6;
         const lum=clamp(27+soft*119+highlight*145+edge*114+strip*(21+35*soft)
           +35*band(ry-.46,.27)-34*band(across,.31)+grain, 14, 255);
         const j=i*4;
@@ -99,29 +99,69 @@
       }
     }
     c.putImageData(pixels,0,0);
-    return {sprite,path};
+    const curve = new Path2D();
+    path.forEach(([x,y])=>curve.lineTo(x,y));
+    return {sprite,path,curve};
   }
 
-  // Reuse miniature wire silhouettes rather than building thousands of paths.
-  const mini = sheet(116,44);
-  const m = mini.getContext('2d');
-  m.translate(58,22);
-  m.lineWidth=3.2; m.strokeStyle='#303236'; m.lineCap='round';
-  m.beginPath();
-  wire.forEach(([x,y])=>m.lineTo(x*20,y*20));
-  m.stroke();
-
-  // Fixed pools. Large inventories increase the density logarithmically.
-  const fleet = Array.from({length:112},(_,i)=>({
-    phase:random(), row:random()-.5, depth:random(), spin:random()*TAU,
-    lane:i%2?1:-1, speed:.5+random()
+  // Two cached sizes keep the wire silhouette legible even in the far field.
+  function makeMiniature(detail) {
+    const item = sheet(128,52);
+    const c = item.getContext('2d');
+    c.translate(64,26);
+    c.lineCap='round';
+    c.beginPath();
+    wire.forEach(([x,y])=>c.lineTo(x*22,y*22));
+    c.lineWidth=detail?4.5:6;
+    c.strokeStyle='#282c30'; c.stroke();
+    if (detail) {
+      const polish=c.createLinearGradient(-51,-18,41,17);
+      for (const [t,color] of [[0,'#656a70'],[.18,'#fff'],[.4,'#62666b'],[.7,'#d6d9dc'],[1,'#676a6e']]) {
+        polish.addColorStop(t,color);
+      }
+      c.translate(0,-.45);
+      c.strokeStyle=polish; c.lineWidth=2.35; c.stroke();
+    }
+    return item;
+  }
+  const bright = makeMiniature(true);
+  const distant = makeMiniature(false);
+  // Golden-angle spacing makes the first few clips distinct. Later production
+  // fills successively smaller orbits, independently of the game's RNG.
+  const fleet = Array.from({length:860},(_,i)=>({
+    phase:i*2.39996323+.07, radius:random(), depth:random(), spin:random()*TAU,
+    speed:(.75+random()*.5)*(i%3===1 ? -1:1), offset:random()-.5
   }));
-  const points = Array.from({length:610},()=>({
+  const points = Array.from({length:245},()=>({
     id:Math.floor(random()*(wire.length-1)), seed:random(), speed:random(),
     radius:random()**2, direction:random()*TAU
   }));
-  let w,h,ratio,scale,model,compact,active=true,frame=0,elapsed=0,prev=0;
-  let lastCount=-1, pulse=0, target=0, cursor=0;
+  // Each point retains velocity and angular response. The cursor displaces
+  // neighbours along its path and the orbit pulls them back with damping.
+  let mouseX=-2000, mouseY=-2000, windX=0, windY=0;
+  for (const p of [...fleet,...points]) {
+    p.x=p.y=p.vx=p.vy=p.spinOffset=p.torque=0;
+    p.born=-10;
+  }
+  function physics(p,x,y,dt,radius,weight) {
+    const dx=x+p.x-px0,dy=y+p.y-py0;
+    let ax=-24*p.x,ay=-24*p.y,twist=-32*p.spinOffset;
+    const square=dx*dx+dy*dy;
+    if (square<radius*radius) {
+      const d=Math.sqrt(square)+.01;
+      const proximity=(1-d/radius)**2*weight;
+      const force=proximity*radius*76;
+      ax += dx/d*force + windX*proximity*3.2;
+      ay += dy/d*force + windY*proximity*3.2;
+      twist += (dx*windY-dy*windX)/d*proximity*.175 + dy/d*proximity*26;
+    }
+    const drag=Math.exp(-6.4*dt);
+    p.vx=(p.vx+ax*dt)*drag; p.vy=(p.vy+ay*dt)*drag;
+    p.torque=(p.torque+twist*dt)*drag;
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.spinOffset+=p.torque*dt;
+  }
+  let w,h,ratio,baseScale,model,compact,active=true,frame=0,elapsed=0,prev=0;
+  let lastCount=-1, previousTotal=-1, pulse=0, target=0, cursor=0, movingUntil=0;
   const host=canvas.parentElement;
   let pitch=0, targetPitch=0, px0=-2000, py0=-2000, near=0;
   let rect;
@@ -132,17 +172,18 @@
     const box=host.getBoundingClientRect();
     rect=box;
     if (!box.width || !box.height) return;
-    w=box.width; h=box.height; ratio=min(2,devicePixelRatio,Math.sqrt(1800000/(w*h)));
+    w=box.width; h=box.height; ratio=min(2,max(1.5,devicePixelRatio),Math.sqrt(1600000/(w*h)));
     canvas.width=Math.round(w*ratio);
     canvas.height=Math.round(h*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.imageSmoothingQuality='high';
     const narrow=w/h<1.85;
-    scale=min(w/(narrow?5.75:6.35),h/(narrow?4.58:3.54));
+    baseScale=min(w/(narrow?5.75:6.35),h/(narrow?4.58:3.54));
     if (!model || compact!==narrow) {
       compact=narrow;
-      model=renderMetal(compact ? -.48 : -.22,compact?105:194);
+      model=renderMetal(compact ? -.48 : -.22,compact?132:224);
     }
-    lastCount=-1;
+    lastCount=previousTotal=-1;
     repaint();
   }
   function wake() {
@@ -160,13 +201,23 @@
     if (!model || !active || document.hidden) return;
     const still=reduced.matches;
     const count=max(0, Math.ceil(window.clips || 0));
-    if (prev && now-prev < (pulse>.02 ? 1000/48 : 1000/24)-1) { wake(); return; }
+    if (prev && now-prev < (pulse>.2 || now<movingUntil ? 1000/60 : 1000/24)-1) { wake(); return; }
     const dt=prev?min(.066,(now-prev)/1000):0;
     prev=now;
     elapsed+=dt;
     const time=still?0:elapsed;
     const amount=Math.log10(count+1);
+    const fullness=clamp(amount/5);
+    const scale=baseScale*(1-fullness*(compact ? .19:.09));
+    if (count!==lastCount && dt && count>lastCount && lastCount>=0 && !still) {
+      pulse=max(pulse, Math.min(.15, .045*Math.log2(1+count-lastCount)));
+    }
     lastCount=count;
+    if(dt>0 && mouseX>-1000 && px0>-1000) {
+      windX=clamp((px0-mouseX)/dt,-1260,1260);
+      windY=clamp((py0-mouseY)/dt,-1260,1260);
+    } else windX=windY=0;
+    mouseX=px0;mouseY=py0;
     pulse=still?0:pulse*Math.exp(-dt*4.5);
     cursor+=(target-cursor)*(1-Math.exp(-dt*6));
     pitch+=(targetPitch-pitch)*(1-Math.exp(-dt*6));
@@ -177,29 +228,53 @@
     ctx.clearRect(0,0,w,h);
     ctx.save();
     ctx.translate(cx,cy);
-    const total=min(compact?38:fleet.length,count>0?count-1:0,Math.floor(5+amount*9));
-    // The projected swarm sits behind the product, leaving the centre clear.
-    for(let i=0;i<total;i++) {
-      const item=fleet[i];
-      const phase=(item.phase+time*.012*item.speed)%1;
-      const u=item.lane*(.28+phase*.30);
-      const depth=.5+.5*sin(item.spin+time*.15);
-      const v=(item.row*.87+item.lane*(.28-phase*.55))*.94;
-      const size=(compact?11:16)+item.depth**3*(compact?22:47);
-      const fade=clamp((abs(u*w)-scale*1.62)/(scale*.9));
-      if(!fade) continue;
-      ctx.save();
-      const x=u*w-24*cursor*(depth+.2), y=v*h+6*sin(time*.5+item.spin)-14*pitch*depth;
-      const d=Math.hypot(x+cx-px0,y+cy-py0);
-      const push=near*clamp(1-d/135)**2;
-      ctx.translate(x+push*(x+cx-px0),y+push*(y+cy-py0));
-      ctx.rotate(-.34+item.row+sin(item.spin+time*.23)*.55+push*.75);
-      ctx.scale(1,.55+depth*.45);
-      ctx.globalAlpha=(.09+item.depth*.48)*sin(PI*phase)*fade;
-      ctx.drawImage(mini,-size/2,-size*.19,size,size*.38);
-      ctx.restore();
+    const budget=compact ? 184 : fleet.length;
+    const density=compact ? 16*amount**1.34 : 17*amount**1.75 + amount*9;
+    const total=min(budget,max(0,count-1),Math.ceil(density));
+    if(total!==previousTotal) {
+      if (previousTotal>=0 && total>previousTotal && !still) {
+        for(let i=previousTotal;i<total;i++) {
+          fleet[i].born=time+min(.55,(i-previousTotal)*.012);
+        }
+      }
+      previousTotal=total;
     }
-
+    // A tilted orbital plane and depth-dependent parallax. Fade at every edge
+    // before the silhouette can intersect the canvas boundary.
+    ctx.imageSmoothingQuality='low';
+    for(let i=total-1;i>=0;i--) {
+      const item=fleet[i];
+      const age=still?2:time-item.born;
+      if (age<0) continue;
+      const flight=clamp(1-age/.84)**3;
+      const t=item.phase+time*.086*item.speed;
+      const a=cos(t), b=sin(t);
+      const z=.5+.5*sin(2*t+item.spin+time*.17);
+      const depth=.76*item.depth+.24*z;
+      const rx=i<10 ? .354+.036*item.radius : .265+.205*item.radius;
+      const ry=i<10 ? .31+.032*item.radius : .225+.196*item.radius;
+      const size=(compact ? .6:1)*(i<12 ? 41+depth*31 : i<64 ? 19+depth*33 : i<195 ? 10+depth*22 : 7+depth*14)*(1+flight*.78);
+      const x=a*rx*w+item.offset*14-cursor*(depth-.4)*62 + pulse*12*a;
+      const y=(b*ry-a*(compact ? .195:.115)+item.offset*.17)*h
+        + 5*sin(time*.65+item.spin)-28*pitch*(depth-.4)+pulse*8*b;
+      if (!still) physics(item,x+cx,y+cy,dt,compact?60:121,.72+depth*.78);
+      const u=x+(still?0:item.x)+flight*(scale*.55-x);
+      const v=y+(still?0:item.y)-flight*(scale*.28+y)-sin(PI*flight)*h*.19;
+      const angle=-.36-.6*b+item.offset*1.45+sin(time*.35+item.spin)*.44+(still?0:item.spinOffset)+flight*item.speed*2.9;
+      const theta=cos(angle), phi=sin(angle);
+      const edge=min(w/2-abs(u)-size*(.21+.27*abs(theta)), h/2-abs(v-.02*h)-size*(.21+.27*abs(phi)));
+      const fade=clamp(edge/18);
+      if(!fade) continue;
+      const back=clamp((Math.hypot(u/(2.7*scale),(v+u*(compact ? .61:.34))/(.91*scale))-.77)*3,.08,1);
+      const alpha=(i<12 ? .60+depth*.37:.23+depth*.62)*fade*max(back,flight)*(1-flight**6);
+      const thick=.42+.56*z;
+      ctx.setTransform(ratio*theta,ratio*phi,-ratio*phi*thick,ratio*theta*thick,ratio*(cx+u),ratio*(cy+v));
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(size>27 ? bright : distant,-size*.5,-size*.203,size,size*.406);
+    }
+    ctx.setTransform(ratio,0,0,ratio,cx*ratio,cy*ratio);
+    ctx.globalAlpha=1;
+    ctx.imageSmoothingQuality='high';
     ctx.save();
     ctx.translate(-.52*scale,h*.404-2*sin(time));
     ctx.scale(scale*2.68,scale*.16);
@@ -211,36 +286,50 @@
     ctx.rotate(tilt);
     const path=model.path;
     // A sparse exploded profile, gathered back into the wire after a press.
-    const n=min(points.length, (compact?100:188)+Math.floor(amount*28));
+    const n=min(points.length, (compact?36:60)+Math.floor(amount*9));
     for(let i=0;i<n;i++) {
       const p=points[i];
       const [x,y,z]=path[p.id];
       const t=(p.seed+time*(.048+p.speed*.046))%1;
-      const distance=(.13+p.radius*1.45)*t+pulse*p.radius*.6;
+      const distance=.09+(.13+p.radius*1.8)*t+pulse*p.radius*.7;
       const offset=sin(p.direction+time*.25);
       const layer=(z+p.radius*2)*near;
       let px=(x+distance*(1.6+cos(p.direction)))*scale+cursor*layer*24;
       let py=(y+distance*offset)*scale+pitch*layer*17;
-      const dx=px+cx-px0, dy=py+cy-py0;
-      const impulse=near*clamp(1-Math.hypot(dx,dy)/105)**2*2.6;
-      px+=dx*impulse; py+=dy*impulse;
+      if (!still) {
+        physics(p,px+cx,py+cy,dt,105,1.4);
+        px+=p.x; py+=p.y;
+      }
       const size=(.65+p.speed**3*2)*min(1,scale/65);
       ctx.fillStyle=i%7?'#383b3e':'#0d0e10';
-      ctx.globalAlpha=sin(PI*t)*(.18+p.speed*.59);
+      ctx.globalAlpha=sin(PI*t)*(.11+p.speed*.54);
       ctx.fillRect(px,py,size,size);
     }
     ctx.globalAlpha=1;
     ctx.drawImage(model.sprite,-scale*2.79,-scale*2.12,scale*5.58,scale*4.24);
 
-    // The travelling highlight follows the length of the bent stock.
+    // A studio strip light travels continuously along the polished tube.
     if (!still) {
-      const lead=((time*.19+1-pulse*.32+cursor*.2)%1)*path.length;
-      for (let i=0;i<18;i++) {
-        const p=path[(Math.floor(lead)+path.length-i)%path.length];
-        const x=p[0]*scale,y=p[1]*scale;
-        ctx.fillStyle='#fff';
-        ctx.globalAlpha=(1-i/18)*(.38+pulse*.54);
-        ctx.beginPath(); ctx.arc(x,y,scale*.027,0,TAU); ctx.fill();
+      ctx.scale(scale,scale);
+      ctx.translate(0,-.019);
+      const lightAt=3.4*sin(time*.47)+cursor*.88-pulse*.64;
+      const shine=ctx.createLinearGradient(lightAt-.53,0,lightAt+.47,.24);
+      shine.addColorStop(0,'#ffffff00');
+      shine.addColorStop(.42,'#ffffff30');
+      shine.addColorStop(.55,'#ffffffcc');
+      shine.addColorStop(.69,'#ffffff40');
+      shine.addColorStop(1,'#ffffff00');
+      ctx.strokeStyle=shine;
+      ctx.lineWidth=.069;
+      ctx.stroke(model.curve);
+      if(near>.02) {
+        const a=(px0-cx)/scale, b=(py0-cy)/scale;
+        const accent=ctx.createRadialGradient(a,b,0,a,b,1.05);
+        accent.addColorStop(0,'#fff');
+        accent.addColorStop(1,'#ffffff00');
+        ctx.globalAlpha=near*.8;
+        ctx.strokeStyle=accent;
+        ctx.stroke(model.curve);
       }
     }
     ctx.restore();
@@ -248,9 +337,11 @@
   }
 
   control.addEventListener('click', () => { if (!reduced.matches) { pulse=1; wake(); } });
+  window.addEventListener('scroll',()=>{ if(active)rect=host.getBoundingClientRect(); },{passive:true});
   anchor.addEventListener('pointerenter', () => { rect=host.getBoundingClientRect(); });
   anchor.addEventListener('pointermove',e=>{
     if(reduced.matches || !rect) return;
+    movingUntil=performance.now()+490;
     px0=e.clientX-rect.left; py0=e.clientY-rect.top;
     target=clamp(px0/w*2-1,-1,1);
     targetPitch=clamp(py0/h*2-1,-1,1);
@@ -260,8 +351,8 @@
   document.addEventListener('visibilitychange',visibility);
   new IntersectionObserver(([entry])=>{ active=entry.isIntersecting; visibility(); }).observe(host);
   new ResizeObserver(layout).observe(host);
-  // For reduced motion, refresh the static sample only when its size changes.
+  // Keep the still illustration in step with orders of magnitude.
   Paperclips.game.onSlow(() => {
-    if (reduced.matches && min(112,lastCount)!==min(112,Math.ceil(clips))) wake();
+    if (reduced.matches && Math.floor(Math.log2(lastCount+1))!==Math.floor(Math.log2(clips+1))) wake();
   });
 })();

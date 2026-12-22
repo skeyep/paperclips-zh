@@ -201,7 +201,7 @@ td:first-child, th:first-child { text-align: left; }
 .fold-body { display: contents; }
 .fold {
   display: grid; place-items: center; flex: none; position: relative;
-  margin: 0 -5px 0 0; padding: 0; min-height: 28px; width: 30px;
+  margin: 0; padding: 0; min-height: 28px; width: 30px;
   color: var(--ink); border: 0; background-color: transparent;
 }
 .fold::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
@@ -224,7 +224,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 }
 @media (max-width:710px) {
   .fold { min-height: 32px; width: 36px; }
-  .fold::after { position: absolute; content: ""; inset: -5px; }
+  .fold { min-height: 40px; width: 40px; margin-block: -4px; }
   .workspace #rightColumn section { margin-bottom: 28px; }
   .workspace #rightColumn .assembly section { margin-bottom: 4px; }
 }
