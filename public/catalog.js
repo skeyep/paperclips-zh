@@ -171,6 +171,10 @@
       get('unusedTrust').textContent = remaining;
       if (!warning.open) warning.showModal();
     };
+    // Holding Enter on the project must not activate the newly focused button.
+    warning.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.repeat) event.preventDefault();
+    });
     get('allocateFirst').addEventListener('click', () => {
       warning.close();
       document.querySelector('#compDiv > h2 .fold[aria-expanded="false"]')?.click();
