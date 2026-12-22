@@ -21,6 +21,7 @@
       <div id="prestigeDiv">宇宙 <span id="prestigeUcounter">0</span> ／ 模拟等级 <span id="prestigeScounter">0</span></div>
       <div id="saveManagerDiv">
         <span id="saveStatus" role="status"></span>
+        <a class="source" href="https://github.com/skeyep/paperclips-zh" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 项目">GitHub</a>
         <button id="btnExportSave" onclick="exportAllSaves()">导出存档</button><button id="btnImportSave" onclick="importSaveFromFile()">导入存档</button>
       </div>
     </header>
@@ -59,7 +60,7 @@
         <div id="leftColumn">
           <section id="businessDiv">
             <h2>商业<small lang="en">BUSINESS</small></h2>
-            <div class="row lead"><span>可用资金</span><strong class="cash">$<span id="funds">0.00</span><span id="debit" hidden></span></strong></div>
+            <div class="row lead"><span>可用资金</span><strong class="cash">$<span id="funds">0.00</span></strong></div>
             <div id="revPerSecDiv">
             <div class="row"><span>每秒平均收入</span><strong>$<span id="avgRev">0</span></strong></div>
             <div class="row"><span>每秒平均销量</span><strong><span id="avgSales">0</span></strong></div>
@@ -367,6 +368,7 @@
   <script type="text/javascript" src="plugins/PerformanceMonitor.js"></script>
   <script src="readouts.js"></script>
   <script src="catalog.js"></script>
+  <script src="activity.js"></script>
   <script src="specimen.js"></script>
   <script src="market.js"></script>
 </body>

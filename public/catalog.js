@@ -70,6 +70,27 @@
     battleCanvasDiv: ['honorDiv'],
     swarmEngine: ['swarmSliderDiv']
   };
+  const summaries = {
+    businessDiv: () => ['funds', '资金 $' + get('funds').textContent],
+    manufacturingDiv: () => ['clipmakerRate', get('clipmakerRate').textContent + '/秒'],
+    creationDiv: () => dismantle >= 3 ? ['transWire', get('transWire').textContent+' 英寸'] :
+      ['clipmakerRate2', get('clipmakerRate2').textContent + '/秒'],
+    wireProductionDiv: () => ['nanoWire', get('nanoWire').textContent + ' 英寸'],
+    spaceDiv: () => ['colonizedDisplay', get('colonizedDisplay').textContent + '%'],
+    compDiv: () => humanFlag ? ['trust', '信任度 ' + get('trust').textContent] :
+      ['operations', '运算量 ' + get('operations').textContent],
+    swarmEngine: () => ['swarmSize', '无人机 ' + get('swarmSize').textContent],
+    qComputing: () => ['qChip0', '芯片 ' + qChips.filter(c => c.active).length],
+    projectsDiv: () => ['projectListTop', '可用 ' + get('projectListTop').querySelectorAll('button:enabled').length],
+    investmentEngine: () => ['portValue', '总资产 $' + get('portValue').textContent],
+    strategyEngine: () => ['yomiDisplay', tourneyInProg && rCounter ? get('tourneyDisplay').textContent :
+      '预判值 ' + get('yomiDisplay').textContent],
+    battleCanvasDiv: () => ['honorDisplay','荣誉 '+get('honorDisplay').textContent],
+    powerDiv: () => ['performance', '效率 '+get('performance').textContent+'%'],
+    probeDesignDiv: () => ['probeTrustDisplay', get('probeTrustUsedDisplay').textContent + ' / ' + get('probeTrustDisplay').textContent]
+  };
+  const closedSections = new Set();
+  Paperclips.game.onSlow(() => { for (const refresh of closedSections) refresh(); });
   for (const title of document.querySelectorAll('.workspace h2')) {
     const section = title.parentElement;
     const label = title.firstChild.textContent.trim();
@@ -79,12 +100,35 @@
     while (title.nextSibling) body.appendChild(title.nextSibling);
     section.appendChild(body);
     const regions = [body, ...(extra[section.id] || []).map(get)];
+    const summary = document.createElement('span');
+    summary.className = 'summary';
+    title.appendChild(summary);
+    const summarize = summaries[section.id];
+    function refresh() {
+      if (!summarize) return;
+      const [id, text] = summarize();
+      setReadout(summary,text);
+      if (summary.dataset.source !== id) summary.dataset.source = id;
+      const source = get(id);
+      const raw = source?.dataset.fullNumber;
+      if (raw && summary.dataset.fullNumber !== raw) {
+        summary.dataset.fullNumber = raw;
+        summary.tabIndex = 0;
+      } else if (!raw && summary.dataset.fullNumber) {
+        delete summary.dataset.fullNumber;
+        summary.removeAttribute('tabindex');
+      }
+    }
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'fold';
     toggle.setAttribute('aria-controls', regions.map(el=>el.id).join(' '));
     function fold(closed) {
       for (const region of regions) region.hidden = closed;
+      if (closed) {
+        closedSections.add(refresh);
+        refresh();
+      } else closedSections.delete(refresh);
       toggle.setAttribute('aria-expanded', String(!closed));
       toggle.setAttribute('aria-label', (closed ? '展开' : '折叠') + label);
       section.toggleAttribute('data-folded', closed);
@@ -123,33 +167,5 @@
     strip.style.setProperty('--memory', memory / total * 100 + '%');
     strip.style.setProperty('--slots', Math.min(36,total));
     strip.title = '处理器 '+ processors + ' ／ 内存 ' + memory + ' ／ 可分配 ' + (total-used);
-  });
-
-  const debit = get('debit');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let total = 0, lastCharge = -Infinity, timer, motion;
-  document.addEventListener('paperclips:debit', event => {
-    if (document.hidden || !get('funds').getClientRects().length) return;
-    const now = performance.now();
-    const burst = now - lastCharge < 580;
-    total = burst ? total + event.detail : event.detail;
-    lastCharge = now;
-    const cost = Math.round(total * 100) / 100;
-    const value = cost >= 1e7 ? spellf(cost) : formatWithCommas(cost, 2);
-    setReadout(debit, '−$' + value);
-    debit.hidden = false;
-    if (!burst) {
-      motion?.cancel();
-      if (!reduce.matches) motion = debit.animate(
-        [{transform:'translateY(6px)',opacity:0},{transform:'translateY(0)',opacity:1}],
-        {duration:155,easing:'ease-out'});
-    }
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (reduce.matches) { debit.hidden = true; return; }
-      motion = debit.animate([{opacity:1},{opacity:0,transform:'translateY(-9px)'}],
-        {duration:280,easing:'ease-in'});
-      motion.onfinish = () => { debit.hidden = true; };
-    },720);
   });
 })();

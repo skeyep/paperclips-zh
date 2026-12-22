@@ -2756,6 +2756,7 @@ function newTourney(){
     }
     stratCounter = 0;
     standardOps = standardOps - tourneyCost;
+    document.dispatchEvent(new CustomEvent('paperclips:tournament', {detail:-tourneyCost}));
     tourneyLvl++;
     generateGrid();
 
