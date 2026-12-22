@@ -272,7 +272,9 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
 .table1 th:nth-child(2) { width: 21%; }
 .table1 th:nth-child(3) { width: 16%; }
 .table1 td[data-full-number] { letter-spacing: -.045em; }
-.table1 tbody tr[tabindex="-1"] { display: none; }
+.table1 tbody tr[tabindex="-1"] { color: transparent; }
+.table1 tbody tr[tabindex="-1"] td { border-bottom-color: #e8e9ea; }
+.tape.empty { visibility:hidden; pointer-events:none; }
 @media (max-width: 360px), (min-width: 981px) and (max-width: 1160px) {
   .hardware { gap: 4%; }
   .lead strong { font-size: 22px; }
@@ -385,7 +387,7 @@ section[data-folded] > h2 { margin-bottom: 0; border-color: #b2b5b8; }
   #saveManagerDiv { grid-area:1/2; justify-self:end; }
   #prestigeDiv { grid-area:2/1; font-size:11px; white-space: nowrap; }
   .sources { grid-area:2/2; justify-self:end; gap:16px; }
-  .source { margin:0; min-height:25px; font-size:12px; }
+  .source { margin:0; min-height:27px; font-size:12px; }
   .source::after { display: inline; }
   .brand .wordmark { font-size:12px; }
 }

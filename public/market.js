@@ -184,8 +184,8 @@
   function trade(el, side) {
     if (!visible || reduced.matches || !el || document.hidden) return;
     el.animate([
-      {backgroundColor:'#e5d891',transform:'translateX('+side*4+'px)'},
-      {backgroundColor:'transparent',transform:'none'}
+      {backgroundColor:'#e5d891',boxShadow:'inset '+side*5+'px 0 #82784a'},
+      {backgroundColor:'transparent',boxShadow:'inset 0 0 transparent'}
     ],{duration:650,easing:'ease-out'});
   }
 
@@ -194,7 +194,7 @@
     const time=Math.floor(performance.now()/1000);
     const slot=Math.floor(time/5);
     let changed=false;
-    let total=ledger+bankroll;
+    let marketValue=0;
     for (const id of tapes.keys()) {
       if (!stocks.some(s=>s.id===id)) {
         tapes.delete(id);
@@ -203,7 +203,7 @@
       }
     }
     stocks.forEach((s,i)=>{
-      total+=s.total;
+      marketValue+=s.total;
       let tape=tapes.get(s.id);
       if (!tape) {
         tape={symbol:s.symbol,bars:[]};
@@ -223,9 +223,14 @@
     });
     if (!tapes.has(selected)) selected=stocks[0]?.id ?? null;
     if (changed || oldSelection!==selected) markSelection();
-    if (candle.el.hidden !== !stocks.length) candle.el.hidden=!stocks.length;
+    // Keep the strategy controls stationary as positions open and close.
+    if (stocks.length && candle.el.hidden) candle.el.hidden=false;
+    if (!candle.el.hidden && candle.el.classList.contains('empty') !== !stocks.length) {
+      candle.el.classList.toggle('empty',!stocks.length);
+    }
     // Identical to ledger + portTotal, computed here from the same tick. Cash
     // transfers cancel out, and realised gains survive selling the last share.
+    const total=ledger+(bankroll+marketValue);
     invested ||= Boolean(bankroll || ledger || stocks.length);
     if (invested && (time!==lastTick || total!==lastTotal)) {
       if (time===lastTick) history.pop();

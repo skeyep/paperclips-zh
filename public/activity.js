@@ -6,7 +6,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const meter = document.querySelector('.meter');
   const tags = new Map();
-  const active = new Map();
+  const active = new WeakMap();
 
   function target(id) {
     if (id === 'clips') return meter;
@@ -24,6 +24,7 @@
   }
   function place(tag) {
     let anchor = target(tag.id);
+    if (!anchor && tag.tournament) anchor=get('newTourneyCost');
     if (!anchor) return false;
     let b = anchor.getBoundingClientRect();
     if (tag.id === 'operations' && tag.tournament && (b.bottom < 30 || b.top > innerHeight)) {
@@ -78,7 +79,7 @@
     if (!reduced.matches) {
       const dy=delta>0 ? 1:-1;
       tag.motion=tag.el.animate([
-        {opacity:burst?.88:0,transform:'translateY('+dy*(burst?3:11)+'px) scale(.9)'},
+        {opacity:burst ? .88 : 0,transform:'translateY('+dy*(burst?3:11)+'px) scale(.9)'},
         {opacity:1,transform:'translateY('+(-dy*2)+'px) scale(1.04)',offset:.65},
         {opacity:1,transform:'translateY(0) scale(1)'}
       ],{duration:burst?130:245,easing:'cubic-bezier(.24,.65,.28,1)'});

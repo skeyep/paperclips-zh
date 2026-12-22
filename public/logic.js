@@ -423,13 +423,15 @@ function load( slotNumber = 0 ) {
     allStrats[i].active = loadStratsActive[i];
   }
 
+  strats.length = 1;
+  stratPickerElement.length = 2;
   for(var i=1; i<allStrats.length; i++){
     if (allStrats[i].active == 1){
       strats.push(allStrats[i]);
 
       var el = document.createElement("option");
-      el.textContent = strats[i].name;
-      el.value = i;
+      el.textContent = allStrats[i].name;
+      el.value = strats.length - 1;
       stratPickerElement.appendChild(el);
     }
 
@@ -454,6 +456,8 @@ function load( slotNumber = 0 ) {
         autoTourneyStatus = loadGame.autoTourneyStatus;
         driftKingMessageCost = loadGame.driftKingMessageCost;
         sliderPos = loadGame.sliderPos;
+        sliderElement.value = sliderPos ?? 0;
+        sliderElement.dispatchEvent(new Event("input"));
         tempOps = loadGame.tempOps;
         standardOps = loadGame.standardOps;
         opFade = loadGame.opFade;
@@ -620,6 +624,7 @@ function load( slotNumber = 0 ) {
         secTotal = loadGame.secTotal;
         portTotal = loadGame.portTotal;
         riskiness = loadGame.riskiness;
+        investStratElement.value = riskiness === 1 ? "hi" : riskiness === 5 ? "med" : "low";
         maxPort = loadGame.maxPort;
         m = loadGame.m;
         investLevel = loadGame.investLevel;
@@ -646,7 +651,8 @@ function load( slotNumber = 0 ) {
         tourneyInProg = loadGame.tourneyInProg;
         winnerPtr = loadGame.winnerPtr;
         high = loadGame.high;
-        pick = loadGame.pick;
+        pick = Number(loadGame.pick);
+        stratPickerElement.value = pick >= 0 && pick < strats.length ? String(pick) : "10";
         yomi = loadGame.yomi;
         yomiBoost = loadGame.yomiBoost;
 
@@ -1832,7 +1838,7 @@ function buttonUpdate(){
         swarmSliderDivElement.style.display="none";
     }
 
-    setReadout(clipCountCrunchedElement, spellf(Math.round(clips)));
+    if (milestoneFlag < 15) setReadout(clipCountCrunchedElement, spellf(Math.ceil(clips)));
 
 if (autoTourneyFlag==1) {
     autoTourneyStatusDivElement.style.display="";
@@ -2232,7 +2238,7 @@ function investUpgrade(){
     investUpgradeCost = Math.floor(Math.pow(investLevel+1, Math.E)*100);
     setReadout(investUpgradeCostElement, formatWithCommas(investUpgradeCost));
     setReadout(yomiDisplayElement, formatWithCommas(yomi));
-    displayMessage("投资引擎已升级，预计盈亏比为 "+stockGainThreshold);
+    displayMessage("投资引擎已升级，股价变动时的上涨概率为 " + Math.min(100, Math.round(stockGainThreshold * 100)) + "%");
 }
 
 
