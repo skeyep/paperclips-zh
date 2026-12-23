@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const delay = 340;
+  const maxClicksPerSecond = 60;
   let hold = null, suppress = null;
 
   function start(button, source) {
@@ -94,8 +95,14 @@
       hold.repeated = true;
       button.setAttribute('data-repeating', '');
     }
-    const interval = 45 + 180 * Math.exp(-(now - start - delay) / 850);
-    hold.next = now + interval;
+    // Keep the first second of repeats precise, then ramp to the faster rate.
+    const elapsed = now - start - delay;
+    const initial = 45 + 180 * Math.exp(-elapsed / 850);
+    const ramp = Math.min(1, Math.max(0, (elapsed - 1000) / 2500));
+    const interval = initial * (1 - ramp) + (1000 / maxClicksPerSecond) * ramp;
+    // Carry fractional frame time without queuing missed clicks or running
+    // multiple actions against the same resource and button state.
+    hold.next = ramp ? Math.max(now, next + interval) : now + interval;
     button.click();
   });
 })();
