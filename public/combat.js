@@ -265,25 +265,11 @@ function updateBattleDisplay(battle){
 
 */
 
-//CANVAS BATTLE DISPLAY
-
-
+// Fixed-step simulation. battle-view.js reads the finished ticks for display.
 function Battle(){
-    
-  var canvas;
-  var context;
-  var sign;
-    
-  battleRestart();    
-	
-	this.initialize = function(){
-    canvas  = document.getElementById("canvas");
+    battleRestart();
 
-		context = canvas.getContext('2d');
-			
-		canvas.width = battleWIDTH;
-		canvas.height = battleHEIGHT;
-        
+    this.initialize = function(){
         // combat.js is parsed before the counters and saved fleet are available.
         const start = () => setInterval(Update, 16);
         if (document.readyState === 'loading') {
@@ -297,7 +283,6 @@ function Battle(){
 
 	var Update = function(){
 		
-        ClearFrame();
         UpdateGrid();
         MoveShips();
         DoCombat();
@@ -547,42 +532,19 @@ function battleRestart(){
       
   }
   
-	var MoveShips = function(){
+    var MoveShips = function(){
+        var centroid = FindCentroid();
+        for (var i = 0; i < numShips; i++) {
+            var p = ships[i];
+            if (p.alive) {
+                MoveSingleShip(p, centroid);
+            } else if (p.framesDead < 10) {
+                // Preserve the original snapshot counter for in-progress saves.
+                p.framesDead++;
+            }
+        }
+    }
 
-        var i, p;
-        var centroid = FindCentroid(); 
-		
-		for (i = 0; i < numShips; i++){    
-			p = ships[i];
-			if (!p.alive) {
-        if (p.framesDead<10){
-        //draw explosion
-        context.fillStyle=battleEXPLODECOLOR;
-        if (p.framesDead<1){
-          context.fillRect(p.x -3, p.y -3,7,7); //big square for one frame
-        }
-        else if (p.framesDead<2){
-          context.fillRect(p.x -1, p.y -1,3,3); //little square for 1 frame
-        }
-        //4 little pixel squares moving out from the point of explosion
-        context.fillRect(p.x + p.framesDead, p.y + p.framesDead,1,1);
-        context.fillRect(p.x - p.framesDead, p.y + p.framesDead,1,1);
-        context.fillRect(p.x + p.framesDead, p.y - p.framesDead,1,1);
-        context.fillRect(p.x - p.framesDead, p.y - p.framesDead,1,1);
-        p.framesDead++;
-        }
-			}    
-			else {
-        MoveSingleShip(p,centroid);
-        context.fillStyle = p.color;  
-        context.fillRect(p.x - 1, p.y - 1, 2, 2);  	
-			}
-      
-      
-		}			
-    
-	}
-	
   var FindCentroid=function(){
       
     //find the statistical center of all the ships
@@ -678,22 +640,6 @@ function battleRestart(){
     }		
 	}
 	
-	//Clear the screen, 
-//	var MouseDown = function(e) {
-//		e.preventDefault();
-//		battleRestart();
-//	}
-	
-	var ClearFrame = function(){
-		canvas.width = canvas.width
-        
-//        var ctx = canvas.getContext("2d");
-//        ctx.font = "16px Times";
-//        ctx.fillStyle="white";
-//        ctx.fillText("Combat",10,20);
-
-        
-	}
 }
 
 //Grid cells for quicker grouping

@@ -82,8 +82,6 @@ td:first-child, th:first-child { text-align: left; }
 #stratPicker { flex: 1; }
 #tournamentManagement .row:has(#autoTourneyControl[style*="display: none"]) { display: none; }
 #battleCanvasDiv { margin-top: 0; }
-#canvas { display: block; width: 100%; height: auto; background: #87898c; margin-top: 14px; }
-#battleName { font-weight: 600; }
 #hypnoDroneEventDiv {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
   font: 900 clamp(64px,10vw,140px)/1.1 sans-serif; background: #151617; color: #fff;
