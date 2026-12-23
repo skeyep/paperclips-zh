@@ -48,6 +48,14 @@ html:has(#releaseWarning[open]) { overflow:hidden; }
 .batch { margin-top: 8px; gap: 5px; flex-wrap: wrap; }
 .batch button { min-height: 33px; font-size: 13px; padding: 4px 9px; }
 .batch .hint { margin-left: auto; }
+#powerDiv .batch { gap: 12px; }
+#powerDiv .batch > div:first-child {
+  display: grid; flex: 1; max-width: 222px;
+  grid-template-columns: repeat(4, minmax(40px, 1fr)); gap: 5px;
+}
+#powerDiv .batch button { margin-left: 0; padding-inline: 5px; }
+#powerDiv .batch .hint button { white-space: nowrap; }
+#btnFarmMax, #btnBatteryMax { font-family: var(--mono); font-weight: 700; }
 .hint { position: relative; }
 .popup {
   display: none; z-index: 4; position: absolute; right: 0; bottom: calc(100% + 7px);

@@ -48,7 +48,7 @@
   </script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="interface.css?v=match-4">
-  <link rel="stylesheet" href="extra.css?v=trust-2">
+  <link rel="stylesheet" href="extra.css?v=power-1">
 </head>
 <body>
   <div id="page">
@@ -348,6 +348,8 @@
               <div class="batch"><div id="farmMultiButtons">
             <button id="btnFarmx10" data-repeat onclick="makeFarm(10)" aria-label="太阳能电站 +10">+10</button>
             <button id="btnFarmx100" data-repeat onclick="makeFarm(100)" aria-label="太阳能电站 +100">+100</button>
+            <button id="btnFarmx1000" data-repeat onclick="makeFarm(1000)" aria-label="太阳能电站 +1000">+1k</button>
+            <button id="btnFarmMax" onclick="makeFarm('max')" aria-label="太阳能电站 MAX，购买当前能负担的全部数量">MAX</button>
           </div><div class="hint"><button id="btnFarmReboot" onclick="farmReboot()" aria-label="全部拆解太阳能电站">全部拆解</button><span class="popup" id="farmRebootToolTip"></span></div></div>
             </div>
             <div class="row"><span>储能</span><strong><span id="storedPower">0</span> / <span id="maxStorage">0</span> 兆瓦秒</strong></div>
@@ -356,6 +358,8 @@
               <div class="batch"><div id="batteryMultiButtons">
             <button id="btnBatteryx10" data-repeat onclick="makeBattery(10)" aria-label="电池塔 +10">+10</button>
             <button id="btnBatteryx100" data-repeat onclick="makeBattery(100)" aria-label="电池塔 +100">+100</button>
+            <button id="btnBatteryx1000" data-repeat onclick="makeBattery(1000)" aria-label="电池塔 +1000">+1k</button>
+            <button id="btnBatteryMax" onclick="makeBattery('max')" aria-label="电池塔 MAX，购买当前能负担的全部数量">MAX</button>
           </div><div class="hint"><button id="btnBatteryReboot" onclick="batteryReboot()" aria-label="全部拆解电池塔">全部拆解</button><span class="popup" id="batteryRebootToolTip"></span></div></div>
             </div>
           </section>
@@ -415,7 +419,7 @@
   <script type="text/javascript" src="globals.js?v=match-4"></script>
   <script type="text/javascript" src="projects.js?v=honor-1"></script>
   <script src="scoreboard.js?v=standings-2"></script>
-  <script type="text/javascript" src="logic.js?v=controls-2"></script>
+  <script type="text/javascript" src="logic.js?v=power-1"></script>
   <script src="progress.js?v=resume-1"></script>
   <script type="text/javascript" src="plugins/AutoSaveNotice.js?v=resume-1"></script>
   <script type="text/javascript" src="Loop.js?v=match-4"></script>

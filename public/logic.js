@@ -1124,8 +1124,12 @@ function cacheDOMElements(){
     btnBatteryRebootElement =           document.getElementById("btnBatteryReboot");
     btnFarmx10Element =                 document.getElementById("btnFarmx10");
     btnFarmx100Element =                document.getElementById("btnFarmx100");
+    btnFarmx1000Element =               document.getElementById("btnFarmx1000");
+    btnFarmMaxElement =                 document.getElementById("btnFarmMax");
     btnBatteryx10Element =              document.getElementById("btnBatteryx10");
     btnBatteryx100Element =             document.getElementById("btnBatteryx100");
+    btnBatteryx1000Element =            document.getElementById("btnBatteryx1000");
+    btnBatteryMaxElement =              document.getElementById("btnBatteryMax");
     powerDivElement =                   document.getElementById("powerDiv");
     adCostElement =                     document.getElementById('adCost');
     marketingLvlElement =               document.getElementById('marketingLvl');
@@ -1311,8 +1315,12 @@ var btnFarmRebootElement;
 var btnBatteryRebootElement;
 var btnFarmx10Element;
 var btnFarmx100Element;
+var btnFarmx1000Element;
+var btnFarmMaxElement;
 var btnBatteryx10Element;
 var btnBatteryx100Element;
+var btnBatteryx1000Element;
+var btnBatteryMaxElement;
 var powerDivElement;
 var adCostElement;
 var marketingLvlElement;
@@ -3641,103 +3649,91 @@ function entertainSwarm(){
 
 // POWER
 
-var p10f = 0;
-var p100f = 0;
-var p10b = 0;
-var p100b = 0;
+var canBuyFarms, canBuyBatteries;
+updatePowPrices();
 
+function farmPrice(level) { return Math.pow(level, 2.78) * 1e8; }
+function batteryPrice(level) { return Math.pow(level, 2.54) * 1e7; }
 
-function updatePowPrices(){
-
-    p10f = 0;
-    p100f = 0;
-    p10b = 0;
-    p100b = 0;
-
-    var f = farmLevel+1;
-    for (x=0; x<10; x++){
-        p10f = p10f + Math.pow(f,2.78)*100000000;
-        f++
+function powerBatchCheck(level, cost, price) {
+    // The saved next price includes the first unit's discount.
+    const totals = {};
+    let total = cost;
+    for (let i = 2; i <= 1000; i++) {
+        total += price(level + i);
+        if (i === 10 || i === 100 || i === 1000) totals[i] = total;
+    }
+    return function canBuy(amount) {
+        const quoted = totals[amount];
+        // Near the threshold, summing prices can round differently from
+        // subtracting them one by one. Match the actual purchase in that case.
+        if (Math.abs(unusedClips - quoted) > quoted * amount * Number.EPSILON) {
+            return unusedClips >= quoted;
         }
+        let remaining = unusedClips - cost;
+        for (let i = 2; i <= amount; i++) remaining -= price(level + i);
+        return remaining >= 0;
+    };
+}
 
-    var f = farmLevel+1;
-    for (x=0; x<100; x++){
-        p100f = p100f + Math.pow(f,2.78)*100000000;
-        f++
-        }
+function updatePowPrices() {
+    canBuyFarms = powerBatchCheck(farmLevel, farmCost, farmPrice);
+    canBuyBatteries = powerBatchCheck(batteryLevel, batteryCost, batteryPrice);
+}
 
-    var b = batteryLevel+1;
-    for (x=0; x<10; x++){
-        p10b = p10b + Math.pow(b,2.54)*10000000;
-        b++
-        }
-
-    var b = batteryLevel+1;
-    for (x=0; x<100; x++){
-        p100b = p100b + Math.pow(b,2.54)*10000000;
-        b++
-        }
-
+// Preserve the same per-unit charges and dismantling refund as single clicks.
+// Earth's entire supply buys <1.1M towers. Bound work for oversized imports.
+function buyPowerUnits(amount, level, cost, bill, price) {
+    const limit = amount === 'max' ? 2_000_000 : amount;
+    let balance = unusedClips;
+    for (let i = 0; i < limit && balance >= cost; i++) {
+        balance -= cost;
+        bill += cost;
+        level++;
+        cost = price(level + 1);
+    }
+    unusedClips = balance;
+    return {level, cost, bill};
 }
 
 function makeFarm(amount){
-
- for (x=0; x<amount; x++){
-    if (unusedClips >= farmCost){
-        unusedClips = unusedClips - farmCost;
-        farmBill = farmBill + farmCost;
-        farmLevel++;
-        farmCost = Math.pow(farmLevel+1,2.78)*100000000;
-        }
-    }
-
+    ({level: farmLevel, cost: farmCost, bill: farmBill} =
+        buyPowerUnits(amount, farmLevel, farmCost, farmBill, farmPrice));
     setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     setReadout(farmLevelElement, formatWithCommas(farmLevel));
     setReadout(farmCostElement, spellf(farmCost));
-
-    updatePowPrices();
-
+    canBuyFarms = powerBatchCheck(farmLevel, farmCost, farmPrice);
 }
 
 function farmReboot(){
     farmLevel = 0;
     unusedClips = unusedClips + farmBill;
     farmBill = 0;
-    updatePowPrices();
     setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     setReadout(farmLevelElement, formatWithCommas(farmLevel));
     farmCost = 10000000;
+    canBuyFarms = powerBatchCheck(farmLevel, farmCost, farmPrice);
     setReadout(farmCostElement, spellf(farmCost));
 }
 
 function makeBattery(amount){
-
- for (x=0; x<amount; x++){
-    if (unusedClips >= batteryCost){
-        unusedClips = unusedClips - batteryCost;
-        batteryBill = batteryBill + batteryCost;
-        batteryLevel++;
-        batteryCost = Math.pow(batteryLevel+1,2.54)*10000000;
-        }
-    }
-
+    ({level: batteryLevel, cost: batteryCost, bill: batteryBill} =
+        buyPowerUnits(amount, batteryLevel, batteryCost, batteryBill, batteryPrice));
     setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     setReadout(batteryLevelElement, formatWithCommas(batteryLevel));
     setReadout(batteryCostElement, spellf(batteryCost));
-
-    updatePowPrices();
-
+    canBuyBatteries = powerBatchCheck(batteryLevel, batteryCost, batteryPrice);
 }
 
 function batteryReboot(){
     batteryLevel = 0;
     unusedClips = unusedClips + batteryBill;
     batteryBill = 0;
-    updatePowPrices();
     storedPower = 0;
     setReadout(unusedClipsDisplayElement, spellf(unusedClips));
     setReadout(batteryLevelElement, formatWithCommas(batteryLevel));
     batteryCost = 1000000;
+    canBuyBatteries = powerBatchCheck(batteryLevel, batteryCost, batteryPrice);
     setReadout(batteryCostElement, spellf(batteryCost));
 }
 
@@ -3805,50 +3801,20 @@ function updatePower(){
         setReadout(performanceElement, formatWithCommas(Math.round(powMod*100)));
         }
 
-    if (unusedClips<farmCost){btnMakeFarmElement.disabled = true;
-            } else {
-            btnMakeFarmElement.disabled = false;
-            }
+    btnMakeFarmElement.disabled = btnFarmMaxElement.disabled = unusedClips < farmCost;
+    btnMakeBatteryElement.disabled = btnBatteryMaxElement.disabled = unusedClips < batteryCost;
 
-    if (unusedClips<batteryCost){btnMakeBatteryElement.disabled = true;
-            } else {
-            btnMakeBatteryElement.disabled = false;
-            }
+    btnFarmRebootElement.disabled = farmLevel < 1;
+    btnBatteryRebootElement.disabled = batteryLevel < 1;
 
-    if (farmLevel<1){btnFarmRebootElement.disabled = true;
-            } else {
-            btnFarmRebootElement.disabled = false;
-            }
-
-    if (batteryLevel<1){btnBatteryRebootElement.disabled = true;
-            } else {
-            btnBatteryRebootElement.disabled = false;
-            }
-
-    if (unusedClips<p10f){btnFarmx10Element.disabled = true;
-            } else {
-            btnFarmx10Element.disabled = false;
-            }
-
-    if (unusedClips<p100f){btnFarmx100Element.disabled = true;
-            } else {
-            btnFarmx100Element.disabled = false;
-            }
-
-    if (unusedClips<p10b){btnBatteryx10Element.disabled = true;
-            } else {
-            btnBatteryx10Element.disabled = false;
-            }
-
-    if (unusedClips<p100b){btnBatteryx100Element.disabled = true;
-            } else {
-            btnBatteryx100Element.disabled = false;
-            }
-
+    btnFarmx10Element.disabled = !canBuyFarms(10);
+    btnFarmx100Element.disabled = !canBuyFarms(100);
+    btnFarmx1000Element.disabled = !canBuyFarms(1000);
+    btnBatteryx10Element.disabled = !canBuyBatteries(10);
+    btnBatteryx100Element.disabled = !canBuyBatteries(100);
+    btnBatteryx1000Element.disabled = !canBuyBatteries(1000);
     }
-
 }
-
 
 
 function buyAds(){
