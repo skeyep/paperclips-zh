@@ -313,6 +313,7 @@ function checkForBattleEnd(){
           if (project121.flag == 1){
             document.getElementById("victoryDiv").style.visibility = "visible";    
          
+          // A simultaneous wipe already counts as a loss. Report that same result.
           if (numLeftShips == 0){
             if (honorCount == 0){  
             bonusHonor = 0;    
@@ -324,9 +325,7 @@ function checkForBattleEnd(){
             document.getElementById("honorAmount").innerHTML = battleLEFTSHIPS; 
             document.getElementById("honorDisplay").innerHTML = Math.round(honor).toLocaleString();
             threnodyTitle = battleName;
-            }
-              
-          if (numRightShips == 0){
+          } else {
             if (honorCount == 0){  
             honorReward = battleRIGHTSHIPS + bonusHonor;     
             document.getElementById("honorAmount").innerHTML = honorReward;

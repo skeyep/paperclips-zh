@@ -1644,7 +1644,7 @@ var project121 = {
     id: "projectButton121",
     title: "命名战役",
     priceTag: "(225,000 创造力)",
-    description: "为每场战役命名，提高探测器的信任度上限",
+    description: "为战役命名，按胜负增减荣誉。花费荣誉可将探测器信任度上限提高 10 点",
     trigger: function(){return probesLostCombat >= 10000000},
     uses: 1,
     cost: function(){return creativity>=225000},
