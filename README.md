@@ -2,7 +2,7 @@
 
 [![宇宙回形针桌面实机画面。总产量已达 1,274,230 枚，下方并排展示商业、计算资源、投资和正在进行的 16 场策略对局。点击开始游戏。](docs/screenshots/desktop.png)](https://skeyep.github.io/paperclips-zh/)
 
-**[在线游玩](https://skeyep.github.io/paperclips-zh/)** · [查看大图](docs/screenshots/desktop.png) · [迁移存档](#存档迁移)
+**[在线游玩](https://skeyep.github.io/paperclips-zh/)** · [查看大图](docs/screenshots/desktop.png) · [迁移存档](#存档迁移) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/skeyep/paperclips-zh/issues)
 
 在放置游戏《Universal Paperclips》里，你扮演一个负责制造回形针的人工智能。从亲手做出第一枚，到买下自动回形针机，再到分配算力、研究新技术，目标始终是制造更多回形针。
 
@@ -28,6 +28,12 @@
 
 **策略建模**　收益矩阵和排名同屏显示。图中 4 种策略分别担任行方和列方，算上自己与自己对阵，共 16 场对局同步进行，榜单每手更新。第 8 手时「贪婪」积 368 分，打完 10 手后以 456 分击败另外 3 种策略。点「预判值 +1,368」可以查看计算式 **456 × 3 = 1,368**。
 
+## 太空战场
+
+白色箭头代表探测器，银灰色空心菱形代表漂移者。双方的剩余单位显示在战场上方，战斗结束后，底部会显示胜负和本场荣誉变化。
+
+战役名称决定星域类型。同名战役再次出现时，星体的位置和朝向会改变。黑洞的吸积盘、恒星的日珥、小行星带、行星环和地平线都由浏览器实时绘制。
+
 ## 存档迁移
 
 游戏进度自动保存在当前浏览器中。换设备、换浏览器或清除网站数据前，先点右上角的「导出存档」，保留下载的 JSON 文件。在新页面点「导入存档」并选择该文件，确认后即可接着玩。导入会覆盖当前进度，如需保留请先导出备份。
@@ -46,7 +52,7 @@ python -m http.server 1234 --bind 127.0.0.1 --directory public
 
 ## 作者与继承关系
 
-本版由 [skeyep](https://github.com/skeyep/paperclips-zh) 在简体中文分支上独立维护。
+[skeyep](https://github.com/skeyep) 基于简体中文版独立维护本项目，负责译文校订、界面设计与交互开发。
 
 | 来源 | 贡献 |
 | --- | --- |
@@ -54,6 +60,6 @@ python -m http.server 1234 --bind 127.0.0.1 --directory public
 | [StevenMilneDev/paperclips](https://github.com/StevenMilneDev/paperclips/tree/9cb29aa895a69f2e4bccd049686c7b19e40fb67b) | 英文镜像，重构游戏循环，引入插件系统、模拟控制与扩展项目。 |
 | [zhang-astronaut/paperclips-zh](https://github.com/zhang-astronaut/paperclips-zh/tree/d68b3e7fa1f2b48f5c7f91dcaf1bde1ba1211e37) | 本仓库直接继承的简体中文版本，提供中文翻译、存档导入导出和界面修复。 |
 
-本项目为非官方分支。原作及各上游贡献的权利归各自权利人所有。项目沿用 `UNLICENSED` 标记，[英文镜像的许可说明](https://github.com/StevenMilneDev/paperclips/tree/9cb29aa895a69f2e4bccd049686c7b19e40fb67b#license)明确要求不分发。公开托管改版或再分发前，请先取得相关许可。
+本项目为非官方改版。原作及各上游贡献的权利归各自权利人所有。项目沿用 `UNLICENSED` 标记，[英文镜像的许可说明](https://github.com/StevenMilneDev/paperclips/tree/9cb29aa895a69f2e4bccd049686c7b19e40fb67b#license)明确要求不分发。公开托管改版或再分发前，请先取得相关许可。
 
 [技术概述](docs/general.md) · [存档结构](docs/persistence.md) · [项目机制](docs/projects.md)

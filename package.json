@@ -1,7 +1,7 @@
 {
-  "name": "@smilne/paperclips",
+  "name": "@skeyep/paperclips-zh",
   "version": "1.0.0",
-  "description": "宇宙回形针中文版（Universal Paperclips），支持电脑和手机浏览器的非官方中文分支",
+  "description": "宇宙回形针中文重置版（Universal Paperclips），支持电脑和手机浏览器的非官方改版",
   "main": "public/index.html",
   "scripts": {
     "start": "http-server ./public -p 1234",
@@ -11,9 +11,9 @@
     "type": "git",
     "url": "git+https://github.com/skeyep/paperclips-zh.git"
   },
-  "publishConfig": {
-    "registry": "https://nexus.smilne.co.uk/repository/npm-private/"
-  },
+  "private": true,
+  "bugs": "https://github.com/skeyep/paperclips-zh/issues",
+  "contributors": ["skeyep (https://github.com/skeyep)"],
   "keywords": [
     "game",
     "clicker",
