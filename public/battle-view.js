@@ -3,64 +3,32 @@
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
-  const section = el('battleCanvasDiv'), dock = el('battleDock');
+  const section = el('battleCanvasDiv');
   const panel = el('battleInterfaceDiv'), screen = panel.querySelector('.battle-field');
-  const theatre = el('battleTheatre'), zoom = el('battleZoom'), honorRow = el('honorDiv');
   const canvas = el('canvas'), sky = el('battleSky'), c = canvas.getContext('2d');
-  const nearSky = el('battleDepth');
+  const flow = el('battleFlow'), nearSky = el('battleDepth');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const counts = [el('probeFleet'),el('drifterFleet')];
   const bars = counts.map(n => n.nextElementSibling);
   const notice = el('battleNotice'), unscored = el('battleUnscored');
   const tau = Math.PI*2, w = battleWIDTH, h = battleHEIGHT;
-  const colors = ['#f5f9ff','#ebd78b'];
+  const colors = ['#f4f6f8','#cdc8bf'];
   const clamp = t => Math.min(1, Math.max(0,t));
   const ease = t => 1-(1-clamp(t))**3;
-  let width=0, height=0, area=0, scale=1, density=1, portrait=false;
+  let width=0, height=0, resultHeight=0, scale=1, density=1;
   let visible = false, repaint = true, resized = true;
   let current = null, lastTick = -1, lastPhase = '', lastScore = false;
   let lastLeft = -1, lastRight = -1;
   let started = 0, finished = 0, lastPaint = 0;
   const pointer = {active:false,x:0,y:0,u:0,v:0,dx:0,dy:0};
-  const scene = {dirty:true, name:'', id:0};
+  const scene = {dirty:true, name:'', id:0, time:0};
 
-  // Move the very same canvas into the native modal. Keep the original panel
-  // height in the page so zooming in and out never changes the scroll target.
   function resetPointer() { pointer.active=false; repaint=true; }
-  function zoomLabel(text) {
-    zoom.title = text;
-    zoom.setAttribute('aria-label',text);
-  }
-  if (typeof theatre.showModal === 'function') {
-    zoom.hidden = false;
-    zoomLabel('放大战场');
-    zoom.addEventListener('click', () => {
-      if (theatre.open) return theatre.close();
-      dock.style.height = (dock.offsetHeight + (honorRow.offsetHeight ? honorRow.offsetHeight+35 : 0))+'px';
-      theatre.append(panel,honorRow);
-      zoomLabel('缩小战场');
-      theatre.showModal();
-      resetPointer();
-      resized = true;
-    });
-    theatre.addEventListener('click', e => {
-      if (e.target===theatre) theatre.close();
-    });
-    theatre.addEventListener('close', () => {
-      dock.append(panel);
-      section.after(honorRow);
-      dock.style.height = '';
-      zoomLabel('放大战场');
-      resetPointer();
-      resized = true;
-      if (section.getClientRects().length) zoom.focus({preventScroll:true});
-    });
-  }
   canvas.addEventListener('pointermove', e => {
     if (reduce.matches || e.pointerType==='touch') return;
-    const x = (e.offsetX-width/2)/scale, y = (e.offsetY-area/2)/scale;
-    pointer.x = w/2 + (portrait ? y : x);
-    pointer.y = h/2 + (portrait ? -x : y);
+    const x = (e.offsetX-width/2)/scale, y = (e.offsetY-height/2)/scale;
+    pointer.x = w/2 + x;
+    pointer.y = h/2 + y;
     pointer.u = .5-e.offsetX/width;
     pointer.v = .5-e.offsetY/height;
     pointer.active = true;
@@ -75,17 +43,20 @@
     tracks.length=blasts.length=shots.length=0;
     resetPointer();
     pointer.dx=pointer.dy=0;
-    sky.style.transform=nearSky.style.transform='';
+    sky.style.transform=flow.style.transform=nearSky.style.transform='';
   }
   reduce.addEventListener('change', invalidate);
   document.addEventListener('visibilitychange',invalidate);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible=entry.isIntersecting;
-      if (!visible) invalidate();
-      repaint=true;
+    new IntersectionObserver(entries => {
+      // Rapid layout changes can queue both a leave and an enter together.
+      visible=entries[entries.length-1].isIntersecting;
+      invalidate();
     }).observe(screen);
   } else visible=true;
+  for (const layer of [canvas,sky,flow,nearSky]) {
+    layer.addEventListener('contextrestored',()=>{ resized=true; invalidate(); });
+  }
   new ResizeObserver(() => { resized=true; }).observe(screen);
   window.addEventListener('resize',()=>{ resized=true; });
 
@@ -97,13 +68,9 @@
     density = Math.min(2.5, Math.max(1.5,devicePixelRatio), Math.sqrt(2400000/(width*height)));
     canvas.width = Math.round(width*density);
     canvas.height = Math.round(height*density);
-    // A quarter turn makes a portrait phone a larger battlefield, without
-    // stretching positions or rotating the legend, result, or insignia.
-    area=height-parseFloat(getComputedStyle(panel.querySelector('.battle-verdict')).height);
-    portrait=area>width;
-    scale=.93*Math.min(width/(portrait?h:w), area/(portrait?w:h));
-    c.setTransform(scale*density,0,0,scale*density,width*density/2,area*density/2);
-    if (portrait) c.rotate(tau/4);
+    resultHeight=parseFloat(getComputedStyle(panel.querySelector('.battle-verdict')).height);
+    scale=.95*Math.min(width/w,height/h);
+    c.setTransform(scale*density,0,0,scale*density,width*density/2,height*density/2);
     c.translate(-w/2,-h/2);
     scene.dirty=true;
     repaint=true;
@@ -118,6 +85,7 @@
     const x=pointer.dx*width, y=pointer.dy*height;
     sky.style.transform='translate3d('+x*.29+'px,'+y*.29+'px,0)';
     nearSky.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    flow.style.transform=sky.dataset.sector==='asteroids' ? nearSky.style.transform : sky.style.transform;
   }
 
   // Counts are the same scaled units as the combat grid, not global inventories.
@@ -151,7 +119,8 @@
   const depth=12;
   const tracks=[], blasts=[], shots=[];
   function sample(now) {
-    const fresh=!tracks.length;
+    const fresh=tracks.length!==ships.length;
+    if (fresh) tracks.length=0;
     let hero=false, sent=0;
     for (let i=0; i<ships.length; i++) {
       const p=ships[i];
@@ -254,7 +223,7 @@
       c.stroke(shape);
       c.fill(shape,'evenodd');
       if (detail) {
-        c.fillStyle=side ? '#b9a55e' : '#a9baca';
+        c.fillStyle=side ? '#99948d' : '#a4b2c1';
         c.fill(facets[side]);
       }
       c.restore();
@@ -281,10 +250,10 @@
   const bctx=bloom.getContext('2d');
   const falloff=bctx.createRadialGradient(40,40,0,40,40,40);
   falloff.addColorStop(0,'#fff');
-  falloff.addColorStop(.085,'#fffae3f0');
-  falloff.addColorStop(.22,'#fce2998c');
-  falloff.addColorStop(.5,'#eed89429');
-  falloff.addColorStop(1,'#e1c56c00');
+  falloff.addColorStop(.085,'#fffefbf0');
+  falloff.addColorStop(.22,'#e9e5da8c');
+  falloff.addColorStop(.5,'#d4dae329');
+  falloff.addColorStop(1,'#c9d2d900');
   bctx.fillStyle=falloff; bctx.fillRect(0,0,80,80);
 
   function impacts(now) {
@@ -325,7 +294,7 @@
         const tail=(.75+a*(j%4))*size;
         line(u,v,u-dx*tail,v-dy*tail);
       }
-      c.strokeStyle=b.side ? '#ffe098' : '#e9f4ff';
+      c.strokeStyle=b.side ? '#ece5d9' : '#e8f0fc';
       c.lineWidth=.75;
       c.globalAlpha=a*a;
       c.stroke();
@@ -358,7 +327,7 @@
         c.lineTo(x,y);
         c.lineTo(x,y+v*8);
       }
-      for (let i=-4;i<=4;i++) line(x,area/2+i*8,x+dir*(i ? 2:6),area/2+i*8);
+      for (let i=-4;i<=4;i++) line(x,height/2+i*8,x+dir*(i ? 2:6),height/2+i*8);
     }
     for (let i=-12;i<=12;i++) {
       const x=width/2+i*width/45;
@@ -416,21 +385,23 @@
     c.restore();
   }
 
-  // Keep the final reward in selectable HTML below the flight area. The
-  // center seal contains no text and appears only once the fight has ended.
-  const wings=new Path2D('M0 4 L-14 -10 L-36 -15 L-21 1 L-15 2 L-24 -7 L-16 -5 L0 11 L16 -5 L24 -7 L15 2 L21 1 L36 -15 L14 -10Z M-15 7 L0 16 L15 7 L0 22Z M0 -22 L6 -11 L0 -2 L-6 -11Z');
+  // Only the final emblem makes room for the result ribbon. Live combat
+  // uses the full field, with an equal inset for ship silhouettes on all sides.
+  const wings=new Path2D('M0 4 L-14 -10 L-36 -15 L-21 1 L-15 2 L-24 -7 L-16 -5 L0 11 L16 -5 L24 -7 L15 2 L21 1 L36 -15 L14 -10Z M-15 7 L0 16 L15 7 L0 22Z');
+  const crown=new Path2D('M0 -22 L6 -11 L0 -2 L-6 -11Z');
   const broken=new Path2D('M-3 16 L-16 5 L-32 0 L-20 -4 L-11 0 L-6 -7 L0 -10 L-5 4Z M3 17 L7 0 L3 -4 L10 -15 L8 -4 L15 1 L33 -2 L21 6 L14 6Z M-22 -17 L-10 -14 L-17 -10Z M13 13 L21 10 L18 16Z');
   function seal(won,progress) {
     const t=ease(progress), r=35+8*t;
     c.save();
-    c.translate(w*.5,h*.5);
-    if (portrait) c.rotate(-tau/4);
+    const fit=Math.min(1,(height-resultHeight)/(112*scale));
+    c.translate(w*.5,h*.5-resultHeight/(2*scale));
+    c.scale(fit,fit);
     c.globalAlpha=t;
     const shade=c.createRadialGradient(0,0,20,0,0,80);
     shade.addColorStop(0,'#0c1015e8'); shade.addColorStop(1,'#0c101500');
     c.fillStyle=shade;
     c.fillRect(-80,-80,160,160);
-    const ink=won ? colors[1] : colors[0];
+    const ink=won ? '#e5e7e5' : colors[0];
     c.strokeStyle=ink;
     c.globalAlpha=t*.5;
     c.lineWidth=.5;
@@ -454,17 +425,20 @@
     c.scale(.7+t*.3,.7+t*.3);
     const foil=c.createLinearGradient(-22,-13,20,18);
     foil.addColorStop(0,ink); foil.addColorStop(.5,'#fffffa');
-    foil.addColorStop(.51,ink); foil.addColorStop(1,won ? '#bb9f50':'#858d97');
+    foil.addColorStop(.51,ink); foil.addColorStop(1,won ? '#9ea3aa':'#858d97');
     c.fillStyle=foil; c.fill(won ? wings : broken);
+    if (won) {
+      c.fillStyle='#dacf9a';
+      c.fill(crown);
+    }
     c.restore();
   }
 
   function render() {
-    if (theatre.open && (section.style.display==='none' || section.hasAttribute('data-folded'))) theatre.close();
     if (!battleFlag || document.hidden) return;
     const fight=battles[0] || null;
     const now=performance.now();
-    if (current!==fight) {
+    if (current!==fight || (fight && scene.id!==fight.id)) {
       current=fight;
       if (fight) {
         scene.name=battleName;
@@ -480,13 +454,19 @@
     if (lastLeft!==numLeftShips || lastRight!==numRightShips || phase!==lastPhase || lastScore!==!!honorCount)
       updatePanel(fight,phase,now);
     if (!visible || !c || section.hasAttribute('data-folded')) return;
+    // Browsers may suspend frame callbacks while combat continues. Avoid
+    // joining a ship's old trail to its position after a long gap.
+    if (lastTick>=0 && masterBattleClock-lastTick>depth) invalidate();
     if (resized) resize();
     if (!width || !height) return;
-    if (scene.dirty) {
-      Paperclips.paintOrbit(sky,nearSky,width,height,density,scene.name,scene.id);
-      scene.dirty=false;
-    }
     const motion=!reduce.matches;
+    if (fight) scene.time=Math.max(0,masterBattleClock-battleEndDelay)*.016;
+    if (scene.dirty) {
+      Paperclips.paintOrbit?.(sky,flow,nearSky,width,height,density,scene.name,scene.id,motion ? scene.time : 0);
+      scene.dirty=false;
+    } else if (motion && fight && !settled) {
+      Paperclips.advanceOrbit?.(now,scene.time);
+    }
     if (!repaint && (!fight || now-lastPaint<(motion ? 12 : 125))) return;
     if (!repaint && masterBattleClock===lastTick) return;
     lastPaint=now;
@@ -498,7 +478,7 @@
     c.restore();
     instruments(!!fight && !settled,now);
     if (!fight) { lastTick=masterBattleClock; return; }
-    if (lastTick!==masterBattleClock) sample(now);
+    if (lastTick!==masterBattleClock || tracks.length!==ships.length) sample(now);
     lastTick=masterBattleClock;
     const progress=!settled ? 0 : motion ? clamp((now-finished-130)/680) : 1;
     c.save();

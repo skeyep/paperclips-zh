@@ -1,4 +1,4 @@
-/* All positions and counters refer to the same fight, including in the large view. */
+/* Keep the combat display in the page and the result below the flight area. */
 #battleInterfaceDiv { container-type: inline-size; }
 .battle-info {
   display:flex; align-items:center; gap:10px; min-height:42px; padding-block:3px 7px;
@@ -9,21 +9,11 @@
 .battle-scale b { color:var(--ink); font-weight:600; }
 .battle-idle { margin-right:auto; color:var(--muted); }
 #battleInterfaceDiv:not([data-phase="idle"]) .battle-idle,
-[data-phase="idle"] :is(#battleName,.battle-scale),
-#battleZoom path + path, #battleTheatre #battleZoom path:first-child { display:none; }
-#battleTheatre #battleZoom path + path { display:inline; }
-#battleZoom {
-  border:0; background:transparent; display:grid; place-items:center; color:inherit;
-  min-height:36px; width:36px; flex:none; padding:0;
-}
-#battleZoom:focus-visible { outline-offset:-3px; }
-@media (hover:hover) {
-  #battleZoom:hover { color:var(--paper); background:var(--ink); }
-}
+[data-phase="idle"] :is(#battleName,.battle-scale) { display:none; }
 
 .battle-screen {
-  --space:#0d1014; --white:#f4f7fa; --gold:var(--signal);
-  --result-height:clamp(44px,10.8cqi,66px);
+  --space:#0d0f12; --white:#f4f6f8; --alloy:#cdc8bf;
+  --result-height:clamp(36px,9.7cqi,58px);
   position:relative; isolation:isolate; overflow:hidden;
   color:var(--white); background:var(--space);
 }
@@ -50,7 +40,7 @@
   content:""; display:block; height:100%; background:currentColor;
   transform:scaleX(var(--fraction,0)); transform-origin:left;
 }
-.battle-side:last-child { --side:var(--gold); flex-direction:row-reverse; }
+.battle-side:last-child { --side:var(--alloy); flex-direction:row-reverse; }
 .battle-side:last-child i { transform:scaleX(-1); }
 .battle-side:last-child span::before { content:none; }
 .battle-side:last-child span::after {
@@ -61,26 +51,27 @@
   background:repeating-linear-gradient(90deg,#c9d1dd88 0 2px,transparent 2px 6px);
 }
 .battle-field {
-  position:relative; height:calc(48.39cqi + var(--result-height));
+  position:relative; aspect-ratio:310 / 150;
   overflow:hidden; touch-action:pan-y pinch-zoom;
 }
 .battle-field canvas { position:absolute; display:block; inset:0; width:100%; height:100%; }
-#battleSky, #battleDepth { inset:-3%; width:106%; height:106%; pointer-events:none; }
+#battleSky, #battleFlow, #battleDepth { inset:-3%; width:106%; height:106%; pointer-events:none; }
 #canvas { cursor:crosshair; }
 #battleNotice {
   position:absolute; width:1px; height:1px; padding:0; overflow:hidden;
   clip-path:inset(50%); white-space:nowrap;
 }
 
-/* The bottom strip belongs to the backdrop, outside the ships' flight area. */
+/* An overlay only during the verdict. Never reserve empty flight space. */
 .battle-verdict {
   position:absolute; bottom:0; left:0; width:100%; height:var(--result-height);
   pointer-events:none; display:none; align-items:center;
   gap:clamp(8px,2.5cqi,18px); padding:0 clamp(12px,3.6cqi,32px);
-  background:linear-gradient(108deg,#e5d891 0 18%,#f1e6ab 70%,#eadc97);
+  background:linear-gradient(108deg,#dadbd9,#f4f4f1 70%,#dbddde);
   color:#151617; overflow:hidden;
 }
 :is([data-phase="win"],[data-phase="loss"]) .battle-verdict { display:flex; }
+[data-phase="win"] .battle-verdict { box-shadow:inset 4px 0 var(--signal); }
 .battle-verdict::before {
   content:""; position:absolute; inset:0;
   background:repeating-linear-gradient(116deg,currentColor 0 1px,transparent 1px 5px);
@@ -114,47 +105,16 @@
 #honorDiv { margin-block:5px 30px; min-height:46px; gap:24px; }
 #honorDiv strong { font:650 21px/1.3 var(--mono); }
 
-#battleTheatre {
-  color:var(--paper); background:#0d1014; border:1px solid #ffffff26; padding:0;
-  width:min(96vw,1320px,max(300px,calc(190dvh - 438px))); max-width:96vw; max-height:96dvh;
-  box-shadow:0 24px 90px #0007; overscroll-behavior:contain;
-}
-#battleTheatre::backdrop { background:rgb(9 11 15 / 83%); backdrop-filter:blur(7px); }
-html:has(#battleTheatre[open]) { overflow:hidden; }
-#battleTheatre .battle-info, #battleTheatre #honorDiv {
-  padding:6px clamp(12px,3.6cqi,32px); margin:0; min-height:52px;
-  background:#181b20; font-size:clamp(15px,2vw,20px);
-}
-#battleTheatre .battle-info :is(b,.battle-idle), #battleTheatre #honorDiv span { color:var(--paper); }
-#battleTheatre .battle-scale { color:#bdc2ca; font-size:clamp(13px,1.6vw,17px); }
-#battleTheatre #battleZoom:is(:hover,:focus-visible) { background:#ffffff19; outline-color:white; }
 @container (max-width:350px) {
   .battle-info { gap:6px; font-size:14px; }
   .battle-scale { font-size:12px; }
   #battleResult::after, #battleUnscored::after { display:none; }
 }
-@media (pointer:coarse) {
-  #battleZoom { width:42px; min-height:42px; }
-}
-@media (max-aspect-ratio:7/10) {
-  #battleTheatre .battle-field {
-    height:min(calc(94dvh - 166px),calc(206.66cqi + var(--result-height)));
-  }
-}
-@media (max-height:510px) {
-  #battleTheatre { width:min(96vw,max(320px,calc(190dvh - 240px))); }
-  #battleTheatre .battle-info, #battleTheatre #honorDiv { padding-block:0; min-height:34px; }
-  #battleTheatre .battle-fleets { padding-top:5px; }
-  #battleTheatre .battle-screen { --result-height:36px; }
-  #battleTheatre .battle-field { height:calc(96dvh - 128px); }
-}
-
 @media (prefers-reduced-motion:no-preference) {
   .battle-side i::before { transition:transform .2s ease-out; }
-  .battle-verdict { animation: battle-cut .37s cubic-bezier(.18,.8,.25,1) both; }
-  .battle-insignia { animation: battle-rank .53s cubic-bezier(.1,.8,.23,1) both; }
-  .battle-verdict::after { animation: battle-sheen .72s .14s ease-out both; }
-  #battleTheatre[open] { animation:battle-open .2s ease-out; }
+  .battle-verdict { animation: battle-cut .32s .18s cubic-bezier(.18,.8,.25,1) both; }
+  .battle-insignia { animation: battle-rank .53s .18s cubic-bezier(.1,.8,.23,1) both; }
+  .battle-verdict::after { animation: battle-sheen .72s .34s ease-out both; }
 }
 @keyframes battle-cut {
   from { clip-path:polygon(0 0,12% 0,0 100%,0 100%); }
@@ -165,8 +125,6 @@ html:has(#battleTheatre[open]) { overflow:hidden; }
   to { transform:translateY(0); opacity:1; }
 }
 @keyframes battle-sheen { to { left:110%; } }
-@keyframes battle-open { from { opacity:.45; transform:scale(.985); } }
 @media (forced-colors:active) {
   .battle-screen { forced-color-adjust:none; }
-  #battleZoom { border:1px solid ButtonText; }
 }

@@ -49,7 +49,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="interface.css?v=match-4">
   <link rel="stylesheet" href="extra.css?v=orbit-1">
-  <link rel="stylesheet" href="battle.css?v=orbit-1">
+  <link rel="stylesheet" href="battle.css?v=orbit-2">
 </head>
 <body>
   <div id="page">
@@ -329,47 +329,40 @@
           <div class="assembly">
             <section id="battleCanvasDiv">
               <h2>战斗<small lang="en">COMBAT</small></h2>
-              <div id="battleDock">
-                <div id="battleInterfaceDiv" data-phase="idle">
-                  <div class="battle-info">
-                    <strong id="battleName">漂移者袭击 1</strong>
-                    <strong class="battle-idle">待命</strong>
-                    <span class="battle-scale">比例 <b id="battleScale">1</b>∶1</span>
-                    <button id="battleZoom" type="button" aria-label="放大战场" aria-haspopup="dialog" aria-controls="battleTheatre" hidden>
-                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
-                        <path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/>
-                        <path d="M3 3L17 17 M17 3L3 17"/>
-                      </svg>
-                    </button>
-                  </div>
-                  <div class="battle-screen">
-                    <div class="battle-fleets" role="group" aria-label="本场剩余单位">
-                      <div class="battle-side">
-                        <span>探测器</span><b id="probeFleet">—</b>
-                        <i aria-hidden="true"></i>
-                      </div>
-                      <span aria-hidden="true" class="battle-divider"></span>
-                      <div class="battle-side">
-                        <span>漂移者</span><b id="drifterFleet">—</b>
-                        <i aria-hidden="true"></i>
-                      </div>
-                    </div>
-                    <div class="battle-field">
-                      <canvas id="battleSky" aria-hidden="true"></canvas>
-                      <canvas id="battleDepth" aria-hidden="true"></canvas>
-                      <canvas id="canvas" width="310" height="150" role="img" aria-label="战场。白色箭头是探测器，黄色菱形是漂移者。"></canvas>
-                      <div class="battle-verdict">
-                        <span class="battle-insignia" aria-hidden="true"></span>
-                        <span id="battleUnscored" hidden></span>
-                        <div id="victoryDiv" style="visibility:hidden">
-                          <span id="battleResult">胜利</span>
-                          <strong><span id="battleResultSign">+</span><span id="honorAmount">0</span> 荣誉</strong>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <span id="battleNotice" role="status" aria-atomic="true"></span>
+              <div id="battleInterfaceDiv" data-phase="idle">
+                <div class="battle-info">
+                  <strong id="battleName">漂移者袭击 1</strong>
+                  <strong class="battle-idle">待命</strong>
+                  <span class="battle-scale">比例 <b id="battleScale">1</b>∶1</span>
                 </div>
+                <div class="battle-screen">
+                  <div class="battle-fleets" role="group" aria-label="本场剩余单位">
+                    <div class="battle-side">
+                      <span>探测器</span><b id="probeFleet">—</b>
+                      <i aria-hidden="true"></i>
+                    </div>
+                    <span aria-hidden="true" class="battle-divider"></span>
+                    <div class="battle-side">
+                      <span>漂移者</span><b id="drifterFleet">—</b>
+                      <i aria-hidden="true"></i>
+                    </div>
+                  </div>
+                  <div class="battle-field">
+                    <canvas id="battleSky" aria-hidden="true"></canvas>
+                    <canvas id="battleFlow" aria-hidden="true"></canvas>
+                    <canvas id="battleDepth" aria-hidden="true"></canvas>
+                    <canvas id="canvas" width="310" height="150" role="img" aria-label="战场。白色箭头是探测器，银灰色空心菱形是漂移者。"></canvas>
+                    <div class="battle-verdict">
+                      <span class="battle-insignia" aria-hidden="true"></span>
+                      <span id="battleUnscored" hidden></span>
+                      <div id="victoryDiv" style="visibility:hidden">
+                        <span id="battleResult">胜利</span>
+                        <strong><span id="battleResultSign">+</span><span id="honorAmount">0</span> 荣誉</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <span id="battleNotice" role="status" aria-atomic="true"></span>
               </div>
             </section>
             <div id="honorDiv" class="row"><span>荣誉</span><strong><span id="honorDisplay">0</span></strong></div>
@@ -453,7 +446,6 @@
       <div class="panel__content"></div>
     </div>
   </div>
-  <dialog id="battleTheatre" aria-label="战场"></dialog>
   <script type="text/javascript" src="combat.js?v=orbit-1"></script>
   <script type="text/javascript" src="globals.js?v=match-4"></script>
   <script type="text/javascript" src="projects.js?v=honor-1"></script>
@@ -472,8 +464,8 @@
   <script type="text/javascript" src="plugins/PerformanceMonitor.js?v=match-4"></script>
   <script src="readouts.js?v=match-4"></script>
   <script src="catalog.js?v=trust-2"></script>
-  <script src="orbit.js?v=orbit-1"></script>
-  <script src="battle-view.js?v=orbit-1"></script>
+  <script src="orbit.js?v=orbit-2"></script>
+  <script src="battle-view.js?v=orbit-2"></script>
   <script src="activity.js?v=controls-2"></script>
   <script src="controls.js?v=controls-4"></script>
   <script src="instruments.js?v=drag-2"></script>
