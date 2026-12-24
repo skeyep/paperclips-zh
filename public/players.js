@@ -4,17 +4,33 @@
   'use strict';
   if (location.origin !== 'https://skeyep.github.io' || location.pathname !== '/paperclips-zh/') return;
 
+  // Keep both the pre-migration counter and the original browser marker.
   const key = 'skeyep_paperclips_zh_players_v1';
   const marker = 'paperclips.zh.counted';
+  const cache = 'paperclips.zh.playerCount';
   const label = document.getElementById('playerCount');
+  const title = label.title;
+  const delays = [3000, 15000, 60000];
   let latest = -1;
+  let retries = 0;
   let busy = false;
+  let synced = false;
 
-  function show(n) {
-    if (!Number.isSafeInteger(n) || n < 0 || n < latest) return;
+  function count(value) {
+    if (typeof value === 'string' && /^\d+$/.test(value)) value = Number(value);
+    return Number.isSafeInteger(value) && value >= 0 ? value : -1;
+  }
+
+  function show(n, cached = false) {
+    if (n < 0 || n < latest) return;
     latest = n;
     label.lastElementChild.textContent = n.toLocaleString('en-US');
-    label.hidden = false;
+    label.title = cached ? '上次读取的累计访问浏览器数' : title;
+    if (!cached) {
+      try {
+        if (count(localStorage.getItem(cache)) < n) localStorage.setItem(cache, String(n));
+      } catch { /* Read-only visitors can still see the live total. */ }
+    }
   }
 
   async function request(action) {
@@ -25,59 +41,54 @@
         cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
         signal: abort.signal, keepalive: action === 'hit'
       });
-      const data = await response.json();
-      if (response.ok && data.key === key && /^\d+$/.test(String(data.value))) show(Number(data.value));
-      if (action === 'get' && response.status === 404 && data.error === 'Key not found') show(0);
+      // A rate-limited write was refused. A timeout could have committed,
+      // so keep the marker in that case and retry the read only.
       if (action === 'hit' && response.status === 429) localStorage.removeItem(marker);
-    } catch {
-      // Leave the footer unchanged offline. Don't repeat an ambiguous write.
+      if (!response.ok) throw new Error('Counter unavailable');
+      const data = await response.json();
+      const n = count(data.value);
+      if (data.key !== key || n < 0) throw new Error('Invalid counter response');
+      show(n);
     } finally {
       clearTimeout(timer);
     }
   }
 
   async function register() {
-    if (localStorage.getItem(marker)) return;
-    localStorage.setItem(marker, '1');
+    // Recheck inside the cross-tab lock. No durable storage means no hit.
+    try {
+      if (document.hidden || localStorage.getItem(marker)) return;
+      localStorage.setItem(marker, '1');
+    } catch { return; }
     await request('hit');
   }
 
-  const input = new AbortController();
-  async function play(event) {
-    if (busy || !event.isTrusted || !(window.clips > 0)) return;
-    const button = event.target.closest('main button[onclick], main .projectButton');
-    // Repeated clicks are synthetic. A completed hold has one trusted release.
-    if (!button || (event.type !== 'click' && !button.hasAttribute('data-repeating'))) return;
-    if (event.type === 'pointerup' && (!event.isPrimary || event.button !== 0)) return;
-    if (event.type === 'keyup' && event.key !== ' ' && event.key !== 'Enter') return;
+  async function sync() {
+    if (synced || busy || document.hidden || navigator.onLine === false) return;
     busy = true;
     try {
-      if (navigator.locks) await navigator.locks.request(marker, register);
-      else await register();
-      if (localStorage.getItem(marker)) input.abort();
+      // Verify that the existing key is reachable before claiming a visit.
+      // A missing key must never be recreated with a fresh total.
+      await request('get');
+      if (!navigator.webdriver) {
+        if (navigator.locks) await navigator.locks.request(marker, register);
+        else await register();
+      }
+      synced = !document.hidden;
     } catch {
-      // No persistent storage means no reliable way to count this browser once.
-      input.abort();
+      if (latest < 0) label.title = '暂时无法读取累计访问浏览器数';
+      if (retries < delays.length) setTimeout(sync, delays[retries++]);
     } finally {
       busy = false;
     }
   }
 
-  if (!navigator.webdriver) {
-    document.addEventListener('click', play, {signal:input.signal});
-    for (const name of ['pointerup','keyup']) {
-      document.addEventListener(name, play, {capture:true,signal:input.signal});
-    }
-  }
+  label.hidden = false;
+  try { show(count(localStorage.getItem(cache)), true); } catch { /* Storage disabled. */ }
   window.addEventListener('storage', e => {
-    if (e.key === marker && e.newValue) setTimeout(() => request('get'), 1500);
+    if (e.key === cache) show(count(e.newValue));
   });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      if (!busy && latest < 0) request('get');
-    }, {rootMargin: '220px'});
-    observer.observe(label.parentElement);
-  } else request('get');
+  window.addEventListener('online', sync);
+  document.addEventListener('visibilitychange', sync);
+  sync();
 })();
